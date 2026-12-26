@@ -23,7 +23,7 @@
 <style>
   :root{--bg:#202124;--surface:#2d2e30;--surface2:#35363a;--text:#e8eaed;--dim:#9aa0a6;--border:#5f6368;--accent:#8ab4f8}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:pan-x pan-y}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
   input{font:inherit;color:inherit;outline:none}
   .wrap{max-width:720px;margin:0 auto;padding:0 12px}
@@ -87,6 +87,21 @@
   .cerrar{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center}
   .cerrar:hover{background:rgba(255,255,255,.1)}
   .oculto{display:none!important}
+  /* Crear nota en este equipo */
+  .fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:64px;height:64px;border-radius:999px;background:var(--surface2);box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 4px var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text);transition:transform .2s}
+  .fab:active{transform:scale(.93)}
+  .local-tag{margin-top:12px;margin-left:6px;display:inline-flex;align-items:center;border:1px dashed rgba(255,255,255,.4);border-radius:999px;padding:2px 8px;font-size:12px;color:#bdc1c6}
+  .editor{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;animation:fade .25s ease-out backwards}
+  .editor .barra{display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 8px 0}
+  .editor .campos{width:100%;max-width:720px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:8px 20px;overflow-y:auto}
+  .editor input.titulo{background:transparent;border:0;font-size:22px;font-weight:500;width:100%}
+  .editor input.titulo::placeholder,.editor textarea::placeholder{color:#bdc1c6}
+  .editor textarea{margin-top:12px;flex:1;resize:none;background:transparent;border:0;font:inherit;font-size:16px;line-height:1.65;color:inherit;outline:none;width:100%}
+  .editor .pie{width:100%;max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+  .editor select{background:rgba(0,0,0,.25);color:inherit;border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;outline:none}
+  .editor select option{background:#2d2e30}
+  .editor .aviso{margin-left:auto;font-size:13px;color:var(--dim)}
+  .editor .borrar{color:#f28b82}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -114,23 +129,26 @@
       <button class="icon-btn" id="vista" aria-label="Ver en cuadrícula">
         <svg id="icono-vista" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       </button>
-      <button class="icon-btn" id="salir" aria-label="Olvidar la clave en este equipo" title="Olvidar la clave en este equipo">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      </button>
     </div>
     <div class="chips" id="carpetas"></div>
     <p class="estado" id="estado"></p>
   </header>
   <main><div class="grid" id="notas"></div></main>
+  <button class="fab" id="crear" aria-label="Crear nota" title="Crear nota (⌘ Enter)">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
 </div>
 
 <div id="velo" class="velo oculto"></div>
+<div id="editor" class="editor oculto"></div>
 
 <script>
 "use strict";
-// Espejo de solo lectura del espacio Anotaciones. Los datos llegan cifrados
-// en datos.js (AES-GCM, clave derivada con PBKDF2) y se descifran aquí, en
-// tu equipo. La página se refresca sola cada 15 segundos si algo cambió.
+// Espejo del espacio Anotaciones. Los datos llegan cifrados en datos.js
+// (AES-GCM, clave derivada con PBKDF2) y se descifran aquí, en tu equipo.
+// La página se refresca sola cada 15 segundos si algo cambió. Las notas
+// creadas aquí con el botón + quedan guardadas en este equipo (marcadas
+// «En este equipo»): GitHub Pages no tiene canal de vuelta al espacio.
 var COLORES = {
   default:{bg:"#202124",border:"#5f6368"}, rojo:{bg:"#77172e",border:"#77172e"},
   naranja:{bg:"#692b17",border:"#692b17"}, mostaza:{bg:"#7c4a03",border:"#7c4a03"},
@@ -150,6 +168,15 @@ var filtro = null;          // carpeta marcada; null = notas sin carpeta
 var busqueda = "";
 var cuadricula = false;
 var clave = normalizarClave(localStorage.getItem("anotaciones-clave") || "");
+var locales = [];
+try { locales = JSON.parse(localStorage.getItem("anotaciones-locales") || "[]"); } catch(e){ locales = []; }
+if (!Array.isArray(locales)) locales = [];
+function guardarLocales(){
+  try { localStorage.setItem("anotaciones-locales", JSON.stringify(locales)); } catch(e){}
+}
+function todasNotas(){
+  return locales.concat(estado ? estado.notes : []);
+}
 
 // El enlace puede traer la clave en el fragmento (#clave=...): entra sola y
 // el fragmento se borra de la barra de direcciones.
@@ -252,7 +279,7 @@ function render(){
   });
 
   var q = busqueda.trim().toLowerCase();
-  var visibles = estado.notes.filter(function(n){
+  var visibles = todasNotas().filter(function(n){
     if (!q) return n.folderId === filtro;
     var hay = [n.title, n.body].concat(n.items.map(function(i){return i.text;})).join("\n").toLowerCase();
     return hay.indexOf(q) !== -1;
@@ -265,19 +292,20 @@ function render(){
       (q ? "Nada coincide con «" + esc(busqueda.trim()) + "»."
          : filtro === null ? "No hay notas sin carpeta." : "Todavía no hay notas aquí.") +
       "</p><small>" + (q ? "" : filtro === null
-        ? "Marca una carpeta arriba para ver sus notas."
-        : "Créala en tu espacio y aparece aquí sola.") + "</small></div>";
+        ? "Crea una con el botón + o marca una carpeta arriba."
+        : "Crea una con el botón + y elige esta carpeta, o créala en tu espacio.") + "</small></div>";
   } else {
     caja.innerHTML = visibles.map(function(n, i){
       var c = colorDe(n.color);
       return "<article class='card' data-nota='" + n.id + "' style='background:" + c.bg +
         ";border-color:" + c.border + ";animation-delay:" + (Math.min(i,10)*45) + "ms'>" +
         "<span class='pin" + (n.pinned ? " on" : "") + "'>" + pinSvg(n.pinned) + "</span>" +
-        contenidoTarjeta(n, q ? nombreCarpeta(n.folderId) : null) + "</article>";
+        contenidoTarjeta(n, q ? nombreCarpeta(n.folderId) : null) +
+        (n.local ? "<span class='local-tag'>En este equipo</span>" : "") + "</article>";
     }).join("");
     caja.querySelectorAll("[data-nota]").forEach(function(el){
       el.addEventListener("click", function(){
-        abrirNota(Number(el.getAttribute("data-nota")));
+        abrirNota(el.getAttribute("data-nota"));
       });
     });
   }
@@ -292,8 +320,9 @@ function render(){
 }
 
 function abrirNota(id){
-  var n = estado && estado.notes.find(function(x){ return x.id === id; });
+  var n = todasNotas().find(function(x){ return String(x.id) === String(id); });
   if (!n) return;
+  if (n.local) { abrirEditor(n); return; }
   var c = colorDe(n.color), velo = document.getElementById("velo");
   var cuerpo = "";
   if (n.kind === "lista") {
