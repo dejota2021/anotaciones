@@ -454,8 +454,8 @@ function abrirEditor(n, esNueva){
   document.getElementById("editor-volver").addEventListener("click", cerrarEditor);
   document.getElementById("editor-borrar").addEventListener("click", function(){
     locales = locales.filter(function(x){ return x.id !== n.id; });
-    guardarLocales(); editando = null;
-    ed.classList.add("oculto"); ed.innerHTML = ""; render();
+    guardarLocales(); editando = null; paletaAbierta = false;
+    ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; render();
   });
   if (esNueva) titulo.focus();
 }
@@ -466,15 +466,24 @@ function cerrarEditor(){
     locales = locales.filter(function(x){ return x.id !== editando.id; });
     guardarLocales();
   }
-  editando = null;
+  editando = null; paletaAbierta = false;
   var ed = document.getElementById("editor");
-  ed.classList.add("oculto"); ed.innerHTML = "";
+  ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = "";
   render();
 }
 
 document.addEventListener("keydown", function(e){
   // Zoom bloqueado también con gestos de Safari.
-  if (e.key === "Escape") { if (editando) cerrarEditor(); else cerrarNota(); return; }
+  if (e.key === "Escape") {
+    if (editando && paletaAbierta) {
+      paletaAbierta = false;
+      var paleta = document.getElementById("editor-paleta");
+      if (paleta) paleta.classList.add("oculto");
+      var botonColor = document.getElementById("editor-color");
+      if (botonColor) botonColor.setAttribute("aria-expanded", "false");
+    } else if (editando) cerrarEditor(); else cerrarNota();
+    return;
+  }
   // ⌘ Enter: dentro del editor culmina; fuera, nota rápida nueva.
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
     if (document.getElementById("app").classList.contains("oculto")) return;
