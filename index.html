@@ -1215,12 +1215,15 @@ async function refrescar(esPrimera){
     if (esPrimera && !estado) mostrarPuerta("La primera copia se está publicando. Espera un minuto y recarga.");
     return;
   }
+  ultimoPaquete = paquete;
   if (paquete.actualizado === actualizado && estado) return;
-  if (!clave) { ultimoPaquete = paquete; mostrarPuerta(""); return; }
+  if (!clave) { mostrarPuerta(""); return; }
   try {
     estado = await descifrar(paquete, clave);
   } catch(e) {
-    if (esPrimera) { mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en Carpetas → Espejo en GitHub."); }
+    // La clave guardada ya no abre la copia (cambió en el espacio):
+    // pedir la nueva en vez de quedarse con la copia vieja en silencio.
+    mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en Carpetas → Espejo en GitHub.");
     return;
   }
   actualizado = paquete.actualizado;
@@ -1247,14 +1250,22 @@ document.getElementById("form-clave").addEventListener("submit", async function(
   e.preventDefault();
   var intento = normalizarClave(document.getElementById("clave").value);
   if (!intento) return;
-  var paquete = ultimoPaquete;
-  try { if (!paquete) paquete = await traerPaquete(); } catch(err){}
+  // Siempre traer la copia más nueva: si la clave cambió en el espacio, la
+  // copia guardada en memoria sigue cifrada con la anterior y nunca abre.
+  // Si aun así no abre, puede ser que la copia nueva aún se está
+  // publicando: esperar unos segundos y reintentar una vez.
+  var paquete = null, abierto = false;
+  for (var vez = 0; vez < 2 && !abierto; vez++) {
+    if (vez > 0) await new Promise(function(r){ setTimeout(r, 4000); });
+    try { paquete = await traerPaquete(); } catch(err){ paquete = ultimoPaquete; }
+    if (!paquete || !paquete.datos) continue;
+    try { estado = await descifrar(paquete, intento); abierto = true; }
+    catch(err) { /* reintentar con la copia recién publicada */ }
+  }
   if (!paquete || !paquete.datos) {
     mostrarPuerta("La primera copia se está publicando. Espera un minuto y recarga."); return;
   }
-  try {
-    estado = await descifrar(paqueta, intento);
-  } catch(err) {
+  if (!abierto) {
     mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en Carpetas → Espejo en GitHub."); return;
   }
   clave = intento;
