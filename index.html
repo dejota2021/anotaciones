@@ -102,6 +102,11 @@
   .editor select option{background:#2d2e30}
   .editor .aviso{margin-left:auto;font-size:13px;color:var(--dim)}
   .editor .borrar{color:#f28b82}
+  .editor .paleta{width:100%;max-width:720px;margin:0 auto;padding:0 20px 8px}
+  .editor .paleta .caja{display:grid;grid-template-columns:repeat(4,48px);gap:12px;width:fit-content;background:#2d2e30;border-radius:28px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.5);animation:palette-pop .22s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:12% 100%}
+  @keyframes palette-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+  .swatch{width:48px;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+  .swatch:active{transform:scale(.93)}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -150,13 +155,20 @@
 // creadas aquí con el botón + quedan guardadas en este equipo (marcadas
 // «En este equipo»): GitHub Pages no tiene canal de vuelta al espacio.
 var COLORES = {
-  default:{bg:"#202124",border:"#5f6368"}, rojo:{bg:"#77172e",border:"#77172e"},
-  naranja:{bg:"#692b17",border:"#692b17"}, mostaza:{bg:"#7c4a03",border:"#7c4a03"},
-  verde:{bg:"#264d3b",border:"#264d3b"}, turquesa:{bg:"#0c625d",border:"#0c625d"},
-  azul:{bg:"#256377",border:"#256377"}, marino:{bg:"#284255",border:"#284255"},
-  morado:{bg:"#472e5b",border:"#472e5b"}, rosa:{bg:"#6c394f",border:"#6c394f"},
-  marron:{bg:"#4b443a",border:"#4b443a"}, negro:{bg:"#161719",border:"#5f6368"}
+  default:{bg:"#202124",border:"#5f6368",label:"Predeterminado"},
+  rojo:{bg:"#77172e",border:"#77172e",label:"Rojo"},
+  naranja:{bg:"#692b17",border:"#692b17",label:"Naranja"},
+  mostaza:{bg:"#7c4a03",border:"#7c4a03",label:"Mostaza"},
+  verde:{bg:"#264d3b",border:"#264d3b",label:"Verde"},
+  turquesa:{bg:"#0c625d",border:"#0c625d",label:"Turquesa"},
+  azul:{bg:"#256377",border:"#256377",label:"Azul"},
+  marino:{bg:"#284255",border:"#284255",label:"Marino"},
+  morado:{bg:"#472e5b",border:"#472e5b",label:"Morado"},
+  rosa:{bg:"#6c394f",border:"#6c394f",label:"Rosa"},
+  marron:{bg:"#4b443a",border:"#4b443a",label:"Marrón"},
+  negro:{bg:"#161719",border:"#5f6368",label:"Negro"}
 };
+var ORDEN_COLORES = Object.keys(COLORES);
 function colorDe(c){ return COLORES[c] || COLORES.default; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
@@ -233,6 +245,12 @@ function pinSvg(on){
   return '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on?"currentColor":"none") +
     '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
+}
+function paletaSvg(){
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 22a10 10 0 1 1 10-10c0 4.42-3.58 8-8 8h-1.5a2.5 2.5 0 0 0-1.94 3.95c.24.3.44.62.44 1.05C11 21.5 11.45 22 12 22z"/>' +
+    '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>' +
+    '<circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>';
 }
 function carpetaSvg(){
   return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
@@ -352,6 +370,7 @@ function cerrarNota(){
 // --- Crear / editar notas de este equipo ---------------------------------
 // Nueva anotación: empieza desde el título y nace en carpeta Ninguna.
 var editando = null;
+var paletaAbierta = false;
 function crearNota(){
   var n = {
     id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
@@ -366,7 +385,10 @@ function crearNota(){
 }
 function abrirEditor(n, esNueva){
   editando = n;
+  paletaAbierta = false;
+  if (!COLORES[n.color]) n.color = "default";
   var ed = document.getElementById("editor");
+  ed.style.background = colorDe(n.color).bg;
   var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
     return "<option value='" + f.id + "'" + (n.folderId === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>";
   }).join("");
@@ -379,7 +401,9 @@ function abrirEditor(n, esNueva){
     "<div class='campos'>" +
     "<input class='titulo' id='editor-titulo' aria-label='Título' placeholder='Título' value='" + esc(n.title) + "'>" +
     "<textarea id='editor-cuerpo' aria-label='Nota' placeholder='Nota'>" + esc(n.body) + "</textarea></div>" +
-    "<div class='pie'><label style='display:flex;align-items:center;gap:6px'>" + carpetaSvg() +
+    "<div class='paleta oculto' id='editor-paleta'><div class='caja' role='group' aria-label='Color de la nota'></div></div>" +
+    "<div class='pie'><button class='icon-btn' id='editor-color' aria-label='Color de la nota' aria-expanded='false'>" + paletaSvg() + "</button>" +
+    "<label style='display:flex;align-items:center;gap:6px'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
     "<select id='editor-carpeta' aria-label='Carpeta de la nota'>" + opciones + "</select></label>" +
     "<span class='aviso'>Guardada en este equipo</span></div>";
@@ -399,6 +423,33 @@ function abrirEditor(n, esNueva){
   document.getElementById("editor-carpeta").addEventListener("change", function(e){
     n.folderId = e.target.value === "" ? null : Number(e.target.value);
     guardar();
+  });
+  // Asignación de color, igual que en el espacio: paleta abajo, mismos
+  // colores; el fondo del editor y la tarjeta toman el color elegido.
+  var paleta = document.getElementById("editor-paleta");
+  var botonColor = document.getElementById("editor-color");
+  function pintarPaleta(){
+    paleta.querySelector(".caja").innerHTML = ORDEN_COLORES.map(function(key){
+      var elegido = n.color === key;
+      return "<button class='swatch' data-color='" + key + "' aria-label='Color " +
+        COLORES[key].label + "' aria-pressed='" + elegido + "' style='background:" +
+        (key === "default" ? "#3c4043" : COLORES[key].bg) + "'>" +
+        (elegido ? "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>" : "") +
+        "</button>";
+    }).join("");
+    paleta.querySelectorAll("[data-color]").forEach(function(b){
+      b.addEventListener("click", function(){
+        n.color = b.getAttribute("data-color");
+        ed.style.background = colorDe(n.color).bg;
+        guardar(); pintarPaleta();
+      });
+    });
+  }
+  pintarPaleta();
+  botonColor.addEventListener("click", function(){
+    paletaAbierta = !paletaAbierta;
+    paleta.classList.toggle("oculto", !paletaAbierta);
+    botonColor.setAttribute("aria-expanded", String(paletaAbierta));
   });
   document.getElementById("editor-volver").addEventListener("click", cerrarEditor);
   document.getElementById("editor-borrar").addEventListener("click", function(){
