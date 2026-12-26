@@ -39,29 +39,36 @@
   .chip:active{transform:scale(.95)}
   .chip.sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
   .chip.sel.plain{background:#e8eaed;color:#202124;box-shadow:none}
-  .estado{max-width:720px;margin:8px auto 0;padding:0 4px;font-size:13px;color:var(--dim)}
+  .chip.drop{transform:scale(1.14);box-shadow:0 0 0 2px #fff,0 8px 22px rgba(0,0,0,.55)}
+  .estado{max-width:720px;margin:8px auto 0;padding:0 4px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .estado button{color:var(--accent);font-size:13px;padding:2px 4px;min-height:28px;text-decoration:underline}
   main{padding:8px 12px 112px}
   .grid{max-width:720px;margin:0 auto}
   .grid.cuadricula{max-width:1152px;columns:2;column-gap:12px}
   @media(min-width:768px){.grid.cuadricula{columns:3}}
   @media(min-width:1024px){.grid.cuadricula{columns:4}}
-  .card{position:relative;border:1px solid;border-radius:16px;padding:16px;margin-bottom:12px;break-inside:avoid;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);animation:card-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+  .card{position:relative;border:1px solid;border-radius:16px;padding:16px;margin-bottom:12px;break-inside:avoid;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);animation:card-in .45s cubic-bezier(.2,.8,.2,1) backwards;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.45)}
+  .card.sel{box-shadow:0 0 0 2px #fff,0 14px 30px rgba(0,0,0,.45)}
   @keyframes card-in{from{opacity:0;transform:perspective(900px) translateY(16px) rotateX(7deg) scale(.98)}to{opacity:1;transform:none}}
   .card h2{margin:0;padding-right:32px;font-size:17px;font-weight:500;line-height:1.35}
   .card p{margin:8px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden}
   .card h2+p{margin-top:8px}
   .card ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
   .card li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.35}
-  .box{margin-top:2px;width:20px;height:20px;flex:none;border:1px solid #9aa0a6;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+  .box{margin-top:2px;width:20px;height:20px;flex:none;border:1px solid #9aa0a6;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;padding:0;min-height:20px}
   .done{color:var(--dim);text-decoration:line-through}
-  .pin{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+  .pin{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--dim);border-radius:999px;padding:0}
+  .pin:hover{background:rgba(255,255,255,.1)}
   .pin.on{color:var(--text)}
+  .grip{position:absolute;bottom:4px;right:4px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);cursor:grab;touch-action:none;padding:0}
   .tag{margin-top:12px;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;font-size:12px}
   .vacio{padding:80px 16px;text-align:center;color:var(--dim)}
   .vacio img{width:72px;height:72px;opacity:.9}
   .vacio p{font-size:17px;margin:16px 0 4px}
   .vacio small{font-size:14px}
+  .hueco{border:1.5px dashed rgba(255,255,255,.4);border-radius:16px;margin-bottom:12px;break-inside:avoid;background:rgba(255,255,255,.04)}
+  .clon{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 30px 60px rgba(0,0,0,.65);opacity:.96}
   /* Puerta de clave */
   .puerta{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
   .puerta .caja{width:100%;max-width:340px;text-align:center;animation:card-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -73,21 +80,26 @@
   .puerta button{width:100%;margin-top:12px;background:#e8eaed;color:#202124;font-weight:500;border-radius:999px;padding:13px;font-size:16px}
   .puerta button:active{transform:scale(.97)}
   .error{color:#f28b82;font-size:14px;min-height:20px;margin-top:12px}
-  /* Nota abierta */
+  /* Hojas (llave de GitHub) */
   .velo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s ease-out backwards}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .hoja{width:100%;max-width:720px;max-height:90dvh;overflow-y:auto;border:1px solid;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:sheet .32s cubic-bezier(.2,.8,.2,1) backwards}
+  .hoja{width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));background:var(--surface);animation:sheet .32s cubic-bezier(.2,.8,.2,1) backwards}
   @media(min-width:640px){.velo{align-items:center;padding:20px}.hoja{border-radius:24px}}
   @keyframes sheet{from{opacity:0;transform:translateY(48px) scale(.98)}to{opacity:1;transform:none}}
-  .hoja h2{margin:0;padding-right:40px;font-size:22px;font-weight:500;line-height:1.35}
-  .hoja .cuerpo{margin-top:14px;font-size:16px;line-height:1.65;white-space:pre-wrap}
-  .hoja ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-  .hoja li{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:1.45}
-  .hoja .fecha{margin-top:22px;color:var(--dim);font-size:13px}
+  .hoja h2{margin:0;padding-right:40px;font-size:20px;font-weight:500}
+  .hoja p{color:var(--dim);font-size:14px;line-height:1.55}
+  .hoja ol{color:var(--text);font-size:14px;line-height:1.6;padding-left:20px}
+  .hoja ol b{font-weight:500}
+  .hoja input.llave{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:13px;font-size:15px;margin-top:8px}
+  .hoja input.llave:focus{border-color:var(--accent)}
+  .hoja .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hoja .acciones button{border-radius:999px;padding:10px 18px;font-size:14px;font-weight:500;background:var(--surface2)}
+  .hoja .acciones button.principal{background:#e8eaed;color:#202124}
+  .hoja .acciones button.peligro{color:#f28b82}
   .cerrar{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center}
   .cerrar:hover{background:rgba(255,255,255,.1)}
   .oculto{display:none!important}
-  /* Crear nota en este equipo */
+  /* Crear y editar notas */
   .fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:64px;height:64px;border-radius:999px;background:var(--surface2);box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 4px var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text);transition:transform .2s}
   .fab:active{transform:scale(.93)}
   .local-tag{margin-top:12px;margin-left:6px;display:inline-flex;align-items:center;border:1px dashed rgba(255,255,255,.4);border-radius:999px;padding:2px 8px;font-size:12px;color:#bdc1c6}
@@ -96,12 +108,21 @@
   .editor .campos{width:100%;max-width:720px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:8px 20px;overflow-y:auto}
   .editor input.titulo{background:transparent;border:0;font-size:22px;font-weight:500;width:100%}
   .editor input.titulo::placeholder,.editor textarea::placeholder{color:#bdc1c6}
-  .editor textarea{margin-top:12px;flex:1;resize:none;background:transparent;border:0;font:inherit;font-size:16px;line-height:1.65;color:inherit;outline:none;width:100%}
-  .editor .pie{width:100%;max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+  .editor textarea{margin-top:12px;flex:1;min-height:160px;resize:none;background:transparent;border:0;font:inherit;font-size:16px;line-height:1.65;color:inherit;outline:none;width:100%}
+  .editor .items{margin-top:14px;display:grid;gap:6px}
+  .editor .item{display:flex;align-items:flex-start;gap:10px}
+  .editor .item .box{margin-top:8px;width:22px;height:22px}
+  .editor .item input{flex:1;min-width:0;background:transparent;border:0;font-size:16px;line-height:1.5;padding:6px 0}
+  .editor .item input.hecho{color:var(--dim);text-decoration:line-through}
+  .editor .item .quitar{width:32px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim);border-radius:999px;padding:0}
+  .editor .agregar{display:flex;align-items:center;gap:10px;color:#bdc1c6;font-size:16px;padding:8px 0;text-align:left}
+  .editor .pie{width:100%;max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
   .editor select{background:rgba(0,0,0,.25);color:inherit;border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;outline:none}
   .editor select option{background:#2d2e30}
-  .editor .aviso{margin-left:auto;font-size:13px;color:var(--dim)}
+  .editor .aviso{margin-left:auto;font-size:13px;color:#bdc1c6;text-align:right}
+  .editor button.aviso{text-decoration:underline;color:var(--accent)}
   .editor .borrar{color:#f28b82}
+  .editor .borrar.confirmar{width:auto;border-radius:999px;padding:0 14px;background:#f28b82;color:#202124;font-weight:500;font-size:14px}
   .editor .paleta{width:100%;max-width:720px;margin:0 auto;padding:0 20px 8px}
   .editor .paleta .caja{display:grid;grid-template-columns:repeat(4,48px);gap:12px;width:fit-content;background:#2d2e30;border-radius:28px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.5);animation:palette-pop .22s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:12% 100%}
   @keyframes palette-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
@@ -149,11 +170,17 @@
 
 <script>
 "use strict";
-// Espejo del espacio Anotaciones. Los datos llegan cifrados en datos.js
-// (AES-GCM, clave derivada con PBKDF2) y se descifran aquí, en tu equipo.
-// La página se refresca sola cada 15 segundos si algo cambió. Las notas
-// creadas aquí con el botón + quedan guardadas en este equipo (marcadas
-// «En este equipo»): GitHub Pages no tiene canal de vuelta al espacio.
+// Espejo del espacio Anotaciones, con canal de vuelta.
+//
+// Ida: los datos llegan cifrados en datos.js (AES-GCM, clave derivada con
+// PBKDF2) y se descifran aquí, en tu equipo. La página se refresca sola
+// cada 15 segundos si algo cambió.
+//
+// Vuelta: editar aquí guarda la edición cifrada con la misma clave en
+// ediciones.js de tu repo, usando una llave de GitHub que vive solo en
+// este equipo (localStorage). El vigilante del espacio la trae, la aplica
+// y republica; la página confirma sola. Sin llave, las ediciones quedan
+// guardadas en este equipo hasta que la pongas.
 var COLORES = {
   default:{bg:"#202124",border:"#5f6368",label:"Predeterminado"},
   rojo:{bg:"#77172e",border:"#77172e",label:"Rojo"},
@@ -173,21 +200,80 @@ function colorDe(c){ return COLORES[c] || COLORES.default; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
 function normalizarClave(c){ return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function claveNota(n){ return n.clientId || String(n.id); }
+function nuevoId(prefijo){
+  return prefijo + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
+}
 
-var estado = null;          // {folders, notes} descifrado
+var estado = null;          // {folders, notes} descifrado del espacio
 var actualizado = null;     // marca de la copia publicada
 var filtro = null;          // carpeta marcada; null = notas sin carpeta
 var busqueda = "";
 var cuadricula = false;
+var seleccion = null;       // clave de la nota marcada con ↑ ↓
+var visibles = [];          // notas visibles en el último render
 var clave = normalizarClave(localStorage.getItem("anotaciones-clave") || "");
-var locales = [];
-try { locales = JSON.parse(localStorage.getItem("anotaciones-locales") || "[]"); } catch(e){ locales = []; }
-if (!Array.isArray(locales)) locales = [];
-function guardarLocales(){
-  try { localStorage.setItem("anotaciones-locales", JSON.stringify(locales)); } catch(e){}
+var llaveGithub = localStorage.getItem("anotaciones-llave-github") || "";
+var pendientes = [];        // operaciones por confirmar en el espacio
+try { pendientes = JSON.parse(localStorage.getItem("anotaciones-pendientes") || "[]"); } catch(e){ pendientes = []; }
+if (!Array.isArray(pendientes)) pendientes = [];
+var sincronia = "";         // "", "enviando", "enviada", o mensaje de error
+var avisoTemporal = "";
+var avisoTimer = null;
+
+function guardarPendientes(){
+  try { localStorage.setItem("anotaciones-pendientes", JSON.stringify(pendientes)); } catch(e){}
 }
+// Notas de la versión anterior (solo en este equipo) pasan a pendientes:
+// así también viajan al espacio en cuanto pongas tu llave.
+(function migrarLocales(){
+  var locales = [];
+  try { locales = JSON.parse(localStorage.getItem("anotaciones-locales") || "[]"); } catch(e){}
+  if (!Array.isArray(locales) || !locales.length) return;
+  locales.forEach(function(n){
+    if (pendientes.some(function(op){ return op.tipo === "nota" && String(op.nota.id) === String(n.id); })) return;
+    pendientes.push({ id: nuevoId("op"), tipo: "nota", nota: {
+      id: n.id, folderId: n.folderId == null ? null : n.folderId,
+      title: n.title || "", body: n.body || "", kind: n.kind || "texto",
+      color: n.color || "default", pinned: !!n.pinned, items: n.items || [],
+      updatedAt: n.updatedAt || new Date().toISOString()
+    }});
+  });
+  guardarPendientes();
+  localStorage.removeItem("anotaciones-locales");
+})();
+
+// Lo que se ve: el estado del espacio con las ediciones pendientes encima.
 function todasNotas(){
-  return locales.concat(estado ? estado.notes : []);
+  var notas = estado ? estado.notes.slice() : [];
+  pendientes.forEach(function(op){
+    if (op.tipo === "nota") {
+      var k = String(op.nota.id);
+      var i = notas.findIndex(function(n){ return claveNota(n) === k; });
+      var nota = Object.assign({}, op.nota, { pendiente: true });
+      if (i === -1) notas.unshift(nota); else notas[i] = Object.assign({}, notas[i], nota);
+    } else if (op.tipo === "borrar") {
+      notas = notas.filter(function(n){
+        return String(n.id) !== String(op.notaId) && n.clientId !== op.clientId;
+      });
+    } else if (op.tipo === "orden") {
+      var rango = {};
+      op.ids.forEach(function(id, i){ rango[String(id)] = i; });
+      notas = notas.slice().sort(function(a, b){
+        var ra = rango[claveNota(a)], rb = rango[claveNota(b)];
+        if (ra == null && rb == null) return 0;
+        if (ra == null) return 1;
+        if (rb == null) return -1;
+        return ra - rb;
+      });
+    }
+  });
+  return notas;
+}
+function pendienteDe(n){
+  return pendientes.some(function(op){
+    return op.tipo === "nota" && String(op.nota.id) === claveNota(n);
+  });
 }
 
 // El enlace puede traer la clave en el fragmento (#clave=...): entra sola y
@@ -206,15 +292,36 @@ function b64aBytes(b64){
   for (var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
   return out;
 }
-async function descifrar(paquete, claveCruda){
+function bytesAB64(bytes){
+  var bin = "";
+  for (var i=0;i<bytes.length;i+=8192)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
+  return btoa(bin);
+}
+async function llaveCifrado(claveCruda, sal){
   var material = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(normalizarClave(claveCruda)), "PBKDF2", false, ["deriveKey"]);
-  var llave = await crypto.subtle.deriveKey(
-    {name:"PBKDF2", salt:b64aBytes(paquete.sal), iterations:210000, hash:"SHA-256"},
-    material, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:sal, iterations:210000, hash:"SHA-256"},
+    material, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+async function descifrar(paquete, claveCruda){
+  var llave = await llaveCifrado(claveCruda, b64aBytes(paquete.sal));
   var claro = await crypto.subtle.decrypt(
     {name:"AES-GCM", iv:b64aBytes(paquete.iv)}, llave, b64aBytes(paquete.datos));
   return JSON.parse(new TextDecoder().decode(claro));
+}
+async function cifrar(obj){
+  var sal = crypto.getRandomValues(new Uint8Array(16));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var llave = await llaveCifrado(clave, sal);
+  var cifrado = await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv:iv}, llave, new TextEncoder().encode(JSON.stringify(obj)));
+  return {
+    v: 1, guardadoEn: new Date().toISOString(),
+    sal: bytesAB64(sal), iv: bytesAB64(iv),
+    datos: bytesAB64(new Uint8Array(cifrado))
+  };
 }
 
 async function traerPaquete(){
@@ -246,23 +353,220 @@ function pinSvg(on){
     '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
 }
+function carpetaSvg(){
+  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+}
 function paletaSvg(){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M12 22a10 10 0 1 1 10-10c0 4.42-3.58 8-8 8h-1.5a2.5 2.5 0 0 0-1.94 3.95c.24.3.44.62.44 1.05C11 21.5 11.45 22 12 22z"/>' +
     '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>' +
     '<circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg>';
 }
-function carpetaSvg(){
-  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function gripSvg(){
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 }
 
+// --- Operaciones y envío al repo ------------------------------------------
+function guardarOp(op){
+  if (op.tipo === "nota") {
+    pendientes = pendientes.filter(function(o){
+      return !(o.tipo === "nota" && String(o.nota.id) === String(op.nota.id)) &&
+             !(o.tipo === "borrar" &&
+               (String(o.notaId) === String(op.nota.id) || o.clientId === String(op.nota.id)));
+    });
+  } else if (op.tipo === "borrar") {
+    pendientes = pendientes.filter(function(o){
+      return !(o.tipo === "nota" &&
+        (String(o.nota.id) === String(op.notaId) || String(o.nota.id) === op.clientId));
+    });
+  } else if (op.tipo === "orden") {
+    pendientes = pendientes.filter(function(o){ return o.tipo !== "orden"; });
+  }
+  pendientes.push(op);
+  guardarPendientes();
+  programarEnvio();
+  renderEstado();
+}
+function guardarNotaOp(nota){
+  guardarOp({ id: nuevoId("op"), tipo: "nota", nota: {
+    id: nota.id, folderId: nota.folderId, title: nota.title, body: nota.body,
+    kind: nota.kind, color: nota.color, pinned: !!nota.pinned,
+    items: (nota.items || []).filter(function(i){ return i.text.trim(); })
+      .map(function(i){ return { text: i.text, done: !!i.done }; }),
+    updatedAt: nota.updatedAt
+  }});
+}
+
+var envioTimer = null, enviando = false;
+function programarEnvio(){
+  if (envioTimer) clearTimeout(envioTimer);
+  envioTimer = setTimeout(function(){ enviarPendientes(); }, 4000);
+}
+async function enviarPendientes(){
+  if (envioTimer) { clearTimeout(envioTimer); envioTimer = null; }
+  if (!llaveGithub || !pendientes.length || enviando || !clave) return;
+  enviando = true;
+  sincronia = "enviando"; renderEstado(); pintarAvisoEditor();
+  try {
+    var paquete = await cifrar({ v: 1, guardadoEn: new Date().toISOString(), ops: pendientes });
+    var contenido = "window.__EDICIONES=" + JSON.stringify(paquete) + ";\n";
+    var url = "https://api.github.com/repos/dejota2021/anotaciones/contents/ediciones.js";
+    var cabeceras = {
+      "Authorization": "Bearer " + llaveGithub,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    for (var intento = 0; intento < 2; intento++) {
+      var sha = null;
+      var rGet = await fetch(url + "?ref=main", { headers: cabeceras });
+      if (rGet.ok) sha = (await rGet.json()).sha;
+      else if (rGet.status !== 404) throw new Error("github-" + rGet.status);
+      var cuerpo = {
+        message: "Ediciones desde la página " + new Date().toISOString().slice(0, 16).replace("T", " "),
+        content: bytesAB64(new TextEncoder().encode(contenido)),
+        branch: "main"
+      };
+      if (sha) cuerpo.sha = sha;
+      var rPut = await fetch(url, {
+        method: "PUT", headers: cabeceras, body: JSON.stringify(cuerpo)
+      });
+      if (rPut.ok) { sincronia = "enviada"; break; }
+      if ((rPut.status === 409 || rPut.status === 422) && intento === 0) continue;
+      throw new Error("github-" + rPut.status);
+    }
+  } catch(e) {
+    var codigo = String(e && e.message || "");
+    sincronia = (codigo === "github-401" || codigo === "github-403" || codigo === "github-404")
+      ? "La llave de GitHub no sirve o le falta el permiso Contents en esta repo."
+      : "No se pudo enviar a GitHub. Queda guardado en este equipo y se reintenta solo.";
+  }
+  enviando = false;
+  renderEstado(); pintarAvisoEditor();
+}
+
+// Cuando datos.js ya trae la edición aplicada, la operación se confirma y
+// sale de pendientes.
+function confirmarPendientes(){
+  if (!estado || !pendientes.length) return;
+  var antes = pendientes.length;
+  pendientes = pendientes.filter(function(op){
+    if (op.tipo === "nota") {
+      var k = String(op.nota.id);
+      var enEspacio = estado.notes.find(function(n){ return claveNota(n) === k; });
+      return !(enEspacio && enEspacio.updatedAt >= op.nota.updatedAt);
+    }
+    if (op.tipo === "borrar") {
+      return estado.notes.some(function(n){
+        return String(n.id) === String(op.notaId) || n.clientId === op.clientId;
+      });
+    }
+    if (op.tipo === "orden") {
+      var ordenEspacio = estado.notes.map(claveNota)
+        .filter(function(k){ return op.ids.map(String).indexOf(k) !== -1; });
+      var ordenOp = op.ids.map(String)
+        .filter(function(k){ return estado.notes.some(function(n){ return claveNota(n) === k; }); });
+      return ordenEspacio.join(",") !== ordenOp.join(",");
+    }
+    return true;
+  });
+  if (pendientes.length !== antes) {
+    guardarPendientes();
+    if (!pendientes.length) sincronia = "";
+  }
+}
+
+function textoSincronia(){
+  if (avisoTemporal) return avisoTemporal;
+  if (!pendientes.length) return "";
+  if (!llaveGithub) return "Ediciones guardadas en este equipo.";
+  if (sincronia === "enviando") return "Enviando a tu repo…";
+  if (sincronia === "enviada") return "Enviada · pasa a tu espacio en menos de un minuto.";
+  if (sincronia) return sincronia;
+  return "Guardada · se envía a tu repo en unos segundos.";
+}
+function avisar(msg){
+  avisoTemporal = msg;
+  if (avisoTimer) clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(function(){ avisoTemporal = ""; renderEstado(); }, 3500);
+  renderEstado();
+}
+function renderEstado(){
+  var est = document.getElementById("estado");
+  if (!est) return;
+  var partes = [];
+  if (actualizado) {
+    var d = new Date(actualizado);
+    partes.push("Espejo actualizado " + d.toLocaleString("es-CO",
+      {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) +
+      " · se refresca solo");
+  }
+  var sinc = textoSincronia();
+  if (sinc) partes.push(sinc);
+  est.innerHTML = esc(partes.join(" · ")) +
+    " <button id='boton-llave'>" +
+    (llaveGithub ? "Llave de GitHub puesta" : "Poner llave de GitHub para editar") +
+    "</button>";
+  document.getElementById("boton-llave").addEventListener("click", abrirHojaLlave);
+}
+
+// --- Hoja de la llave de GitHub -------------------------------------------
+function abrirHojaLlave(){
+  var velo = document.getElementById("velo");
+  velo.innerHTML =
+    "<div class='hoja' style='position:relative'>" +
+    "<button class='cerrar' id='cerrar-llave' aria-label='Cerrar'>" +
+    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button>" +
+    "<h2>Editar desde aquí</h2>" +
+    "<p>Para que lo que edites en esta página pase a tu espacio, la página " +
+    "guarda tus ediciones cifradas con tu clave en tu repo de GitHub. Para " +
+    "escribir ahí necesita una llave tuya, que queda solo en este equipo.</p>" +
+    "<ol>" +
+    "<li>En GitHub: tu foto → <b>Settings</b> → <b>Developer settings</b> → " +
+    "<b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>" +
+    "<li><b>Repository access</b>: <b>Only select repositories</b> → <b>dejota2021/anotaciones</b>.</li>" +
+    "<li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents: Read and write</b>.</li>" +
+    "<li><b>Generate token</b>, cópiala y pégala aquí. Elige la vigencia más larga que te deje.</li>" +
+    "</ol>" +
+    "<input class='llave' id='input-llave' aria-label='Llave de GitHub' " +
+    "placeholder='github_pat_…' autocomplete='off' spellcheck='false' value='" +
+    esc(llaveGithub) + "'>" +
+    "<p>La llave solo puede escribir en esta repo y solo viaja a GitHub. " +
+    "Si este equipo se pierde, revócala en GitHub y deja de servir.</p>" +
+    "<div class='acciones'>" +
+    "<button class='principal' id='guardar-llave'>Guardar llave</button>" +
+    (llaveGithub ? "<button class='peligro' id='quitar-llave'>Quitarla de este equipo</button>" : "") +
+    "</div></div>";
+  velo.classList.remove("oculto");
+  function cerrar(){ velo.classList.add("oculto"); velo.innerHTML = ""; }
+  document.getElementById("cerrar-llave").addEventListener("click", cerrar);
+  velo.onclick = function(e){ if (e.target === velo) cerrar(); };
+  document.getElementById("guardar-llave").addEventListener("click", function(){
+    var valor = document.getElementById("input-llave").value.trim();
+    if (!valor) return;
+    llaveGithub = valor;
+    localStorage.setItem("anotaciones-llave-github", valor);
+    sincronia = "";
+    cerrar(); renderEstado(); pintarAvisoEditor();
+    enviarPendientes();
+  });
+  var quitar = document.getElementById("quitar-llave");
+  if (quitar) quitar.addEventListener("click", function(){
+    llaveGithub = "";
+    localStorage.removeItem("anotaciones-llave-github");
+    cerrar(); renderEstado(); pintarAvisoEditor();
+  });
+}
+
+// --- Tarjetas --------------------------------------------------------------
 function contenidoTarjeta(n, etiqueta){
   var html = "";
   if (n.title) html += "<h2>" + esc(n.title) + "</h2>";
   if (n.kind === "lista") {
     var items = n.items.slice(0,8);
-    html += "<ul>" + items.map(function(it){
-      return "<li><span class='box'>" + (it.done ? "✓" : "") + "</span><span class='" +
+    html += "<ul>" + items.map(function(it, i){
+      return "<li><button class='box' data-item='" + i + "' aria-label='" +
+        (it.done ? "Desmarcar" : "Marcar") + " " + esc(it.text) + "'>" +
+        (it.done ? "✓" : "") + "</button><span class='" +
         (it.done ? "done" : "") + "'>" + esc(it.text) + "</span></li>";
     }).join("");
     if (n.items.length > items.length) html += "<li style='padding-left:30px;color:var(--dim)'>…</li>";
@@ -275,11 +579,17 @@ function contenidoTarjeta(n, etiqueta){
     html += "<p style='color:var(--dim)'>Nota vacía</p>";
   if (etiqueta)
     html += "<span class='tag'>" + carpetaSvg() + esc(etiqueta) + "</span>";
+  if (n.pendiente)
+    html += "<span class='local-tag'>" +
+      (llaveGithub ? "Sincronizando" : "En este equipo") + "</span>";
   return html;
 }
 
+var arrastrando = null;
+var suprimirClickHasta = 0;
+
 function render(){
-  if (!estado) return;
+  if (!estado || arrastrando) return;
   var chips = document.getElementById("carpetas");
   chips.innerHTML = estado.folders.map(function(f){
     var c = colorDe(f.color), sel = filtro === f.id, colorida = f.color !== "default";
@@ -292,12 +602,13 @@ function render(){
     b.addEventListener("click", function(){
       var id = Number(b.getAttribute("data-carpeta"));
       filtro = (filtro === id) ? null : id;
+      seleccion = null;
       render();
     });
   });
 
   var q = busqueda.trim().toLowerCase();
-  var visibles = todasNotas().filter(function(n){
+  visibles = todasNotas().filter(function(n){
     if (!q) return n.folderId === filtro;
     var hay = [n.title, n.body].concat(n.items.map(function(i){return i.text;})).join("\n").toLowerCase();
     return hay.indexOf(q) !== -1;
@@ -311,82 +622,244 @@ function render(){
          : filtro === null ? "No hay notas sin carpeta." : "Todavía no hay notas aquí.") +
       "</p><small>" + (q ? "" : filtro === null
         ? "Crea una con el botón + o marca una carpeta arriba."
-        : "Crea una con el botón + y elige esta carpeta, o créala en tu espacio.") + "</small></div>";
+        : "Crea una con el botón + y nace en esta carpeta.") + "</small></div>";
   } else {
     caja.innerHTML = visibles.map(function(n, i){
       var c = colorDe(n.color);
-      return "<article class='card' data-nota='" + n.id + "' style='background:" + c.bg +
+      return "<article class='card" + (seleccion === claveNota(n) ? " sel" : "") +
+        "' data-nota='" + esc(claveNota(n)) + "' style='background:" + c.bg +
         ";border-color:" + c.border + ";animation-delay:" + (Math.min(i,10)*45) + "ms'>" +
-        "<span class='pin" + (n.pinned ? " on" : "") + "'>" + pinSvg(n.pinned) + "</span>" +
+        "<button class='pin" + (n.pinned ? " on" : "") + "' data-pin aria-label='" +
+        (n.pinned ? "Desfijar " : "Fijar ") + esc(n.title || "nota") + "'>" + pinSvg(n.pinned) + "</button>" +
         contenidoTarjeta(n, q ? nombreCarpeta(n.folderId) : null) +
-        (n.local ? "<span class='local-tag'>En este equipo</span>" : "") + "</article>";
+        "<span class='grip' data-grip aria-hidden='true'>" + gripSvg() + "</span></article>";
     }).join("");
     caja.querySelectorAll("[data-nota]").forEach(function(el){
-      el.addEventListener("click", function(){
-        abrirNota(el.getAttribute("data-nota"));
+      var nota = visibles.find(function(n){ return claveNota(n) === el.getAttribute("data-nota"); });
+      el.addEventListener("click", function(e){
+        if (Date.now() < suprimirClickHasta) return;
+        if (e.target.closest("[data-pin]") || e.target.closest("[data-item]")) return;
+        seleccion = claveNota(nota);
+        abrirEditor(nota);
       });
+      var pin = el.querySelector("[data-pin]");
+      pin.addEventListener("click", function(e){
+        e.stopPropagation();
+        var copia = Object.assign({}, nota, {
+          pinned: !nota.pinned, updatedAt: new Date().toISOString()
+        });
+        guardarNotaOp(copia); render();
+      });
+      el.querySelectorAll("[data-item]").forEach(function(boton){
+        boton.addEventListener("click", function(e){
+          e.stopPropagation();
+          var i = Number(boton.getAttribute("data-item"));
+          var copia = Object.assign({}, nota, {
+            items: nota.items.map(function(it, j){
+              return j === i ? { text: it.text, done: !it.done } : it;
+            }),
+            updatedAt: new Date().toISOString()
+          });
+          guardarNotaOp(copia); render();
+        });
+      });
+      prepararArrastre(el, nota);
     });
   }
-
-  var est = document.getElementById("estado");
-  if (actualizado) {
-    var d = new Date(actualizado);
-    est.textContent = "Espejo actualizado " + d.toLocaleString("es-CO",
-      {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) +
-      " · se refresca solo";
-  } else est.textContent = "";
+  renderEstado();
 }
 
-function abrirNota(id){
-  var n = todasNotas().find(function(x){ return String(x.id) === String(id); });
-  if (!n) return;
-  if (n.local) { abrirEditor(n); return; }
-  var c = colorDe(n.color), velo = document.getElementById("velo");
-  var cuerpo = "";
-  if (n.kind === "lista") {
-    cuerpo = "<ul>" + n.items.map(function(it){
-      return "<li><span class='box'>" + (it.done ? "✓" : "") + "</span><span class='" +
-        (it.done ? "done" : "") + "'>" + esc(it.text) + "</span></li>";
-    }).join("") + (n.items.length ? "" : "<li style='color:var(--dim)'>Lista vacía</li>") + "</ul>";
-  } else if (n.body) cuerpo = "<div class='cuerpo'>" + esc(n.body) + "</div>";
-  var carpeta = nombreCarpeta(n.folderId);
-  var fecha = new Date(n.updatedAt).toLocaleString("es-CO",
-    {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
-  velo.innerHTML = "<div class='hoja' style='background:" + c.bg + ";border-color:" + c.border +
-    ";position:relative'><button class='cerrar' id='cerrar-nota' aria-label='Cerrar nota'>" +
-    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button>" +
-    (n.title ? "<h2>" + esc(n.title) + "</h2>" : "") + cuerpo +
-    (carpeta ? "<span class='tag'>" + carpetaSvg() + esc(carpeta) + "</span>" : "") +
-    "<p class='fecha'>Editada " + esc(fecha) + " · solo lectura, edítala en tu espacio</p></div>";
-  velo.classList.remove("oculto");
-  document.getElementById("cerrar-nota").addEventListener("click", cerrarNota);
-  velo.onclick = function(e){ if (e.target === velo) cerrarNota(); };
-}
-function cerrarNota(){
-  var velo = document.getElementById("velo");
-  velo.classList.add("oculto"); velo.innerHTML = "";
+// --- Arrastrar tarjetas: reordenar y soltar en carpetas -------------------
+function prepararArrastre(el, nota){
+  var prensa = null;
+  el.addEventListener("pointerdown", function(e){
+    if (e.button !== 0 || busqueda.trim()) return;
+    if (e.target.closest("[data-pin]") || e.target.closest("[data-item]")) return;
+    if (e.target.closest("[data-grip]")) {
+      e.preventDefault();
+      iniciarArrastre(el, nota, e.clientX, e.clientY);
+      return;
+    }
+    prensa = {
+      x: e.clientX, y: e.clientY, tipo: e.pointerType,
+      timer: setTimeout(function(){
+        if (prensa) { var p = prensa; prensa = null; iniciarArrastre(el, nota, p.x, p.y); }
+      }, 240)
+    };
+  });
+  el.addEventListener("pointermove", function(e){
+    if (!prensa || arrastrando) return;
+    if (Math.hypot(e.clientX - prensa.x, e.clientY - prensa.y) > 8) {
+      var esMouse = prensa.tipo === "mouse";
+      clearTimeout(prensa.timer); prensa = null;
+      if (esMouse) iniciarArrastre(el, nota, e.clientX, e.clientY);
+    }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(tipo){
+    el.addEventListener(tipo, function(){
+      if (prensa) { clearTimeout(prensa.timer); prensa = null; }
+    });
+  });
 }
 
-// --- Crear / editar notas de este equipo ---------------------------------
-// Nueva anotación: empieza desde el título y nace en carpeta Ninguna.
+function iniciarArrastre(el, nota, x, y){
+  if (arrastrando) return;
+  var r = el.getBoundingClientRect();
+  var clon = el.cloneNode(true);
+  clon.classList.add("clon");
+  clon.classList.remove("sel");
+  clon.style.left = r.left + "px";
+  clon.style.top = r.top + "px";
+  clon.style.width = r.width + "px";
+  clon.style.transform = "rotate(-1.5deg) scale(1.02)";
+  var hueco = document.createElement("div");
+  hueco.className = "hueco";
+  hueco.style.height = r.height + "px";
+  el.parentNode.insertBefore(hueco, el);
+  el.remove();
+  document.body.appendChild(clon);
+  arrastrando = {
+    nota: nota, clon: clon, hueco: hueco,
+    grabDX: x - r.left, grabDY: y - r.top,
+    x: x, y: y, sobreCarpeta: null
+  };
+  if (navigator.vibrate) navigator.vibrate(12);
+
+  function mover(e){
+    if (!arrastrando) return;
+    arrastrando.x = e.clientX; arrastrando.y = e.clientY;
+    clon.style.left = (e.clientX - arrastrando.grabDX) + "px";
+    clon.style.top = (e.clientY - arrastrando.grabDY) + "px";
+    ubicarHueco(e.clientX, e.clientY);
+  }
+  function bloquearScroll(e){ e.preventDefault(); }
+  function soltar(){
+    window.removeEventListener("pointermove", mover);
+    window.removeEventListener("pointerup", soltar);
+    window.removeEventListener("pointercancel", soltar);
+    window.removeEventListener("touchmove", bloquearScroll);
+    terminarArrastre();
+  }
+  window.addEventListener("pointermove", mover);
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  window.addEventListener("touchmove", bloquearScroll, { passive: false });
+
+  // Auto-scroll al acercar la tarjeta a los bordes.
+  arrastrando.scrollTimer = setInterval(function(){
+    if (!arrastrando) return;
+    var borde = 96, paso = 0;
+    if (arrastrando.y < borde) paso = -Math.ceil((borde - arrastrando.y) / 6);
+    else if (arrastrando.y > window.innerHeight - borde)
+      paso = Math.ceil((arrastrando.y - (window.innerHeight - borde)) / 6);
+    if (paso) { window.scrollBy(0, paso); ubicarHueco(arrastrando.x, arrastrando.y); }
+  }, 16);
+}
+
+function ubicarHueco(x, y){
+  var d = arrastrando;
+  if (!d) return;
+  var sobre = null;
+  document.querySelectorAll("[data-carpeta]").forEach(function(chip){
+    var r = chip.getBoundingClientRect();
+    var dentro = x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 8 && y <= r.bottom + 8;
+    chip.classList.toggle("drop", dentro);
+    if (dentro) sobre = Number(chip.getAttribute("data-carpeta"));
+  });
+  d.sobreCarpeta = sobre;
+  if (sobre !== null) return;
+  var mejor = null, mejorDist = Infinity, despues = false;
+  document.querySelectorAll("#notas .card").forEach(function(card){
+    var r = card.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dist = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+    if (dist < mejorDist) {
+      mejorDist = dist; mejor = card;
+      despues = !cuadricula ? y > cy
+        : Math.abs(x - cx) > r.width / 2 ? x > cx : y > cy;
+    }
+  });
+  if (!mejor) return;
+  if (despues) mejor.after(d.hueco); else mejor.before(d.hueco);
+}
+
+function terminarArrastre(){
+  var d = arrastrando;
+  if (!d) return;
+  clearInterval(d.scrollTimer);
+  suprimirClickHasta = Date.now() + 350;
+  document.querySelectorAll("[data-carpeta]").forEach(function(chip){
+    chip.classList.remove("drop");
+  });
+
+  if (d.sobreCarpeta !== null && d.sobreCarpeta !== d.nota.folderId) {
+    // Soltada sobre una carpeta: se guarda ahí.
+    var copia = Object.assign({}, d.nota, {
+      folderId: d.sobreCarpeta, updatedAt: new Date().toISOString()
+    });
+    guardarNotaOp(copia);
+    avisar("Movida a «" + (nombreCarpeta(d.sobreCarpeta) || "") + "»");
+  } else {
+    // Nuevo orden visible, aplicado sobre los huecos globales.
+    var clavesVisibles = [];
+    document.querySelectorAll("#notas .card, #notas .hueco").forEach(function(el){
+      clavesVisibles.push(el === d.hueco ? claveNota(d.nota) : el.getAttribute("data-nota"));
+    });
+    guardarOrden(clavesVisibles);
+  }
+  d.clon.remove();
+  arrastrando = null;
+  seleccion = claveNota(d.nota);
+  render();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+
+// Las visibles ocupan los mismos huecos globales, en el orden nuevo.
+function guardarOrden(clavesVisibles){
+  var todas = todasNotas();
+  var visiblesSet = {};
+  clavesVisibles.forEach(function(k){ visiblesSet[k] = true; });
+  var cola = clavesVisibles.slice();
+  var ids = todas.map(function(n){
+    return visiblesSet[claveNota(n)] ? cola.shift() : claveNota(n);
+  });
+  var antes = todas.map(claveNota).join(",");
+  if (ids.join(",") === antes) return;
+  guardarOp({
+    id: nuevoId("op"), tipo: "orden",
+    ids: ids.map(function(k){
+      var nota = todas.find(function(n){ return claveNota(n) === k; });
+      return nota && typeof nota.id === "number" && !nota.clientId ? nota.id : k;
+    }),
+    ts: new Date().toISOString()
+  });
+}
+
+// --- Editor ----------------------------------------------------------------
+// Nueva anotación: empieza desde el título y nace en la carpeta en la que
+// estés situado (sin carpeta marcada = Ninguna).
 var editando = null;
 var paletaAbierta = false;
+var confirmarBorrar = false;
 function crearNota(){
   var n = {
-    id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-    folderId: null, title: "", body: "", kind: "texto", color: "default",
-    pinned: false, items: [], local: true, updatedAt: new Date().toISOString()
+    id: nuevoId("local"), folderId: filtro, title: "", body: "",
+    kind: "texto", color: "default", pinned: false, items: [],
+    updatedAt: new Date().toISOString()
   };
-  locales.unshift(n); guardarLocales();
-  filtro = null; busqueda = "";
+  busqueda = "";
   document.getElementById("buscar").value = "";
   document.getElementById("limpiar").classList.add("oculto");
+  seleccion = n.id;
   abrirEditor(n, true);
 }
-function abrirEditor(n, esNueva){
-  editando = n;
+function abrirEditor(nota, esNueva){
+  editando = JSON.parse(JSON.stringify(nota));
+  delete editando.pendiente;
   paletaAbierta = false;
-  if (!COLORES[n.color]) n.color = "default";
+  confirmarBorrar = false;
+  if (!COLORES[editando.color]) editando.color = "default";
+  var n = editando;
   var ed = document.getElementById("editor");
   ed.style.background = colorDe(n.color).bg;
   var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
@@ -396,34 +869,119 @@ function abrirEditor(n, esNueva){
     "<div class='barra'><button class='icon-btn' id='editor-volver' aria-label='Volver' title='Volver (⌘ Enter)'>" +
     "<svg width='23' height='23' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M12 19l-7-7 7-7'/></svg></button>" +
     "<span style='flex:1'></span>" +
+    "<button class='icon-btn' id='editor-pin' aria-label='" + (n.pinned ? "Desfijar nota" : "Fijar nota") + "'>" + pinSvg(n.pinned) + "</button>" +
     "<button class='icon-btn borrar' id='editor-borrar' aria-label='Eliminar nota'>" +
     "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/></svg></button></div>" +
     "<div class='campos'>" +
     "<input class='titulo' id='editor-titulo' aria-label='Título' placeholder='Título' value='" + esc(n.title) + "'>" +
-    "<textarea id='editor-cuerpo' aria-label='Nota' placeholder='Nota'>" + esc(n.body) + "</textarea></div>" +
+    "<div id='editor-contenido'></div></div>" +
     "<div class='paleta oculto' id='editor-paleta'><div class='caja' role='group' aria-label='Color de la nota'></div></div>" +
     "<div class='pie'><button class='icon-btn' id='editor-color' aria-label='Color de la nota' aria-expanded='false'>" + paletaSvg() + "</button>" +
+    "<button class='icon-btn' id='editor-convertir' aria-label='" +
+    (n.kind === "texto" ? "Convertir en lista con casillas" : "Convertir en nota de texto") + "'>" +
+    (n.kind === "texto"
+      ? "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8M13 12h8M13 18h8'/></svg>"
+      : "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 6h16M4 12h16M4 18h10'/></svg>") +
+    "</button>" +
     "<label style='display:flex;align-items:center;gap:6px'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
     "<select id='editor-carpeta' aria-label='Carpeta de la nota'>" + opciones + "</select></label>" +
-    "<span class='aviso'>Guardada en este equipo</span></div>";
+    "<span class='aviso' id='editor-aviso'></span></div>";
   ed.classList.remove("oculto");
+
   var titulo = document.getElementById("editor-titulo");
-  var cuerpo = document.getElementById("editor-cuerpo");
   function guardar(){
-    n.title = titulo.value; n.body = cuerpo.value;
+    n.title = titulo.value;
     n.updatedAt = new Date().toISOString();
-    guardarLocales();
+    guardarNotaOp(n);
+    pintarAvisoEditor();
   }
   titulo.addEventListener("input", guardar);
-  cuerpo.addEventListener("input", guardar);
   titulo.addEventListener("keydown", function(e){
-    if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); cuerpo.focus(); }
+    if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      var primero = document.querySelector("#editor-cuerpo, .editor .item input");
+      if (primero) primero.focus();
+    }
+  });
+
+  function pintarContenido(enfocarIndice){
+    var caja = document.getElementById("editor-contenido");
+    if (n.kind === "texto") {
+      caja.innerHTML = "<textarea id='editor-cuerpo' aria-label='Nota' placeholder='Nota'>" + esc(n.body) + "</textarea>";
+      var cuerpo = document.getElementById("editor-cuerpo");
+      cuerpo.addEventListener("input", function(){ n.body = cuerpo.value; guardar(); });
+      return;
+    }
+    caja.innerHTML = "<div class='items'>" + n.items.map(function(it, i){
+      return "<div class='item'><button class='box' data-check='" + i + "' aria-label='" +
+        (it.done ? "Desmarcar" : "Marcar") + "'>" + (it.done ? "✓" : "") + "</button>" +
+        "<input data-item='" + i + "' aria-label='Elemento de lista' value='" + esc(it.text) + "'" +
+        (it.done ? " class='hecho'" : "") + ">" +
+        "<button class='quitar' data-quitar='" + i + "' aria-label='Quitar elemento'>" +
+        "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button></div>";
+    }).join("") +
+    "<button class='agregar' id='editor-agregar'>" +
+    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>" +
+    "Elemento de lista</button></div>";
+    caja.querySelectorAll("[data-check]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i = Number(b.getAttribute("data-check"));
+        n.items[i].done = !n.items[i].done;
+        guardar(); pintarContenido();
+      });
+    });
+    caja.querySelectorAll("[data-item]").forEach(function(input){
+      var i = Number(input.getAttribute("data-item"));
+      input.addEventListener("input", function(){ n.items[i].text = input.value; guardar(); });
+      input.addEventListener("keydown", function(e){
+        if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          n.items.splice(i + 1, 0, { text: "", done: false });
+          guardar(); pintarContenido(i + 1);
+        }
+      });
+    });
+    caja.querySelectorAll("[data-quitar]").forEach(function(b){
+      b.addEventListener("click", function(){
+        n.items.splice(Number(b.getAttribute("data-quitar")), 1);
+        guardar(); pintarContenido();
+      });
+    });
+    document.getElementById("editor-agregar").addEventListener("click", function(){
+      n.items.push({ text: "", done: false });
+      guardar(); pintarContenido(n.items.length - 1);
+    });
+    if (enfocarIndice != null) {
+      var inputs = caja.querySelectorAll("[data-item]");
+      if (inputs[enfocarIndice]) inputs[enfocarIndice].focus();
+    }
+  }
+  pintarContenido();
+
+  document.getElementById("editor-convertir").addEventListener("click", function(){
+    if (n.kind === "texto") {
+      n.items = n.body.split("\n").filter(function(l){ return l.trim(); })
+        .map(function(l){ return { text: l, done: false }; });
+      n.kind = "lista";
+    } else {
+      n.body = n.items.map(function(i){ return i.text; }).filter(Boolean).join("\n");
+      n.kind = "texto";
+    }
+    guardar();
+    abrirEditor(n);
+  });
+  document.getElementById("editor-pin").addEventListener("click", function(){
+    n.pinned = !n.pinned;
+    this.innerHTML = pinSvg(n.pinned);
+    this.setAttribute("aria-label", n.pinned ? "Desfijar nota" : "Fijar nota");
+    guardar();
   });
   document.getElementById("editor-carpeta").addEventListener("change", function(e){
     n.folderId = e.target.value === "" ? null : Number(e.target.value);
     guardar();
   });
+
   // Asignación de color, igual que en el espacio: paleta abajo, mismos
   // colores; el fondo del editor y la tarjeta toman el color elegido.
   var paleta = document.getElementById("editor-paleta");
@@ -451,48 +1009,192 @@ function abrirEditor(n, esNueva){
     paleta.classList.toggle("oculto", !paletaAbierta);
     botonColor.setAttribute("aria-expanded", String(paletaAbierta));
   });
+
   document.getElementById("editor-volver").addEventListener("click", cerrarEditor);
   document.getElementById("editor-borrar").addEventListener("click", function(){
-    locales = locales.filter(function(x){ return x.id !== n.id; });
-    guardarLocales(); editando = null; paletaAbierta = false;
-    ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; render();
+    if (!confirmarBorrar) {
+      confirmarBorrar = true;
+      this.classList.add("confirmar");
+      this.textContent = "¿Eliminar?";
+      return;
+    }
+    guardarOp({
+      id: nuevoId("op"), tipo: "borrar",
+      notaId: typeof n.id === "number" ? n.id : null,
+      clientId: typeof n.id === "string" ? n.id : (n.clientId || null),
+      ts: new Date().toISOString()
+    });
+    editando = null; paletaAbierta = false;
+    ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = "";
+    enviarPendientes();
+    render();
   });
+  pintarAvisoEditor();
   if (esNueva) titulo.focus();
 }
+
+function pintarAvisoEditor(){
+  var aviso = document.getElementById("editor-aviso");
+  if (!aviso || !editando) return;
+  var pendiente = pendienteDe(editando);
+  if (pendiente && !llaveGithub) {
+    aviso.outerHTML = "<button class='aviso' id='editor-aviso'>Guardada en este equipo · poner llave de GitHub</button>";
+    document.getElementById("editor-aviso").addEventListener("click", abrirHojaLlave);
+    return;
+  }
+  if (aviso.tagName === "BUTTON") {
+    aviso.outerHTML = "<span class='aviso' id='editor-aviso'></span>";
+    aviso = document.getElementById("editor-aviso");
+  }
+  aviso.textContent = pendiente ? textoSincronia() : "Guardada en tu espacio";
+}
+
 function cerrarEditor(){
   if (!editando) return;
+  var n = editando;
   // Nota vacía al salir: se borra, como en el espacio.
-  if (!editando.title.trim() && !editando.body.trim()) {
-    locales = locales.filter(function(x){ return x.id !== editando.id; });
-    guardarLocales();
+  var vacia = !n.title.trim() && !n.body.trim() &&
+    !n.items.some(function(i){ return i.text.trim(); });
+  if (vacia) {
+    guardarOp({
+      id: nuevoId("op"), tipo: "borrar",
+      notaId: typeof n.id === "number" ? n.id : null,
+      clientId: typeof n.id === "string" ? n.id : (n.clientId || null),
+      ts: new Date().toISOString()
+    });
   }
+  seleccion = claveNota(n);
   editando = null; paletaAbierta = false;
   var ed = document.getElementById("editor");
   ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = "";
+  enviarPendientes();
   render();
 }
 
+// --- Teclado ---------------------------------------------------------------
+// ← → entre carpetas · ↑ ↓ entre notas · Enter abre la marcada ·
+// Shift + ↑ ↓ mueve la tarjeta · Shift + ← → la pasa de carpeta ·
+// Esc al inicio sin carpetas · ⌘ Enter nota rápida en la carpeta actual.
 document.addEventListener("keydown", function(e){
-  // Zoom bloqueado también con gestos de Safari.
+  var enEditor = !!editando;
+  var hojaAbierta = !document.getElementById("velo").classList.contains("oculto");
+  var escribiendo = !!(e.target.closest && e.target.closest("input, textarea, select"));
   if (e.key === "Escape") {
-    if (editando && paletaAbierta) {
+    if (hojaAbierta) {
+      var velo = document.getElementById("velo");
+      velo.classList.add("oculto"); velo.innerHTML = "";
+    } else if (enEditor && paletaAbierta) {
       paletaAbierta = false;
       var paleta = document.getElementById("editor-paleta");
       if (paleta) paleta.classList.add("oculto");
       var botonColor = document.getElementById("editor-color");
       if (botonColor) botonColor.setAttribute("aria-expanded", "false");
-    } else if (editando) cerrarEditor(); else cerrarNota();
+    } else if (enEditor) cerrarEditor();
+    else {
+      filtro = null; busqueda = ""; seleccion = null;
+      document.getElementById("buscar").value = "";
+      document.getElementById("limpiar").classList.add("oculto");
+      if (escribiendo) e.target.blur();
+      window.scrollTo({ top: 0 });
+      render();
+    }
     return;
   }
-  // ⌘ Enter: dentro del editor culmina; fuera, nota rápida nueva.
+  // ⌘ Enter: dentro del editor culmina; fuera, nota rápida nueva en la
+  // carpeta en la que estés situado.
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-    if (document.getElementById("app").classList.contains("oculto")) return;
+    if (document.getElementById("app").classList.contains("oculto") || hojaAbierta) return;
     e.preventDefault();
-    if (editando) cerrarEditor(); else crearNota();
+    if (enEditor) cerrarEditor(); else crearNota();
+    return;
+  }
+  if (enEditor || hojaAbierta || escribiendo || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!estado) return;
+
+  var flecha = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key) !== -1;
+  if (flecha) e.preventDefault();
+
+  if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    moverSeleccion(e.key === "ArrowDown" ? 1 : -1);
+    return;
+  }
+  if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    pasarSeleccionDeCarpeta(e.key === "ArrowRight" ? 1 : -1);
+    return;
+  }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    var lista = estado.folders;
+    if (!lista.length) return;
+    var idx = lista.findIndex(function(f){ return f.id === filtro; });
+    var dir = e.key === "ArrowRight" ? 1 : -1;
+    var siguiente = idx === -1
+      ? (dir === 1 ? lista[0] : lista[lista.length - 1])
+      : lista[(idx + dir + lista.length) % lista.length];
+    filtro = siguiente.id; busqueda = ""; seleccion = null;
+    document.getElementById("buscar").value = "";
+    document.getElementById("limpiar").classList.add("oculto");
+    window.scrollTo({ top: 0 });
+    render();
+    return;
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!visibles.length) return;
+    var i = visibles.findIndex(function(n){ return claveNota(n) === seleccion; });
+    var dirV = e.key === "ArrowDown" ? 1 : -1;
+    var j = i === -1
+      ? (dirV === 1 ? 0 : visibles.length - 1)
+      : Math.min(visibles.length - 1, Math.max(0, i + dirV));
+    seleccion = claveNota(visibles[j]);
+    render();
+    var el = document.querySelector("[data-nota='" + CSS.escape(seleccion) + "']");
+    if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return;
+  }
+  if (e.key === "Enter" && seleccion) {
+    if (e.target.closest && e.target.closest("button")) return;
+    var nota = visibles.find(function(n){ return claveNota(n) === seleccion; });
+    if (nota) { e.preventDefault(); abrirEditor(nota); }
   }
 });
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
 
+function moverSeleccion(dir){
+  var i = visibles.findIndex(function(n){ return claveNota(n) === seleccion; });
+  if (i === -1) return;
+  var j = i + dir;
+  if (j < 0 || j >= visibles.length) return;
+  var claves = visibles.map(claveNota);
+  var tmp = claves[i]; claves[i] = claves[j]; claves[j] = tmp;
+  guardarOrden(claves);
+  render();
+  var el = document.querySelector("[data-nota='" + CSS.escape(seleccion) + "']");
+  if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function pasarSeleccionDeCarpeta(dir){
+  var nota = visibles.find(function(n){ return claveNota(n) === seleccion; });
+  if (!nota || !estado) return;
+  var destinos = [null].concat(estado.folders.map(function(f){ return f.id; }));
+  var i = destinos.indexOf(nota.folderId);
+  var destino = destinos[(i + dir + destinos.length) % destinos.length];
+  var copia = Object.assign({}, nota, {
+    folderId: destino, updatedAt: new Date().toISOString()
+  });
+  delete copia.pendiente;
+  guardarNotaOp(copia);
+  filtro = destino;
+  avisar(destino === null ? "Movida a Ninguna"
+    : "Movida a «" + (nombreCarpeta(destino) || "") + "»");
+  render();
+}
+
+// Al salir de la página, enviar lo que falte.
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) enviarPendientes();
+  else refrescar(false);
+});
+window.addEventListener("pagehide", function(){ enviarPendientes(); });
+
+// --- Refresco del espejo ---------------------------------------------------
 var ultimoPaquete = null;
 async function refrescar(esPrimera){
   var paquete;
@@ -507,11 +1209,12 @@ async function refrescar(esPrimera){
   try {
     estado = await descifrar(paquete, clave);
   } catch(e) {
-    if (esPrimera) { mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en el botón del espejo."); }
+    if (esPrimera) { mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en Carpetas → Espejo en GitHub."); }
     return;
   }
   actualizado = paquete.actualizado;
   try { localStorage.setItem("anotaciones-copia", JSON.stringify({actualizado:actualizado, estado:estado})); } catch(e){}
+  confirmarPendientes();
   mostrarApp(); render();
 }
 
@@ -519,11 +1222,14 @@ async function refrescar(esPrimera){
 (function(){
   try {
     var guardada = JSON.parse(localStorage.getItem("anotaciones-copia") || "null");
-    if (guardada && clave) { estado = guardada.estado; actualizado = guardada.actualizado; mostrarApp(); render(); }
+    if (guardada && clave) {
+      estado = guardada.estado; actualizado = guardada.actualizado;
+      confirmarPendientes();
+      mostrarApp(); render();
+    }
   } catch(e){}
   refrescar(true);
   setInterval(function(){ if (!document.hidden) refrescar(false); }, 15000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) refrescar(false); });
 })();
 
 document.getElementById("form-clave").addEventListener("submit", async function(e){
@@ -536,20 +1242,23 @@ document.getElementById("form-clave").addEventListener("submit", async function(
     mostrarPuerta("La primera copia se está publicando. Espera un minuto y recarga."); return;
   }
   try {
-    estado = await descifrar(paquete, intento);
+    estado = await descifrar(paqueta, intento);
   } catch(err) {
-    mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en el botón del espejo."); return;
+    mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en Carpetas → Espejo en GitHub."); return;
   }
   clave = intento;
   localStorage.setItem("anotaciones-clave", clave);
   actualizado = paquete.actualizado;
   try { localStorage.setItem("anotaciones-copia", JSON.stringify({actualizado:actualizado, estado:estado})); } catch(err){}
+  confirmarPendientes();
   mostrarApp(); render();
+  enviarPendientes();
 });
 
 document.getElementById("buscar").addEventListener("input", function(e){
   busqueda = e.target.value;
   document.getElementById("limpiar").classList.toggle("oculto", !busqueda);
+  seleccion = null;
   render();
 });
 document.getElementById("limpiar").addEventListener("click", function(){
@@ -568,5 +1277,3 @@ document.getElementById("crear").addEventListener("click", crearNota);
 </script>
 </body>
 </html>
-
-<!-- espejo 1798323902 -->
