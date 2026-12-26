@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anotaciones</title>
+<meta name="description" content="Espejo de Anotaciones de Dejota: frases, canciones, ideas y letras en un solo lugar.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#202124">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anotaciones">
+<meta property="og:description" content="Frases, canciones, ideas y letras en un solo lugar.">
+<meta property="og:url" content="https://dejota2021.github.io/anotaciones/">
+<meta property="og:image" content="https://dejota2021.github.io/anotaciones/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anotaciones">
+<meta name="twitter:description" content="Frases, canciones, ideas y letras en un solo lugar.">
+<meta name="twitter:image" content="https://dejota2021.github.io/anotaciones/og.png">
+<style>
+  :root{--bg:#202124;--surface:#2d2e30;--surface2:#35363a;--text:#e8eaed;--dim:#9aa0a6;--border:#5f6368;--accent:#8ab4f8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+  input{font:inherit;color:inherit;outline:none}
+  .wrap{max-width:720px;margin:0 auto;padding:0 12px}
+  header{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 12px 8px}
+  .search{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 12px 6px 8px;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .search img{width:34px;height:34px;flex:none}
+  .search input{flex:1;min-width:0;background:transparent;border:0;font-size:17px}
+  .search input::placeholder{color:#bdc1c6}
+  .icon-btn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#bdc1c6}
+  .icon-btn:hover{background:rgba(255,255,255,.1)}
+  .chips{max-width:720px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;background:var(--surface2);transition:transform .15s,box-shadow .15s}
+  .chip:active{transform:scale(.95)}
+  .chip.sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+  .chip.sel.plain{background:#e8eaed;color:#202124;box-shadow:none}
+  .estado{max-width:720px;margin:8px auto 0;padding:0 4px;font-size:13px;color:var(--dim)}
+  main{padding:8px 12px 48px}
+  .grid{max-width:720px;margin:0 auto}
+  .grid.cuadricula{max-width:1152px;columns:2;column-gap:12px}
+  @media(min-width:768px){.grid.cuadricula{columns:3}}
+  @media(min-width:1024px){.grid.cuadricula{columns:4}}
+  .card{position:relative;border:1px solid;border-radius:16px;padding:16px;margin-bottom:12px;break-inside:avoid;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);animation:card-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+  .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.45)}
+  @keyframes card-in{from{opacity:0;transform:perspective(900px) translateY(16px) rotateX(7deg) scale(.98)}to{opacity:1;transform:none}}
+  .card h2{margin:0;padding-right:32px;font-size:17px;font-weight:500;line-height:1.35}
+  .card p{margin:8px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden}
+  .card h2+p{margin-top:8px}
+  .card ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+  .card li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.35}
+  .box{margin-top:2px;width:20px;height:20px;flex:none;border:1px solid #9aa0a6;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+  .done{color:var(--dim);text-decoration:line-through}
+  .pin{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+  .pin.on{color:var(--text)}
+  .tag{margin-top:12px;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;font-size:12px}
+  .vacio{padding:80px 16px;text-align:center;color:var(--dim)}
+  .vacio img{width:72px;height:72px;opacity:.9}
+  .vacio p{font-size:17px;margin:16px 0 4px}
+  .vacio small{font-size:14px}
+  /* Puerta de clave */
+  .puerta{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .puerta .caja{width:100%;max-width:340px;text-align:center;animation:card-in .4s cubic-bezier(.2,.8,.2,1) backwards}
+  .puerta img{width:104px;height:104px}
+  .puerta h1{font-size:24px;font-weight:500;margin:14px 0 4px}
+  .puerta p{color:var(--dim);font-size:14px;margin:0 0 20px;line-height:1.5}
+  .puerta input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:17px;text-align:center;letter-spacing:2px;text-transform:uppercase}
+  .puerta input:focus{border-color:var(--accent)}
+  .puerta button{width:100%;margin-top:12px;background:#e8eaed;color:#202124;font-weight:500;border-radius:999px;padding:13px;font-size:16px}
+  .puerta button:active{transform:scale(.97)}
+  .error{color:#f28b82;font-size:14px;min-height:20px;margin-top:12px}
+  /* Nota abierta */
+  .velo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s ease-out backwards}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .hoja{width:100%;max-width:720px;max-height:90dvh;overflow-y:auto;border:1px solid;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:sheet .32s cubic-bezier(.2,.8,.2,1) backwards}
+  @media(min-width:640px){.velo{align-items:center;padding:20px}.hoja{border-radius:24px}}
+  @keyframes sheet{from{opacity:0;transform:translateY(48px) scale(.98)}to{opacity:1;transform:none}}
+  .hoja h2{margin:0;padding-right:40px;font-size:22px;font-weight:500;line-height:1.35}
+  .hoja .cuerpo{margin-top:14px;font-size:16px;line-height:1.65;white-space:pre-wrap}
+  .hoja ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+  .hoja li{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:1.45}
+  .hoja .fecha{margin-top:22px;color:var(--dim);font-size:13px}
+  .cerrar{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+  .cerrar:hover{background:rgba(255,255,255,.1)}
+  .oculto{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="puerta" class="puerta oculto">
+  <form class="caja" id="form-clave">
+    <img src="logo.png" alt="">
+    <h1>Anotaciones</h1>
+    <p>Escribe tu clave para ver la copia.<br>Queda guardada en este equipo.</p>
+    <input id="clave" aria-label="Clave" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button type="submit">Entrar</button>
+    <div class="error" id="error-clave" role="status"></div>
+  </form>
+</div>
+
+<div id="app" class="oculto">
+  <header>
+    <div class="search">
+      <img src="logo.png" alt="">
+      <input id="buscar" aria-label="Buscar tus notas" placeholder="Buscar tus notas">
+      <button class="icon-btn oculto" id="limpiar" aria-label="Borrar búsqueda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button class="icon-btn" id="vista" aria-label="Ver en cuadrícula">
+        <svg id="icono-vista" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" id="salir" aria-label="Olvidar la clave en este equipo" title="Olvidar la clave en este equipo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+    <div class="chips" id="carpetas"></div>
+    <p class="estado" id="estado"></p>
+  </header>
+  <main><div class="grid" id="notas"></div></main>
+</div>
+
+<div id="velo" class="velo oculto"></div>
+
+<script>
+"use strict";
+// Espejo de solo lectura del espacio Anotaciones. Los datos llegan cifrados
+// en datos.js (AES-GCM, clave derivada con PBKDF2) y se descifran aquí, en
+// tu equipo. La página se refresca sola cada 15 segundos si algo cambió.
+var COLORES = {
+  default:{bg:"#202124",border:"#5f6368"}, rojo:{bg:"#77172e",border:"#77172e"},
+  naranja:{bg:"#692b17",border:"#692b17"}, mostaza:{bg:"#7c4a03",border:"#7c4a03"},
+  verde:{bg:"#264d3b",border:"#264d3b"}, turquesa:{bg:"#0c625d",border:"#0c625d"},
+  azul:{bg:"#256377",border:"#256377"}, marino:{bg:"#284255",border:"#284255"},
+  morado:{bg:"#472e5b",border:"#472e5b"}, rosa:{bg:"#6c394f",border:"#6c394f"},
+  marron:{bg:"#4b443a",border:"#4b443a"}, negro:{bg:"#161719",border:"#5f6368"}
+};
+function colorDe(c){ return COLORES[c] || COLORES.default; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+function normalizarClave(c){ return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+
+var estado = null;          // {folders, notes} descifrado
+var actualizado = null;     // marca de la copia publicada
+var filtro = null;          // carpeta marcada; null = notas sin carpeta
+var busqueda = "";
+var cuadricula = false;
+var clave = normalizarClave(localStorage.getItem("anotaciones-clave") || "");
+
+// El enlace puede traer la clave en el fragmento (#clave=...): entra sola y
+// el fragmento se borra de la barra de direcciones.
+(function(){
+  var m = location.hash.match(/clave=([^&]+)/);
+  if (m) {
+    clave = normalizarClave(decodeURIComponent(m[1]));
+    if (clave) localStorage.setItem("anotaciones-clave", clave);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+})();
+
+function b64aBytes(b64){
+  var bin = atob(b64), out = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function descifrar(paquete, claveCruda){
+  var material = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(normalizarClave(claveCruda)), "PBKDF2", false, ["deriveKey"]);
+  var llave = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:b64aBytes(paquete.sal), iterations:210000, hash:"SHA-256"},
+    material, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  var claro = await crypto.subtle.decrypt(
+    {name:"AES-GCM", iv:b64aBytes(paquete.iv)}, llave, b64aBytes(paquete.datos));
+  return JSON.parse(new TextDecoder().decode(claro));
+}
+
+async function traerPaquete(){
+  var r = await fetch("datos.js?t=" + Date.now(), {cache:"no-store"});
+  if (!r.ok) throw new Error("sin datos");
+  var texto = await r.text();
+  var ini = texto.indexOf("="), fin = texto.lastIndexOf(";");
+  return JSON.parse(texto.slice(ini+1, fin));
+}
+
+function mostrarPuerta(mensaje){
+  document.getElementById("app").classList.add("oculto");
+  document.getElementById("puerta").classList.remove("oculto");
+  document.getElementById("error-clave").textContent = mensaje || "";
+}
+function mostrarApp(){
+  document.getElementById("puerta").classList.add("oculto");
+  document.getElementById("app").classList.remove("oculto");
+}
+
+function nombreCarpeta(id){
+  if (id == null || !estado) return null;
+  var f = estado.folders.find(function(x){ return x.id === id; });
+  return f ? f.name : null;
+}
+
+function pinSvg(on){
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on?"currentColor":"none") +
+    '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
+}
+function carpetaSvg(){
+  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+}
+
+function contenidoTarjeta(n, etiqueta){
+  var html = "";
+  if (n.title) html += "<h2>" + esc(n.title) + "</h2>";
+  if (n.kind === "lista") {
+    var items = n.items.slice(0,8);
+    html += "<ul>" + items.map(function(it){
+      return "<li><span class='box'>" + (it.done ? "✓" : "") + "</span><span class='" +
+        (it.done ? "done" : "") + "'>" + esc(it.text) + "</span></li>";
+    }).join("");
+    if (n.items.length > items.length) html += "<li style='padding-left:30px;color:var(--dim)'>…</li>";
+    if (!n.items.length) html += "<li style='color:var(--dim)'>Lista vacía</li>";
+    html += "</ul>";
+  } else if (n.body) {
+    html += "<p>" + esc(n.body) + "</p>";
+  }
+  if (!n.title && n.kind !== "lista" && !n.body)
+    html += "<p style='color:var(--dim)'>Nota vacía</p>";
+  if (etiqueta)
+    html += "<span class='tag'>" + carpetaSvg() + esc(etiqueta) + "</span>";
+  return html;
+}
+
+function render(){
+  if (!estado) return;
+  var chips = document.getElementById("carpetas");
+  chips.innerHTML = estado.folders.map(function(f){
+    var c = colorDe(f.color), sel = filtro === f.id, colorida = f.color !== "default";
+    var estilo = colorida ? "background:" + c.bg : "";
+    return "<button class='chip" + (sel ? " sel" : "") + (sel && !colorida ? " plain" : "") +
+      "' style='" + estilo + "' data-carpeta='" + f.id + "' aria-pressed='" + sel + "'>" +
+      carpetaSvg() + esc(f.name) + "</button>";
+  }).join("");
+  chips.querySelectorAll("[data-carpeta]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-carpeta"));
+      filtro = (filtro === id) ? null : id;
+      render();
+    });
+  });
+
+  var q = busqueda.trim().toLowerCase();
+  var visibles = estado.notes.filter(function(n){
+    if (!q) return n.folderId === filtro;
+    var hay = [n.title, n.body].concat(n.items.map(function(i){return i.text;})).join("\n").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+
+  var caja = document.getElementById("notas");
+  caja.className = "grid" + (cuadricula ? " cuadricula" : "");
+  if (!visibles.length) {
+    caja.innerHTML = "<div class='vacio'><img src='logo.png' alt=''><p>" +
+      (q ? "Nada coincide con «" + esc(busqueda.trim()) + "»."
+         : filtro === null ? "No hay notas sin carpeta." : "Todavía no hay notas aquí.") +
+      "</p><small>" + (q ? "" : filtro === null
+        ? "Marca una carpeta arriba para ver sus notas."
+        : "Créala en tu espacio y aparece aquí sola.") + "</small></div>";
+  } else {
+    caja.innerHTML = visibles.map(function(n, i){
+      var c = colorDe(n.color);
+      return "<article class='card' data-nota='" + n.id + "' style='background:" + c.bg +
+        ";border-color:" + c.border + ";animation-delay:" + (Math.min(i,10)*45) + "ms'>" +
+        "<span class='pin" + (n.pinned ? " on" : "") + "'>" + pinSvg(n.pinned) + "</span>" +
+        contenidoTarjeta(n, q ? nombreCarpeta(n.folderId) : null) + "</article>";
+    }).join("");
+    caja.querySelectorAll("[data-nota]").forEach(function(el){
+      el.addEventListener("click", function(){
+        abrirNota(Number(el.getAttribute("data-nota")));
+      });
+    });
+  }
+
+  var est = document.getElementById("estado");
+  if (actualizado) {
+    var d = new Date(actualizado);
+    est.textContent = "Espejo actualizado " + d.toLocaleString("es-CO",
+      {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) +
+      " · se refresca solo";
+  } else est.textContent = "";
+}
+
+function abrirNota(id){
+  var n = estado && estado.notes.find(function(x){ return x.id === id; });
+  if (!n) return;
+  var c = colorDe(n.color), velo = document.getElementById("velo");
+  var cuerpo = "";
+  if (n.kind === "lista") {
+    cuerpo = "<ul>" + n.items.map(function(it){
+      return "<li><span class='box'>" + (it.done ? "✓" : "") + "</span><span class='" +
+        (it.done ? "done" : "") + "'>" + esc(it.text) + "</span></li>";
+    }).join("") + (n.items.length ? "" : "<li style='color:var(--dim)'>Lista vacía</li>") + "</ul>";
+  } else if (n.body) cuerpo = "<div class='cuerpo'>" + esc(n.body) + "</div>";
+  var carpeta = nombreCarpeta(n.folderId);
+  var fecha = new Date(n.updatedAt).toLocaleString("es-CO",
+    {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+  velo.innerHTML = "<div class='hoja' style='background:" + c.bg + ";border-color:" + c.border +
+    ";position:relative'><button class='cerrar' id='cerrar-nota' aria-label='Cerrar nota'>" +
+    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button>" +
+    (n.title ? "<h2>" + esc(n.title) + "</h2>" : "") + cuerpo +
+    (carpeta ? "<span class='tag'>" + carpetaSvg() + esc(carpeta) + "</span>" : "") +
+    "<p class='fecha'>Editada " + esc(fecha) + " · solo lectura, edítala en tu espacio</p></div>";
+  velo.classList.remove("oculto");
+  document.getElementById("cerrar-nota").addEventListener("click", cerrarNota);
+  velo.onclick = function(e){ if (e.target === velo) cerrarNota(); };
+}
+function cerrarNota(){
+  var velo = document.getElementById("velo");
+  velo.classList.add("oculto"); velo.innerHTML = "";
+}
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") cerrarNota(); });
+
+var ultimoPaquete = null;
+async function refrescar(esPrimera){
+  var paquete;
+  try { paquete = await traerPaquete(); }
+  catch(e){ if (esPrimera && !estado) mostrarPuerta("Todavía no hay copia publicada. Espera un minuto y recarga."); return; }
+  if (!paquete || !paquete.datos) {
+    if (esPrimera && !estado) mostrarPuerta("La primera copia se está publicando. Espera un minuto y recarga.");
+    return;
+  }
+  if (paquete.actualizado === actualizado && estado) return;
+  if (!clave) { ultimoPaquete = paquete; mostrarPuerta(""); return; }
+  try {
+    estado = await descifrar(paquete, clave);
+  } catch(e) {
+    if (esPrimera) { mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en el botón del espejo."); }
+    return;
+  }
+  actualizado = paquete.actualizado;
+  try { localStorage.setItem("anotaciones-copia", JSON.stringify({actualizado:actualizado, estado:estado})); } catch(e){}
+  mostrarApp(); render();
+}
+
+// Arranque: copia guardada al instante (si hay clave), luego refresco en vivo.
+(function(){
+  try {
+    var guardada = JSON.parse(localStorage.getItem("anotaciones-copia") || "null");
+    if (guardada && clave) { estado = guardada.estado; actualizado = guardada.actualizado; mostrarApp(); render(); }
+  } catch(e){}
+  refrescar(true);
+  setInterval(function(){ if (!document.hidden) refrescar(false); }, 15000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) refrescar(false); });
+})();
+
+document.getElementById("form-clave").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var intento = normalizarClave(document.getElementById("clave").value);
+  if (!intento) return;
+  var paquete = ultimoPaquete;
+  try { if (!paquete) paquete = await traerPaquete(); } catch(err){}
+  if (!paquete || !paquete.datos) {
+    mostrarPuerta("La primera copia se está publicando. Espera un minuto y recarga."); return;
+  }
+  try {
+    estado = await descifrar(paquete, intento);
+  } catch(err) {
+    mostrarPuerta("Esa clave no abre la copia. Revísala en tu espacio, en el botón del espejo."); return;
+  }
+  clave = intento;
+  localStorage.setItem("anotaciones-clave", clave);
+  actualizado = paquete.actualizado;
+  try { localStorage.setItem("anotaciones-copia", JSON.stringify({actualizado:actualizado, estado:estado})); } catch(err){}
+  mostrarApp(); render();
+});
+
+document.getElementById("buscar").addEventListener("input", function(e){
+  busqueda = e.target.value;
+  document.getElementById("limpiar").classList.toggle("oculto", !busqueda);
+  render();
+});
+document.getElementById("limpiar").addEventListener("click", function(){
+  busqueda = ""; document.getElementById("buscar").value = "";
+  document.getElementById("limpiar").classList.add("oculto"); render();
+});
+document.getElementById("vista").addEventListener("click", function(){
+  cuadricula = !cuadricula;
+  this.setAttribute("aria-label", cuadricula ? "Ver en lista" : "Ver en cuadrícula");
+  document.getElementById("icono-vista").innerHTML = cuadricula
+    ? "<path d='M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'/>"
+    : "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>";
+  render();
+});
+document.getElementById("salir").addEventListener("click", function(){
+  localStorage.removeItem("anotaciones-clave");
+  localStorage.removeItem("anotaciones-copia");
+  clave = ""; estado = null; actualizado = null; cerrarNota();
+  mostrarPuerta("");
+});
+</script>
+</body>
+</html>

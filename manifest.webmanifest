@@ -1,0 +1,13 @@
+{
+  "name": "Anotaciones",
+  "short_name": "Anotaciones",
+  "description": "Frases, canciones, ideas y letras en un solo lugar.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#202124",
+  "theme_color": "#202124",
+  "icons": [
+    { "src": "favicon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "logo.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}
