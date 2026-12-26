@@ -187,6 +187,20 @@ function aplicarEdiciones(db, ops) {
         continue;
       }
 
+      if (op.tipo === "orden" && Array.isArray(op.ids)) {
+        // Orden manual desde la página: posiciones según la lista completa.
+        const poner = db.prepare("UPDATE notes SET position = ? WHERE id = ?");
+        let posicion = 0;
+        for (const id of op.ids.slice(0, 2000)) {
+          const realId = typeof id === "number" ? id
+            : typeof id === "string" ? (mapaClientes[id] ?? null) : null;
+          if (realId === null) continue;
+          poner.run(posicion++, realId);
+        }
+        if (posicion > 0) entraron++;
+        continue;
+      }
+
       if (op.tipo !== "nota" || !op.nota) continue;
       const n = op.nota;
       const updatedAt = Date.parse(n.updatedAt || "");
