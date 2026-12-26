@@ -1,7 +1,11 @@
 # Anotaciones — espejo
 
-Copia de solo lectura del espacio **Anotaciones** de Dejota, publicada en
+Copia del espacio **Anotaciones** de Dejota, publicada en
 GitHub Pages: https://dejota2021.github.io/anotaciones/
+
+El botón + crea notas guardadas en ese equipo (marcadas «En este equipo»,
+empiezan desde el título y en carpeta Ninguna); GitHub Pages no tiene canal
+de vuelta, así que esas notas todavía no pasan al espacio.
 
 - `index.html` — la página (sin recursos externos, logo morado de favicon y
   de imagen al compartir).
@@ -11,8 +15,9 @@ GitHub Pages: https://dejota2021.github.io/anotaciones/
   `datos.js` solo cuando algo cambió. Sin servicios con cuota: solo
   GitHub Pages sirve la página y el archivo.
 
-Editar sigue siendo en el espacio; esto solo refleja. La clave se ve y se
-cambia en el espacio, botón del espejo (globo) en la barra inferior.
+Las notas del espacio se editan en el espacio; esto las refleja. La clave
+se ve y se cambia en el espacio, en Carpetas → Espejo en GitHub. Sin zoom:
+la página no se agranda con pellizco ni doble toque.
 
 ## Puesta en marcha (una sola vez)
 
