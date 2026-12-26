@@ -493,6 +493,17 @@ function avisar(msg){
 function renderEstado(){
   var est = document.getElementById("estado");
   if (!est) return;
+  // Con la llave puesta y funcionando no se muestra ningún texto de estado:
+  // ni la línea del espejo, ni el envío, ni el botón de la llave. Vuelven
+  // solo si la llave deja de servir, para poder arreglarla; un aviso
+  // pasajero (p. ej. «Movida a…») se muestra solo, sin el resto.
+  var errorEnvio = sincronia && sincronia !== "enviando" && sincronia !== "enviada";
+  if (llaveGithub && !errorEnvio) {
+    est.innerHTML = avisoTemporal ? esc(avisoTemporal) : "";
+    est.style.display = avisoTemporal ? "" : "none";
+    return;
+  }
+  est.style.display = "";
   var partes = [];
   if (actualizado) {
     var d = new Date(actualizado);
