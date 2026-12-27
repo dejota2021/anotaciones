@@ -171,6 +171,10 @@
   .editor .papel.con-lampara input,.editor .papel.con-lampara textarea{color:transparent;text-shadow:none}
   .editor .papel.con-lampara input::placeholder,.editor .papel.con-lampara textarea::placeholder{color:transparent}
   .editor .tinta-caja{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
+  .editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));-webkit-mask-composite:source-in;
+    mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));mask-composite:intersect}
+  @media(min-width:900px){.editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));
+    mask-image:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px))}}
   .editor .tinta{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;
     box-sizing:border-box;will-change:transform;color:#f3ead8;
     font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;
@@ -190,15 +194,16 @@
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
      termina en sombra negra (negro real), nunca en gris. */
   .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse calc(580px * var(--lamp-escala,1)) calc(400px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
-    rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.1 * var(--lamp-fuerza,1))) 40%,rgba(0,0,0,calc(.44 * var(--lamp-fuerza,1))) 60%,rgba(0,0,0,calc(.84 * var(--lamp-fuerza,1))) 79%,
-    rgba(0,0,0,calc(.97 * var(--lamp-fuerza,1))) 92%,#000 100%)}
+    background:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),
+    rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.05 * var(--lamp-fuerza,1))) 38%,rgba(0,0,0,calc(.26 * var(--lamp-fuerza,1))) 58%,rgba(0,0,0,calc(.58 * var(--lamp-fuerza,1))) 76%,
+    rgba(0,0,0,calc(.82 * var(--lamp-fuerza,1))) 90%,rgba(0,0,0,calc(.9 * var(--lamp-fuerza,1))) 100%),
+    linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,calc(.62 * var(--lamp-fuerza,1))) calc(var(--lamp-y,55%) + 52px))}
   .editor .brillo{position:absolute;inset:-24px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
-    background:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(380px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
-    rgba(255,214,150,calc(.44 * var(--lamp-brillo,1))) 0%,rgba(255,205,140,calc(.28 * var(--lamp-brillo,1))) 38%,rgba(255,214,150,calc(.1 * var(--lamp-brillo,1))) 62%,rgba(255,214,150,0) 80%),
-    radial-gradient(ellipse calc(260px * var(--lamp-escala,1)) calc(170px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
-    rgba(255,232,190,calc(.36 * var(--lamp-brillo,1))) 0%,rgba(255,226,178,0) 78%)}
+    background:radial-gradient(ellipse calc(320px * var(--lamp-escala,1)) calc(205px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
+    rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
+    radial-gradient(ellipse calc(170px * var(--lamp-escala,1)) calc(115px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
+    rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
   @keyframes lamp-breathe{0%,100%{filter:blur(14px) brightness(1)}48%{filter:blur(14px) brightness(1.06)}52%{filter:blur(14px) brightness(.98)}56%{filter:blur(14px) brightness(1.03)}}
   /* Honguito colgando del riel: pendulo con fisica, se mece al
      teclear y al mover el carro; en penumbra se apaga un poco. */
@@ -299,13 +304,14 @@
       radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
       background-size:auto,72px 54px}
     .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:88px;padding-right:72px}
-    .editor .lampara{background:radial-gradient(ellipse calc(1450px * var(--lamp-escala,1)) calc(680px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
-      rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.1 * var(--lamp-fuerza,1))) 40%,rgba(0,0,0,calc(.44 * var(--lamp-fuerza,1))) 60%,rgba(0,0,0,calc(.84 * var(--lamp-fuerza,1))) 79%,
-      rgba(0,0,0,calc(.97 * var(--lamp-fuerza,1))) 92%,#000 100%)}
-    .editor .brillo{background:radial-gradient(ellipse calc(1400px * var(--lamp-escala,1)) calc(640px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
-      rgba(255,214,150,calc(.44 * var(--lamp-brillo,1))) 0%,rgba(255,205,140,calc(.28 * var(--lamp-brillo,1))) 38%,rgba(255,214,150,calc(.1 * var(--lamp-brillo,1))) 62%,rgba(255,214,150,0) 80%),
-      radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(300px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
-      rgba(255,232,190,calc(.36 * var(--lamp-brillo,1))) 0%,rgba(255,226,178,0) 78%)}
+    .editor .lampara{background:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),
+      rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.05 * var(--lamp-fuerza,1))) 38%,rgba(0,0,0,calc(.26 * var(--lamp-fuerza,1))) 58%,rgba(0,0,0,calc(.58 * var(--lamp-fuerza,1))) 76%,
+      rgba(0,0,0,calc(.82 * var(--lamp-fuerza,1))) 90%,rgba(0,0,0,calc(.9 * var(--lamp-fuerza,1))) 100%),
+      linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,calc(.62 * var(--lamp-fuerza,1))) calc(var(--lamp-y,55%) + 52px))}
+    .editor .brillo{background:radial-gradient(ellipse calc(540px * var(--lamp-escala,1)) calc(315px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
+      rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
+      radial-gradient(ellipse calc(280px * var(--lamp-escala,1)) calc(175px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
+      rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
     .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px);
       padding-right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px)}
     .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 16px)}
@@ -1094,9 +1100,9 @@ function aplicarIntensidadLampara(){
   var papel = document.getElementById("editor-papel");
   if (!papel) return;
   var t = intensidadLampara / 100;
-  papel.style.setProperty("--lamp-fuerza", String(.35 + 1.3 * t));
-  papel.style.setProperty("--lamp-brillo", String(.15 + 1.7 * t));
-  papel.style.setProperty("--lamp-escala", String(.75 + .5 * t));
+  papel.style.setProperty("--lamp-fuerza", String(.55 + .5 * t));
+  papel.style.setProperty("--lamp-brillo", String(.3 + 1.1 * t));
+  papel.style.setProperty("--lamp-escala", String(.8 + .45 * t));
 }
 // Disenos del carro de la maquina que escribe: grafito con lucecitas,
 // floral de colores del video y solidos a juego con la paleta. La
