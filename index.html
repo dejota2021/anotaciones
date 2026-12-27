@@ -9,6 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#202124">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Anotaciones">
 <meta property="og:description" content="Frases, canciones, ideas y letras en un solo lugar.">
@@ -130,6 +133,32 @@
   @keyframes palette-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
   .swatch{width:48px;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
   .swatch:active{transform:scale(.93)}
+  /* Máquina de escribir minimalista (como Platen): papel, tinta, carro */
+  .editor .papel{display:flex;flex-direction:column;flex:1}
+  #editor-contenido{display:flex;flex-direction:column;flex:1}
+  .editor .riel{display:none}
+  .editor.maquina .campos{padding:10px 12px 14px;overflow-x:hidden}
+  .editor.maquina .papel{color:#2e2a23;border-radius:5px 5px 12px 12px;padding:28px 24px 12px 56px;transform:rotate(-.25deg);
+    background:linear-gradient(to right,transparent 43px,rgba(178,58,46,.32) 43px,rgba(178,58,46,.32) 44px,transparent 44px),
+    radial-gradient(ellipse 120% 60% at 50% -10%,rgba(255,255,255,.55),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(120,100,70,.025) 0 2px,transparent 2px 5px),
+    repeating-linear-gradient(90deg,rgba(120,100,70,.02) 0 2px,transparent 2px 6px),
+    linear-gradient(175deg,#f6efdb 0%,#f1e7cd 55%,#e9dcba 100%);
+    box-shadow:inset 22px 0 28px -20px rgba(80,62,35,.45),inset -22px 0 28px -20px rgba(80,62,35,.45),inset 0 -26px 34px -24px rgba(80,62,35,.5),0 24px 50px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.4)}
+  .editor.maquina input.titulo,.editor.maquina textarea,.editor.maquina .item input,.editor.maquina .agregar{font-family:"Special Elite","Courier New",Courier,monospace;color:#2e2a23;caret-color:#b23a2e;text-shadow:0 0 .45px rgba(46,42,35,.55)}
+  .editor.maquina input.titulo{font-size:21px;font-weight:400;line-height:1.35}
+  .editor.maquina textarea{font-size:17px;line-height:32px;margin-top:16px}
+  .editor.maquina .item input{font-size:16px;line-height:30px}
+  .editor.maquina input.titulo::placeholder,.editor.maquina textarea::placeholder{color:rgba(90,78,58,.45);text-shadow:none}
+  .editor.maquina .item .box{border-color:#6b5d4f;color:#2e2a23}
+  .editor.maquina .item input.hecho{opacity:.45}
+  .editor.maquina .quitar{color:#6b5d4f}
+  .editor.maquina .agregar{color:#6b5d4f}
+  .editor.maquina .riel{display:block;margin-top:auto;padding-top:20px}
+  .editor .riel .via{position:relative;height:20px;border-top:1px solid rgba(0,0,0,.1)}
+  .editor .riel .perilla{position:absolute;top:6px;left:0;width:36px;height:14px;transform:translateX(-50%);border-radius:999px;background:#3a342c;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:left .15s ease-out;display:flex;align-items:center;justify-content:center}
+  .editor .riel .perilla i{width:6px;height:6px;border-radius:999px;background:#b23a2e}
+  .editor .pie .icon-btn.activo{background:rgba(255,255,255,.15);color:#fff}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -867,9 +896,11 @@ function abrirEditor(nota, esNueva){
     "<button class='icon-btn' id='editor-pin' aria-label='" + (n.pinned ? "Desfijar nota" : "Fijar nota") + "'>" + pinSvg(n.pinned) + "</button>" +
     "<button class='icon-btn borrar' id='editor-borrar' aria-label='Eliminar nota'>" +
     "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/></svg></button></div>" +
-    "<div class='campos'>" +
+    "<div class='campos'><div class='papel' id='editor-papel'>" +
     "<input class='titulo' id='editor-titulo' aria-label='Título' placeholder='Título' value='" + esc(n.title) + "'>" +
-    "<div id='editor-contenido'></div></div>" +
+    "<div id='editor-contenido'></div>" +
+    "<div class='riel' aria-hidden='true'><div class='via'><span class='perilla' id='riel-perilla'><i></i></span></div></div>" +
+    "</div></div>" +
     "<div class='paleta oculto' id='editor-paleta'><div class='caja' role='group' aria-label='Color de la nota'></div></div>" +
     "<div class='pie'><button class='icon-btn' id='editor-color' aria-label='Color de la nota' aria-expanded='false'>" + paletaSvg() + "</button>" +
     "<button class='icon-btn' id='editor-convertir' aria-label='" +
@@ -878,6 +909,9 @@ function abrirEditor(nota, esNueva){
       ? "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8M13 12h8M13 18h8'/></svg>"
       : "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 6h16M4 12h16M4 18h10'/></svg>") +
     "</button>" +
+    "<button class='icon-btn' id='editor-maquina' title='Máquina de escribir'>" +
+    "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><path d='M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6'/></svg></button>" +
+    "<button class='icon-btn' id='editor-sonido' title='Sonido de las teclas'></button>" +
     "<label style='display:flex;align-items:center;gap:6px'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
     "<select id='editor-carpeta' aria-label='Carpeta de la nota'>" + opciones + "</select></label>" +
