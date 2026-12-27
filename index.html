@@ -1345,7 +1345,9 @@ function arrancarFisicaMaquina(){
     if (contenido) contenido.style.transform =
       "translateY(" + f.temblor + "px) rotate(" + (f.temblor * .012) + "deg)";
     // La tinta calca el contenido: mismo temblor y desplazamiento de
-    // la hoja, para que cada letra cambie de color segun la luz.
+    // la hoja, para que cada letra quede sobre su letra real. La
+    // letra es siempre blanca; la luz solo le da un pelo de brillo
+    // y su sombra, segun donde apunte.
     var tinta = document.getElementById("editor-tinta");
     if (tinta) {
       tinta.style.transform =
@@ -1374,6 +1376,20 @@ function arrancarFisicaMaquina(){
       papel.style.setProperty("--lamp-x", (f.carro - m.papelLeft) + "px");
       papel.style.setProperty("--lamp-y", (f.rielY - m.papelTop - 6) + "px");
       papel.style.setProperty("--rail-y", (f.rielY - m.papelTop) + "px");
+      // La sombra de las letras (siempre blancas) cae en direccion
+      // contraria a la lampara: del carro hacia el centro de la
+      // columna. Escribiendo, la luz va bajo el renglon y la sombra
+      // sube; parqueada arriba, la sombra baja; y al correr el carro
+      // de lado a lado, la sombra se ladea al contrario. Cerca la
+      // sombra es un pelo mas larga, lejos se acorta y se suaviza.
+      var centroX = m.papelLeft + m.papelW / 2;
+      var centroY = (m.escenarioH || 600) * .45;
+      var dx = centroX - f.carro;
+      var dy = centroY - (f.rielY - 6);
+      var dist = Math.hypot(dx, dy) || 1;
+      var largo = Math.min(Math.max(340 / (dist + 140), .45), 1) * 2.4;
+      papel.style.setProperty("--ink-shadow-x", ((dx / dist) * largo).toFixed(2) + "px");
+      papel.style.setProperty("--ink-shadow-y", ((dy / dist) * largo).toFixed(2) + "px");
     }
   }
   rafMaquina = requestAnimationFrame(paso);
@@ -1780,8 +1796,8 @@ function abrirEditor(nota, esNueva){
     ajustarCuerpoMaquina();
     pintarTinta();
   }
-  // La tinta visible con la lampara puesta calca el texto: negra
-  // donde la luz pega, marfil donde no llega.
+  // La tinta visible con la lampara puesta calca el texto: siempre
+  // blanca/marfil, tambien donde la luz pega.
   function pintarTinta(){
     var caja = document.getElementById("editor-tinta");
     if (!caja) return;
