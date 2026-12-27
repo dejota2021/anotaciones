@@ -2229,6 +2229,27 @@ function abrirEditor(nota, esNueva){
     document.getElementById("editor-tamano-valor").textContent = tamanoLetra + "%";
     aplicarLetra();
   });
+  // Tamaño selectivo: pastilla sobre la hoja y slider del panel,
+  // solo cambia el fragmento seleccionado.
+  var pastillaSel = document.getElementById("editor-seleccion-tamano");
+  pastillaSel.addEventListener("pointerdown", function(e){ e.preventDefault(); });
+  document.getElementById("editor-sel-menos").addEventListener("click", function(){
+    aplicarEscalaSeleccion(escalaSelFormato - 10, false);
+  });
+  document.getElementById("editor-sel-mas").addEventListener("click", function(){
+    aplicarEscalaSeleccion(escalaSelFormato + 10, false);
+  });
+  document.getElementById("editor-sel-normal").addEventListener("click", function(){
+    aplicarEscalaSeleccion(100, false);
+  });
+  document.getElementById("editor-tamano-seleccionado")
+    .addEventListener("input", function(e){
+      aplicarEscalaSeleccion(Number(e.target.value), true);
+    });
+  document.getElementById("editor-tamano-sel-normal")
+    .addEventListener("click", function(){
+      aplicarEscalaSeleccion(100, true);
+    });
   document.getElementById("editor-sonido").addEventListener("click", function(){
     sonidoOn = !sonidoOn;
     localStorage.setItem("anotaciones-sonido-maquina", sonidoOn ? "1" : "0");
@@ -2257,6 +2278,7 @@ function abrirEditor(nota, esNueva){
     botonPuntos.setAttribute("aria-label", controlesAbiertos
       ? "Cerrar controles de la nota"
       : "Controles de la nota: color, máquina, carpeta, sonido y lámpara");
+    pintarSeleccionUI();
   }
   botonPuntos.addEventListener("click", function(){
     controlesAbiertos = !controlesAbiertos;
@@ -2277,7 +2299,7 @@ function abrirEditor(nota, esNueva){
   scrollPapel.addEventListener("touchmove", entrarLibreMaquina, { passive: true });
   var toqueHoja = null;
   scrollPapel.addEventListener("pointerdown", function(e){
-    var campo = e.target.closest ? e.target.closest("input, textarea") : null;
+    var campo = e.target.closest ? e.target.closest("[data-campo]") : null;
     toqueHoja = {
       id: e.pointerId, x0: e.clientX, y0: e.clientY, el: campo,
       enBlanco: !campo && !(e.target.closest && e.target.closest("button, select, a"))
@@ -2301,7 +2323,8 @@ function abrirEditor(nota, esNueva){
       var el = campoDeLaBarra();
       if (!el) return;
       el.focus({ preventScroll: true });
-      try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) {}
+      var lenCampo = leerTextoCampo(el).length;
+      ponerSeleccionCampo(el, lenCampo, lenCampo);
       retomarEscrituraMaquina(el);
     }
   });
@@ -2328,13 +2351,81 @@ function abrirEditor(nota, esNueva){
     conteo.setAttribute("aria-label", total + " caracteres");
   }
   function guardar(){
-    n.title = titulo.value;
     n.updatedAt = new Date().toISOString();
     guardarNotaOp(n);
     pintarAvisoEditor();
     pintarConteo();
     ajustarCuerpoMaquina();
     pintarTinta();
+    var ph = document.getElementById("editor-titulo-placeholder");
+    if (ph) ph.style.opacity = n.title ? "0" : "";
+  }
+  // Editar un campo: los tamaños selectivos se corren con el texto.
+  function editarCampo(campo, item, nuevo){
+    var max = campo === "titulo" ? 300 : campo === "cuerpo" ? 50000 : 2000;
+    var texto = nuevo.slice(0, max);
+    var antes = textoDeCampoNota(n, campo, item);
+    n.formatos = ajustarFormatosAlEditar(n.formatos, campo, item, antes, texto);
+    if (campo === "titulo") n.title = texto;
+    else if (campo === "cuerpo") n.body = texto;
+    else if (n.items[item]) n.items[item].text = texto;
+    if (selFormato && selFormato.campo === campo &&
+        (campo !== "item" || selFormato.item === item)) {
+      var r = ajustarRango(selFormato.inicio, selFormato.fin, antes, texto);
+      if (r.fin > r.inicio) {
+        selFormato.inicio = r.inicio;
+        selFormato.fin = r.fin;
+      } else {
+        selFormato = null;
+        selFormatoActiva = false;
+      }
+    }
+    guardar();
+    if (nuevo.length > max) repintarCampo({ campo: campo, item: item }, true);
+  }
+  function campoEl(sel){
+    return document.querySelector(sel.campo === "item"
+      ? "#editor-contenido [data-campo='item'][data-item='" + (sel.item || 0) + "']"
+      : "[data-campo='" + sel.campo + "']");
+  }
+  function repintarCampo(sel, desdePanel){
+    var el = campoEl(sel);
+    if (!el) return;
+    el.innerHTML = htmlConFormato(
+      textoDeCampoNota(n, sel.campo, sel.item), n.formatos, sel.campo, sel.item);
+    if (!desdePanel && selFormato) {
+      el.focus({ preventScroll: true });
+      ponerSeleccionCampo(el, selFormato.inicio, selFormato.fin);
+    }
+  }
+  editorApi = { guardar: guardar, repintarCampo: repintarCampo, campoEl: campoEl };
+  // Pegar siempre texto plano; en título/elemento, Enter pasa de renglón.
+  function conectarCampo(el, campo, item, soloLinea, alEnter){
+    el.addEventListener("input", function(){
+      editarCampo(campo, item, leerTextoCampo(el));
+    });
+    el.addEventListener("paste", function(e){
+      e.preventDefault();
+      var plano = (e.clipboardData || window.clipboardData)
+        .getData("text/plain");
+      if (soloLinea) plano = plano.replace(/\s*\n\s*/g, " ");
+      document.execCommand("insertText", false, plano);
+    });
+    if (soloLinea) {
+      el.addEventListener("beforeinput", function(e){
+        if (e.inputType === "insertParagraph" ||
+            e.inputType === "insertLineBreak") {
+          e.preventDefault();
+          if (alEnter) alEnter();
+        }
+      });
+      el.addEventListener("keydown", function(e){
+        if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          if (alEnter) alEnter();
+        }
+      });
+    }
   }
   // La tinta visible con la lampara puesta calca el texto: siempre
   // blanca/marfil, tambien donde la luz pega.
@@ -2343,26 +2434,31 @@ function abrirEditor(nota, esNueva){
     if (!caja) return;
     var html = "<div class='t-titulo'><span id='editor-tinta-titulo'" +
       (n.title ? "" : " style='opacity:.4'") + ">" +
-      esc(n.title || "Título") + "</span></div>";
+      (n.title ? htmlConFormato(n.title, n.formatos, "titulo") : "Título") +
+      "</span></div>";
     if (n.kind === "texto") {
-      html += "<div class='t-cuerpo'>" + esc(n.body) + "\u200b</div>";
+      html += "<div class='t-cuerpo'>" +
+        htmlConFormato(n.body, n.formatos, "cuerpo") + "\u200b</div>";
     } else {
-      html += "<div class='t-items'>" + n.items.map(function(it){
+      html += "<div class='t-items'>" + n.items.map(function(it, i){
         return "<div class='t-item'><span style='margin-top:6px;width:20px;height:20px;flex:none'></span>" +
           "<div class='t-texto'" + (it.done ? " style='opacity:.45;text-decoration:line-through'" : "") +
-          "><span data-tinta-item>" + esc(it.text || "\u200b") + "</span></div>" +
+          "><span data-tinta-item>" +
+          (it.text ? htmlConFormato(it.text, n.formatos, "item", i) : "\u200b") +
+          "</span></div>" +
           "<span style='width:32px;height:32px;flex:none'></span></div>";
       }).join("") +
       "<div class='t-agregar'><span style='width:20px;text-align:center'>+</span>Elemento de lista</div></div>";
     }
     caja.innerHTML = html;
   }
-  titulo.addEventListener("input", guardar);
-  titulo.addEventListener("keydown", function(e){
-    if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
-      e.preventDefault();
-      var primero = document.querySelector("#editor-cuerpo, .editor .item input");
-      if (primero) primero.focus();
+  conectarCampo(titulo, "titulo", undefined, true, function(){
+    var primero = document.querySelector(
+      "#editor-cuerpo, .editor .item [data-campo='item']");
+    if (primero) {
+      primero.focus({ preventScroll: true });
+      var len = leerTextoCampo(primero).length;
+      ponerSeleccionCampo(primero, len, len);
     }
   });
 
