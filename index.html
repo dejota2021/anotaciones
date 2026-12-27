@@ -2218,6 +2218,11 @@ document.addEventListener("beforeinput", function(e){
   var destino = e.target;
   if (!destino.closest || !destino.closest("#editor")) return;
   if (!destino.closest || !destino.closest("[data-campo]")) return;
+  if (e.inputType === "historyUndo" || e.inputType === "historyRedo") {
+    e.preventDefault();
+    aplicarHistorial(e.inputType === "historyUndo" ? -1 : 1);
+    return;
+  }
   if (e.inputType && (e.inputType.indexOf("insert") === 0 ||
       e.inputType.indexOf("delete") === 0)) {
     retomarEscrituraMaquina();
@@ -2926,6 +2931,11 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     var max = campo === "titulo" ? 300 : campo === "cuerpo" ? 50000 : 2000;
     var texto = nuevo.slice(0, max);
     var antes = textoDeCampoNota(n, campo, item);
+    if (texto !== antes) {
+      var salto = Math.abs(texto.length - antes.length) > 1;
+      registrarAntesDeEditar(salto ? null : campo + ":" + (item || ""));
+      if (/\s$/.test(texto)) historialNota.grupo = null;
+    }
     n.formatos = ajustarFormatosAlEditar(n.formatos, campo, item, antes, texto);
     if (campo === "titulo") n.title = texto;
     else if (campo === "cuerpo") n.body = texto;
@@ -2959,7 +2969,33 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       ponerSeleccionCampo(el, selFormato.inicio, selFormato.fin);
     }
   }
-  editorApi = { guardar: guardar, repintarCampo: repintarCampo, campoEl: campoEl };
+  // Deshacer/rehacer: repinta título y contenido con lo que vuelve
+  // y deja el cursor donde estaba (o al final si el campo cambió).
+  function aplicarContenido(sel){
+    titulo.innerHTML = htmlConFormato(n.title, n.formatos, "titulo");
+    pintarContenido();
+    guardar();
+    var el = sel ? campoEl(sel) : null;
+    if (el) {
+      el.focus({ preventScroll: true });
+      ponerSeleccionCampo(el, sel.inicio, sel.fin);
+      retomarEscrituraMaquina(el);
+      requestAnimationFrame(function(){ apuntarMaquina(el, sel.fin); });
+      return;
+    }
+    var campos = document.querySelectorAll("#editor-contenido [data-campo='item']");
+    el = n.kind === "texto"
+      ? document.getElementById("editor-cuerpo")
+      : (campos[campos.length - 1] || titulo);
+    if (el) {
+      el.focus({ preventScroll: true });
+      var len = leerTextoCampo(el).length;
+      ponerSeleccionCampo(el, len, len);
+      retomarEscrituraMaquina(el);
+    }
+  }
+  editorApi = { guardar: guardar, repintarCampo: repintarCampo,
+    campoEl: campoEl, aplicarContenido: aplicarContenido };
   // Pegar siempre texto plano; en título/elemento, Enter pasa de renglón.
   function conectarCampo(el, campo, item, soloLinea, alEnter){
     el.addEventListener("input", function(){
@@ -3050,6 +3086,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     caja.querySelectorAll("[data-check]").forEach(function(b){
       b.addEventListener("click", function(){
         var i = Number(b.getAttribute("data-check"));
+        registrarAntesDeEditar(null);
         n.items[i].done = !n.items[i].done;
         guardar(); pintarContenido();
       });
@@ -3057,6 +3094,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     caja.querySelectorAll("[data-campo='item']").forEach(function(campo){
       var i = Number(campo.getAttribute("data-item"));
       conectarCampo(campo, "item", i, true, function(){
+        registrarAntesDeEditar(null);
         n.items.splice(i + 1, 0, { text: "", done: false });
         n.formatos = (n.formatos || []).map(function(f){
           return f.campo === "item" && (f.item || 0) > i
@@ -3068,6 +3106,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     caja.querySelectorAll("[data-quitar]").forEach(function(b){
       b.addEventListener("click", function(){
         var i = Number(b.getAttribute("data-quitar"));
+        registrarAntesDeEditar(null);
         n.items.splice(i, 1);
         n.formatos = (n.formatos || [])
           .filter(function(f){ return f.campo !== "item" || (f.item || 0) !== i; })
@@ -3079,6 +3118,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       });
     });
     document.getElementById("editor-agregar").addEventListener("click", function(){
+      registrarAntesDeEditar(null);
       n.items.push({ text: "", done: false });
       guardar(); pintarContenido(n.items.length - 1);
     });
@@ -3096,6 +3136,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   pintarContenido();
 
   document.getElementById("editor-convertir").addEventListener("click", function(){
+    registrarAntesDeEditar(null);
     if (n.kind === "texto") {
       n.items = n.body.split("\n").filter(function(l){ return l.trim(); })
         .map(function(l){ return { text: l, done: false }; });
@@ -3110,7 +3151,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     selFormato = null;
     selFormatoActiva = false;
     guardar();
-    abrirEditor(n);
+    abrirEditor(n, false, true);
   });
   document.getElementById("editor-pin").addEventListener("click", function(){
     n.pinned = !n.pinned;
@@ -3266,6 +3307,16 @@ document.addEventListener("keydown", function(e){
   var hojaAbierta = !document.getElementById("velo").classList.contains("oculto");
   var escribiendo = !!(e.target.closest &&
     e.target.closest("input, textarea, select, [data-campo]"));
+  // ⌘Z deshace, ⌘⇧Z rehace (Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y).
+  var mod = e.metaKey || e.ctrlKey;
+  var tecla = (e.key || "").toLowerCase();
+  if (enEditor && mod && !e.altKey && (tecla === "z" || tecla === "y")) {
+    e.preventDefault();
+    if (!confirmarBorrar) {
+      aplicarHistorial(tecla === "y" || e.shiftKey ? 1 : -1);
+    }
+    return;
+  }
   if (e.key === "Escape") {
     if (hojaAbierta) {
       var velo = document.getElementById("velo");
