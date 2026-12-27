@@ -158,19 +158,53 @@
     color:rgba(243,234,216,.55);border-radius:999px;padding:0}
   .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:15px;padding:6px 0;text-align:left}
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
-    background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,.22) 38px,transparent 84px),
-    radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.22),transparent 70%)}
+    background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.24) 38px,transparent 84px),
+    radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.07),transparent 70%)}
+  /* Con la lampara puesta el texto real se apaga y manda la tinta:
+     negra donde la luz pega, marfil donde no llega. */
+  .editor .papel.con-lampara input,.editor .papel.con-lampara textarea{color:transparent;text-shadow:none}
+  .editor .papel.con-lampara input::placeholder,.editor .papel.con-lampara textarea::placeholder{color:transparent}
+  .editor .tinta-caja{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
+  .editor .tinta{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;
+    box-sizing:border-box;will-change:transform;color:transparent;
+    font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;
+    background-image:radial-gradient(ellipse 400px 232px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+    #16110c 0%,#16110c 42%,rgba(22,17,12,.68) 56%,rgba(243,234,216,.62) 71%,#f3ead8 83%,#f3ead8 100%);
+    -webkit-background-clip:text;background-clip:text}
+  @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
+  .editor .tinta *{color:transparent}
+  .editor .tinta .t-titulo{height:30px;overflow:hidden;white-space:nowrap;font-size:16.5px;line-height:30px}
+  .editor .tinta .t-titulo span{display:inline-block;will-change:transform}
+  .editor .tinta .t-cuerpo{margin-top:8px;min-height:32px;white-space:pre-wrap;overflow-wrap:break-word;font-size:15px;line-height:29px}
+  .editor .tinta .t-items{margin-top:8px}
+  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0}
+  .editor .tinta .t-texto{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:15px;line-height:28px}
+  .editor .tinta .t-texto span{display:inline-block;will-change:transform}
+  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px;opacity:.6}
+  /* Linterna difuminada: nada de rayo fuerte ni columna dura. Ovalo
+     calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
+     termina en sombra negra (negro real), nunca en gris. */
   .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse 340px 245px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 78px),
-    rgba(255,214,150,.13) 0,rgba(20,15,8,.06) 34%,rgba(12,9,5,.52) 62%,rgba(8,6,4,.82) 100%)}
-  .editor .brillo{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    mix-blend-mode:screen;animation:lamp-breathe 4.6s ease-in-out infinite;
-    background:radial-gradient(ellipse 150px 90px at var(--lamp-x,50%) var(--lamp-y,55%),
-    rgba(255,226,170,.5),rgba(255,205,130,.12) 55%,transparent 75%),
-    conic-gradient(from -54deg at var(--lamp-x,50%) var(--lamp-y,55%),
-    transparent 0deg,rgba(255,214,150,.12) 20deg,rgba(255,226,178,.38) 54deg,
-    rgba(255,214,150,.12) 88deg,transparent 108deg,transparent 360deg)}
-  @keyframes lamp-breathe{0%,100%{filter:brightness(1)}48%{filter:brightness(1.07)}52%{filter:brightness(.97)}56%{filter:brightness(1.04)}}
+    background:radial-gradient(ellipse 430px 272px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+    rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
+    rgba(0,0,0,.97) 92%,#000 100%)}
+  .editor .brillo{position:absolute;inset:-24px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
+    filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
+    background:radial-gradient(ellipse 420px 252px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
+    rgba(255,238,205,.4) 0%,rgba(255,226,178,.26) 38%,rgba(255,214,150,.1) 62%,rgba(255,214,150,0) 80%),
+    radial-gradient(ellipse 190px 118px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
+    rgba(255,246,224,.34) 0%,rgba(255,238,205,0) 78%)}
+  @keyframes lamp-breathe{0%,100%{filter:blur(14px) brightness(1)}48%{filter:blur(14px) brightness(1.06)}52%{filter:blur(14px) brightness(.98)}56%{filter:blur(14px) brightness(1.03)}}
+  /* Honguito colgando del riel: pendulo con fisica, se mece al
+     teclear y al mover el carro; en penumbra se apaga un poco. */
+  .editor .honguito{position:absolute;left:26px;width:36px;margin-left:-18px;z-index:15;
+    transform-origin:50% 0;pointer-events:none;will-change:transform;transition:filter 1.2s ease;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+  .editor .honguito.en-penumbra{filter:brightness(.58) saturate(.72) drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+  .editor .honguito .argolla{width:11px;height:11px;margin:-6px auto 0;border:2.5px solid #3a3d42;
+    border-radius:999px;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.5)}
+  .editor .honguito .cuerda{width:2px;height:30px;margin:0 auto;border-radius:2px;
+    background:linear-gradient(to bottom,#a34a40,#7c332c)}
   .editor .riel{position:absolute;left:0;right:0;z-index:10;height:40px;touch-action:none;cursor:grab;will-change:transform}
   .editor .riel:active{cursor:grabbing}
   .editor .riel .via{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:7px;border-radius:999px;
@@ -199,11 +233,20 @@
     box-shadow:0 8px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;transition:transform .15s}
   .editor .puntos:active{transform:scale(.9)}
   .editor .controles{position:absolute;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;
-    width:300px;max-width:calc(100vw - 2rem);border-radius:26px;background:rgba(36,36,38,.97);padding:16px;
+    width:300px;max-width:calc(100vw - 2rem);max-height:72dvh;overflow-y:auto;border-radius:26px;background:rgba(36,36,38,.97);padding:16px;
     box-shadow:0 24px 50px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.1);
     animation:palette-pop .22s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:88% 100%}
   @keyframes palette-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
   .editor .controles .paleta-caja{display:grid;grid-template-columns:repeat(6,40px);gap:8px}
+  .editor .controles .maquina-titulo{margin:14px 0 0 4px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+  .editor .controles .disenos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+  .editor .controles .disenos button{height:36px;border-radius:16px;background:rgba(255,255,255,.05);
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .editor .controles .disenos button.elegido{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px #f3ead8}
+  .editor .controles .disenos .mini{width:34px;height:17px;border-radius:999px;display:flex;align-items:center;
+    gap:3px;padding-left:7px;box-sizing:border-box;
+    box-shadow:0 3px 7px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35)}
+  .editor .controles .disenos .mini i{width:4px;height:4px;border-radius:999px;display:block}
   .swatch{width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
   .swatch:active{transform:scale(.9)}
   .editor .controles .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
@@ -988,9 +1031,65 @@ function colorPapel(color){ return colorDe(color).bg; }
 // Lampara mantenida puesta: solo se apaga si la apagas en los
 // controles, y esa eleccion se guarda en el equipo.
 var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
+// Disenos del carro de la maquina que escribe: grafito con lucecitas,
+// floral de colores del video y solidos a juego con la paleta. La
+// eleccion se guarda en el equipo.
+var DISENOS_CARRO = [
+  { id: "grafito", label: "Grafito con lucecitas", dots: true,
+    bg: "linear-gradient(to bottom,#4a4d52 0,#2a2b2f 45%,#17181b 100%)" },
+  { id: "floral", label: "Floral de colores", dots: false,
+    bg: "radial-gradient(circle at 18% 42%,#ffd166 0 3px,#e4572e 3.5px 7px,transparent 7.5px)," +
+      "radial-gradient(circle at 42% 62%,#fff3b0 0 2.5px,#ef476f 3px 6.5px,transparent 7px)," +
+      "radial-gradient(circle at 66% 34%,#ffe5ec 0 2.5px,#9b5de5 3px 7px,transparent 7.5px)," +
+      "radial-gradient(circle at 86% 60%,#ffffff 0 2px,#f15bb5 2.5px 6px,transparent 6.5px)," +
+      "radial-gradient(ellipse 14px 6px at 30% 80%,rgba(120,200,120,.85),transparent 70%)," +
+      "radial-gradient(ellipse 14px 6px at 76% 84%,rgba(90,180,110,.8),transparent 70%)," +
+      "radial-gradient(circle at 8% 78%,#4cc9f0 0 3px,transparent 3.5px)," +
+      "radial-gradient(circle at 54% 16%,#ffd60a 0 2.5px,transparent 3px)," +
+      "linear-gradient(to bottom,#2a7f76,#1d5c57 55%,#14423e)" },
+  { id: "crema", label: "Crema", dots: true, bg: "linear-gradient(to bottom,#fbf5e4,#f0e4c8 55%,#d9c69c)" },
+  { id: "rojo", label: "Rojo", dots: true, bg: "linear-gradient(to bottom,#d65a72,#b03050 55%,#7d1f38)" },
+  { id: "naranja", label: "Naranja", dots: true, bg: "linear-gradient(to bottom,#dd8a52,#c25e2e 55%,#8a3f1c)" },
+  { id: "mostaza", label: "Mostaza", dots: true, bg: "linear-gradient(to bottom,#e0bc58,#c99a2e 55%,#96701c)" },
+  { id: "verde", label: "Verde", dots: true, bg: "linear-gradient(to bottom,#5da06e,#3f7d4e 55%,#2a5736)" },
+  { id: "turquesa", label: "Turquesa", dots: true, bg: "linear-gradient(to bottom,#47b3b8,#2a8a8f 55%,#1c5f63)" },
+  { id: "azul", label: "Azul", dots: true, bg: "linear-gradient(to bottom,#5d8fc0,#3b6ea5 55%,#274b73)" },
+  { id: "morado", label: "Morado", dots: true, bg: "linear-gradient(to bottom,#9a72c4,#7a4fa3 55%,#54356f)" },
+  { id: "rosa", label: "Rosa", dots: true, bg: "linear-gradient(to bottom,#e29bb4,#c96a8a 55%,#96455f)" },
+  { id: "marron", label: "Marrón", dots: true, bg: "linear-gradient(to bottom,#9a7050,#7a5230 55%,#52351d)" }
+];
+var disenoCarro = localStorage.getItem("anotaciones-diseno-carro") || "grafito";
+if (!DISENOS_CARRO.some(function(d){ return d.id === disenoCarro; })) disenoCarro = "grafito";
+function disenoActual(){
+  return DISENOS_CARRO.find(function(d){ return d.id === disenoCarro; }) || DISENOS_CARRO[0];
+}
+function pintarDisenoCarro(){
+  var d = disenoActual();
+  var capsula = document.querySelector("#editor-carro .capsula");
+  if (capsula) {
+    capsula.style.background = d.bg;
+    capsula.style.paddingLeft = d.dots ? "14px" : "0";
+    capsula.querySelectorAll(".lamp-dot").forEach(function(punto){
+      punto.style.display = d.dots ? "" : "none";
+    });
+  }
+  document.querySelectorAll("#editor-riel .tope").forEach(function(tope){
+    tope.style.background = d.bg;
+  });
+}
+function elegirDisenoCarro(id){
+  disenoCarro = id;
+  localStorage.setItem("anotaciones-diseno-carro", id);
+  pintarDisenoCarro();
+  if (!sinMovimientoMaquina()) {
+    fisica.rielBobV += 34;
+    fisica.penduloV += 1.1;
+  }
+}
 var fisica = { scroll: 0, scrollV: 0, carro: 0, carroV: 0,
   rielY: 0, rielYV: 0, rielListo: false,
-  temblor: 0, temblorV: 0, rielBob: 0, rielBobV: 0 };
+  temblor: 0, temblorV: 0, rielBob: 0, rielBobV: 0,
+  pendulo: 0, penduloV: 0 };
 var objetivoMaquina = { scroll: 0, carro: 0 };
 var seguirPapel = true;
 // Modo libre: la hoja se desliza hasta arriba y hasta abajo y la
@@ -1010,10 +1109,12 @@ function sinMovimientoMaquina(){
 }
 function impulsoMaquina(tipo){
   if (sinMovimientoMaquina()) return;
-  if (tipo === "carro") { fisica.temblorV += 95; fisica.rielBobV += 42; }
-  else if (tipo === "espacio") { fisica.temblorV += 58; fisica.rielBobV += 22; }
-  else if (tipo === "borrar") { fisica.temblorV += 34; fisica.rielBobV += 14; }
-  else { fisica.temblorV += 42 + Math.random() * 22; fisica.rielBobV += 16; }
+  if (tipo === "carro") { fisica.temblorV += 95; fisica.rielBobV += 42; fisica.penduloV -= 2.4; }
+  else if (tipo === "espacio") { fisica.temblorV += 58; fisica.rielBobV += 22; fisica.penduloV += .8; }
+  else if (tipo === "borrar") { fisica.temblorV += 34; fisica.rielBobV += 14; fisica.penduloV -= .7; }
+  else { fisica.temblorV += 42 + Math.random() * 22; fisica.rielBobV += 16;
+    fisica.penduloV += .5 + Math.random() * .25; }
+  fisica.penduloV = Math.max(-4.2, Math.min(4.2, fisica.penduloV));
 }
 function pintarLampara(){
   var lam = document.getElementById("editor-lampara");
@@ -1022,6 +1123,12 @@ function pintarLampara(){
   if (lam) lam.style.opacity = lamparaOn ? "1" : "0";
   if (bri) bri.style.opacity = lamparaOn ? "1" : "0";
   if (carro) carro.classList.toggle("lit", lamparaOn);
+  var papel = document.getElementById("editor-papel");
+  if (papel) papel.classList.toggle("con-lampara", lamparaOn);
+  var tintaCaja = document.getElementById("editor-tinta-caja");
+  if (tintaCaja) tintaCaja.style.opacity = lamparaOn ? "1" : "0";
+  var honguito = document.getElementById("editor-honguito");
+  if (honguito) honguito.classList.toggle("en-penumbra", lamparaOn);
   var bl = document.getElementById("editor-lampara-btn");
   if (bl) {
     bl.classList.toggle("lampara-on", lamparaOn);
@@ -1082,6 +1189,11 @@ function medirEscenarioMaquina(){
     // baja hasta la parte baja y el ultimo renglon sube arriba.
     contenido.style.paddingTop = Math.round(alturaPlenaMaquina * .72) + "px";
     contenido.style.paddingBottom = (Math.round(alturaPlenaMaquina * .8) + 90) + "px";
+  }
+  var tinta = document.getElementById("editor-tinta");
+  if (tinta) {
+    tinta.style.paddingTop = Math.round(alturaPlenaMaquina * .72) + "px";
+    tinta.style.paddingBottom = (Math.round(alturaPlenaMaquina * .8) + 90) + "px";
   }
 }
 function ajustarCuerpoMaquina(){
@@ -1178,7 +1290,7 @@ function arrancarFisicaMaquina(){
     var f = fisica, o = objetivoMaquina, m = medidasMaquina;
     var scroll = document.getElementById("editor-scroll");
     if (seguirPapel) {
-      var a = (o.scroll - f.scroll) * 115 - f.scrollV * 17.5;
+      var a = (o.scroll - f.scroll) * 115 - f.scrollV * 15.5;
       f.scrollV += a * dt;
       f.scroll += f.scrollV * dt;
       if (scroll && Math.abs(scroll.scrollTop - f.scroll) > .05) scroll.scrollTop = f.scroll;
@@ -1186,13 +1298,13 @@ function arrancarFisicaMaquina(){
       f.scroll = scroll.scrollTop;
       f.scrollV = 0;
     }
-    var aCarro = (o.carro - f.carro) * 155 - f.carroV * 16.5;
+    var aCarro = (o.carro - f.carro) * 155 - f.carroV * 14.5;
     f.carroV += aCarro * dt;
     f.carro += f.carroV * dt;
     if (!f.rielListo && m.escenarioH > 0) {
       f.rielY = m.rielY; f.rielYV = 0; f.rielListo = true;
     } else {
-      var aRiel = (m.rielY - f.rielY) * 190 - f.rielYV * 25;
+      var aRiel = (m.rielY - f.rielY) * 190 - f.rielYV * 21;
       f.rielYV += aRiel * dt;
       f.rielY += f.rielYV * dt;
     }
@@ -1200,6 +1312,12 @@ function arrancarFisicaMaquina(){
     f.temblor += f.temblorV * dt;
     f.rielBobV += (-f.rielBob * 190 - f.rielBobV * 13) * dt;
     f.rielBob += f.rielBobV * dt;
+    // Honguito: pendulo con gravedad y roce; el correr del carro
+    // tambien lo empuja, como si el riel temblara bajo el.
+    var aPendulo = -27 * Math.sin(f.pendulo) - .55 * f.penduloV + aCarro * .0009;
+    f.penduloV += aPendulo * dt;
+    f.penduloV = Math.max(-4.5, Math.min(4.5, f.penduloV));
+    f.pendulo += f.penduloV * dt;
     var carro = document.getElementById("editor-carro");
     if (carro) {
       var inclinacion = Math.max(-4.5, Math.min(4.5, f.carroV * .011));
@@ -1214,6 +1332,28 @@ function arrancarFisicaMaquina(){
     var contenido = document.getElementById("editor-contenido-papel");
     if (contenido) contenido.style.transform =
       "translateY(" + f.temblor + "px) rotate(" + (f.temblor * .012) + "deg)";
+    // La tinta calca el contenido: mismo temblor y desplazamiento de
+    // la hoja, para que cada letra cambie de color segun la luz.
+    var tinta = document.getElementById("editor-tinta");
+    if (tinta) tinta.style.transform =
+      "translateY(" + (-f.scroll + f.temblor) + "px) rotate(" + (f.temblor * .012) + "deg)";
+    var tintaTitulo = document.getElementById("editor-tinta-titulo");
+    var tituloCampo = document.getElementById("editor-titulo");
+    if (tintaTitulo && tituloCampo)
+      tintaTitulo.style.transform = "translateX(" + (-tituloCampo.scrollLeft) + "px)";
+    var camposItem = document.querySelectorAll("#editor-contenido [data-item]");
+    if (camposItem.length && tinta) {
+      var tintasItem = tinta.querySelectorAll("[data-tinta-item]");
+      camposItem.forEach(function(campo, i){
+        if (tintasItem[i])
+          tintasItem[i].style.transform = "translateX(" + (-campo.scrollLeft) + "px)";
+      });
+    }
+    var honguito = document.getElementById("editor-honguito");
+    if (honguito) {
+      honguito.style.top = (f.rielY + f.rielBob) + "px";
+      honguito.style.transform = "rotate(" + (f.pendulo * 180 / Math.PI) + "deg)";
+    }
     var papel = document.getElementById("editor-papel");
     if (papel) {
       papel.style.setProperty("--lamp-x", (f.carro - m.papelLeft) + "px");
@@ -1300,7 +1440,8 @@ document.addEventListener("pointerdown", function(e){
   arrastreBarra = {
     id: e.pointerId, x0: e.clientX, y0: e.clientY,
     rielY0: medidasMaquina.rielY, carro0: objetivoMaquina.carro,
-    movio: false
+    movio: false, lx: e.clientX, ly: e.clientY,
+    lt: performance.now(), vx: 0, vy: 0
   };
   var agarre = carro || riel;
   try { agarre.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1318,6 +1459,11 @@ document.addEventListener("pointermove", function(e){
     if (activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA") &&
         papel && papel.contains(activo)) activo.blur();
   }
+  var ahora = performance.now();
+  var dtDedo = Math.max(ahora - a.lt, 1) / 1000;
+  a.vx = a.vx * .6 + ((e.clientX - a.lx) / dtDedo) * .4;
+  a.vy = a.vy * .6 + ((e.clientY - a.ly) / dtDedo) * .4;
+  a.lx = e.clientX; a.ly = e.clientY; a.lt = ahora;
   var m = medidasMaquina;
   rielParqueadoY = Math.min(Math.max(a.rielY0 + dy, 48),
     Math.max(m.escenarioH - 28, 48));
@@ -1329,8 +1475,15 @@ function soltarBarra(e){
   var a = arrastreBarra;
   if (!a || a.id !== e.pointerId) return;
   arrastreBarra = null;
-  // Sin devolverse: ni la barrita ni la hoja se mueven al soltar.
-  if (a.movio) impulsoMaquina("tecla");
+  // Sin devolverse: queda parqueada donde la soltaste, solo trae la
+  // inercia del dedo y se asienta con un leve rebote ahi mismo.
+  if (a.movio && !sinMovimientoMaquina()) {
+    fisica.carroV = Math.max(-850, Math.min(850, a.vx));
+    fisica.rielYV = Math.max(-650, Math.min(650, a.vy));
+    fisica.penduloV = Math.max(-4.2, Math.min(4.2,
+      fisica.penduloV + a.vx * .0011 + a.vy * .0006));
+    impulsoMaquina("tecla");
+  }
 }
 document.addEventListener("pointerup", soltarBarra);
 document.addEventListener("pointercancel", soltarBarra);
