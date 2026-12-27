@@ -495,11 +495,11 @@ function avisar(msg){
 function renderEstado(){
   var est = document.getElementById("estado");
   if (!est) return;
-  // Ningún mensaje de estado, nunca: ni «Espejo actualizado… · se refresca
-  // solo» ni «Poner llave de GitHub para editar», con llave o sin ella
-  // (pedido de Dejota, 26 dic 2026). La llave se pone tocando el logo de la
-  // barra de búsqueda, sin texto encima. Solo pasa un aviso pasajero
-  // (p. ej. «Movida a…»), que se va solo.
+  // Ningún mensaje de estado, nunca, con llave o sin ella (pedido de
+  // Dejota, 26 dic 2026): ni la línea de actualización del espejo ni el
+  // enlace de la llave. La llave se pone tocando el logo de la barra de
+  // búsqueda, sin texto encima. Solo pasa un aviso pasajero (p. ej.
+  // «Movida a…»), que se va solo.
   est.textContent = avisoTemporal || "";
   est.style.display = avisoTemporal ? "" : "none";
 }
