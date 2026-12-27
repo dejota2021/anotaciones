@@ -1152,25 +1152,72 @@ function contenidoTarjeta(n, etiqueta){
 }
 
 var arrastrando = null;
+var arrastrandoCarpeta = null;
 var suprimirClickHasta = 0;
 
+// Basurita roja: aparece solo mientras se arrastra una nota o una
+// carpeta; soltar encima elimina lo arrastrado.
+var basuraEl = null;
+function basuraSvg(){
+  return "<svg width='29' height='29' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2'/><path d='m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/><path d='M10 11v6M14 11v6'/></svg>";
+}
+function mostrarBasura(){
+  if (basuraEl) return;
+  basuraEl = document.createElement("div");
+  basuraEl.className = "basura-arrastre";
+  basuraEl.setAttribute("aria-hidden", "true");
+  basuraEl.innerHTML = "<span class='circulo'>" + basuraSvg() + "</span>" +
+    "<span class='etiqueta'>Eliminar</span>";
+  document.body.appendChild(basuraEl);
+}
+function ocultarBasura(){
+  if (basuraEl) { basuraEl.remove(); basuraEl = null; }
+}
+function sobreBasura(x, y){
+  if (!basuraEl) return false;
+  var r = basuraEl.getBoundingClientRect();
+  return x >= r.left - 12 && x <= r.right + 12 &&
+    y >= r.top - 12 && y <= r.bottom + 12;
+}
+function pintarBasura(encima){
+  if (basuraEl) basuraEl.classList.toggle("encima", !!encima);
+}
+// La carpeta vibra al recibir la nota que cae dentro.
+function vibrarCarpeta(id){
+  var chip = document.querySelector("[data-carpeta='" + id + "']");
+  if (!chip) return;
+  var dentro = chip.querySelector(".chip-dentro");
+  if (!dentro) return;
+  dentro.classList.remove("vibra");
+  void dentro.offsetWidth;
+  dentro.classList.add("vibra");
+  setTimeout(function(){ dentro.classList.remove("vibra"); }, 650);
+}
+
 function render(){
-  if (!estado || arrastrando) return;
+  if (!estado || arrastrando || arrastrandoCarpeta) return;
   var chips = document.getElementById("carpetas");
-  chips.innerHTML = estado.folders.map(function(f){
+  chips.innerHTML = todasCarpetas().map(function(f){
     var c = colorDe(f.color), sel = filtro === f.id, colorida = f.color !== "default";
     var estilo = colorida ? "background:" + c.bg : "";
     return "<button class='chip" + (sel ? " sel" : "") + (sel && !colorida ? " plain" : "") +
-      "' style='" + estilo + "' data-carpeta='" + f.id + "' aria-pressed='" + sel + "'>" +
-      carpetaSvg() + esc(f.name) + "</button>";
+      "' style='" + estilo + "' data-carpeta='" + f.id + "' aria-pressed='" + sel + "'" +
+      " aria-label='Carpeta " + esc(f.name) + ". Mantenla presionada para moverla o eliminarla.'>" +
+      "<span class='chip-dentro' style='display:inline-flex;align-items:center;gap:6px'>" +
+      carpetaSvg() + esc(f.name) + "</span></button>";
   }).join("");
   chips.querySelectorAll("[data-carpeta]").forEach(function(b){
+    var carpeta = todasCarpetas().find(function(f){
+      return f.id === Number(b.getAttribute("data-carpeta"));
+    });
     b.addEventListener("click", function(){
+      if (Date.now() < suprimirClickHasta) return;
       var id = Number(b.getAttribute("data-carpeta"));
       filtro = (filtro === id) ? null : id;
       seleccion = null;
       render();
     });
+    if (carpeta) prepararArrastreCarpeta(b, carpeta);
   });
 
   var q = busqueda.trim().toLowerCase();

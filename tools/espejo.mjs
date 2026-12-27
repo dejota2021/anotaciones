@@ -151,9 +151,14 @@ function texto(v, max) {
   return typeof v === "string" ? v.slice(0, max) : "";
 }
 
-// Tamaño de letra selectivo: rangos [inicio, fin) por campo con
-// escala en % (100 = normal, no viaja). Se sanea igual que en el
-// espacio antes de tocar la base o publicar.
+// Tamaño y fuente de letra selectivos: rangos [inicio, fin) por
+// campo con escala en % (100 = normal) y/o fuente propia (sin
+// fuente manda la base). Se sanea igual que en el espacio antes de
+// tocar la base o publicar.
+const FUENTES = new Set([
+  "maquina", "courier", "vintage", "mono",
+  "serif", "clasica", "manuscrita", "limpia",
+]);
 function sanearFormatos(raw) {
   if (!Array.isArray(raw)) return [];
   const limpios = [];
@@ -162,11 +167,14 @@ function sanearFormatos(raw) {
     const inicio = Math.trunc(Number(f.inicio));
     const fin = Math.trunc(Number(f.fin));
     const escala = Math.trunc(Number(f.escala));
+    const fuente = FUENTES.has(f.fuente) ? f.fuente : undefined;
     if (!Number.isFinite(inicio) || !Number.isFinite(fin) ||
         !Number.isFinite(escala)) continue;
     if (inicio < 0 || fin <= inicio || fin > 50000) continue;
-    if (escala < 40 || escala > 300 || escala === 100) continue;
+    if (escala < 40 || escala > 300) continue;
+    if (escala === 100 && !fuente) continue;
     const limpio = { campo: f.campo, inicio, fin, escala };
+    if (fuente) limpio.fuente = fuente;
     if (f.campo === "item") {
       const item = Math.trunc(Number(f.item ?? 0));
       if (!Number.isFinite(item) || item < 0 || item > 499) continue;
@@ -219,6 +227,31 @@ function aplicarEdiciones(db, ops) {
         db.prepare("DELETE FROM note_items WHERE note_id = ?").run(realId);
         db.prepare("DELETE FROM notes WHERE id = ?").run(realId);
         entraron++;
+        continue;
+      }
+
+      if (op.tipo === "borrarCarpeta") {
+        // Eliminar una carpeta desde la página (basurita al
+        // arrastrar): sus notas quedan sin carpeta, no se borran.
+        const folderId = typeof op.folderId === "number" ? op.folderId : null;
+        if (folderId === null || !carpetas.has(folderId)) continue;
+        db.prepare("UPDATE notes SET folder_id = NULL WHERE folder_id = ?")
+          .run(folderId);
+        db.prepare("DELETE FROM folders WHERE id = ?").run(folderId);
+        carpetas.delete(folderId);
+        entraron++;
+        continue;
+      }
+
+      if (op.tipo === "ordenCarpetas" && Array.isArray(op.ids)) {
+        const poner = db.prepare(
+          "UPDATE folders SET position = ? WHERE id = ?");
+        let posicion = 0;
+        for (const id of op.ids.slice(0, 500)) {
+          if (typeof id !== "number" || !carpetas.has(id)) continue;
+          poner.run(posicion++, id);
+        }
+        if (posicion > 0) entraron++;
         continue;
       }
 
