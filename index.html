@@ -158,37 +158,36 @@
   .fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:64px;height:64px;border-radius:999px;background:#f4ecd9;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 4px var(--bg);display:flex;align-items:center;justify-content:center;color:#33302a;transition:transform .2s}
   .fab:active{transform:scale(.93)}
   .local-tag{margin-top:12px;margin-left:6px;display:inline-flex;align-items:center;border:1px dashed rgba(255,255,255,.4);border-radius:999px;padding:2px 8px;font-size:12px;color:#bdc1c6}
-  /* Editor como el video de Platen (26 dic 2026): papel crema
-     enrollado arriba sobre fondo oscuro, riel negro fijo con carro de
-     flores que sigue la letra, honguito colgando que se balancea y
-     lámpara que alumbra solo la línea que se escribe. La física
-     (resortes del papel y el carro, péndulo del honguito) vive en el
-     JS; aquí solo va la materia: papel, metal, flores y luz. */
-  .editor{position:fixed;left:0;right:0;top:0;zoom:var(--zoom);height:calc(100dvh / var(--zoom));z-index:50;background:#171717;display:flex;flex-direction:column;animation:fade .25s ease-out backwards}
-  .editor .barra{display:flex;align-items:center;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 8px 0;zoom:calc(1 / var(--zoom))}
+  /* Editor como el video de Platen (26 dic 2026) y hoja infinita
+     (27 dic 2026, noche): la hoja centrada nace por encima de la
+     barra y baja por detras del teclado, continua, sin cortes ni
+     divisiones. Riel con carro que sigue la letra sin taparla,
+     honguito que se balancea y lampara que solo suma un brillo
+     calido detras del texto: ninguna capa oscurece ni duplica la
+     letra. La fisica vive en el JS; aqui solo va la materia. */
+  .editor{position:fixed;left:0;right:0;top:0;zoom:var(--zoom);height:calc(100dvh / var(--zoom));z-index:50;overflow:hidden;background:#171717;display:flex;flex-direction:column;animation:fade .25s ease-out backwards}
+  .editor .barra{position:relative;z-index:30;display:flex;align-items:center;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 8px 0;zoom:calc(1 / var(--zoom))}
   .editor .barra .icon-btn{width:40px;height:40px;color:rgba(243,234,216,.8)}
   .editor .conteo{font-family:"Special Elite","Courier New",Courier,monospace;font-size:12.5px;letter-spacing:.04em;color:rgba(243,234,216,.55);padding-right:2px}
-  .editor .escenario{position:relative;flex:1;overflow:hidden;perspective:1400px;perspective-origin:50% 56%;container-type:inline-size;cursor:grab}
-  .editor .papel{position:absolute;bottom:-90px;color:#f3ead8;border-radius:0;transform-origin:50% var(--rail-y,56%);transition:transform 1s cubic-bezier(.22,1.15,.32,1),box-shadow 1s ease,border-radius 1s ease;will-change:transform;
-    background:radial-gradient(ellipse 130% 46% at 50% -6%,rgba(255,255,255,.16),transparent 62%),
-    radial-gradient(ellipse 90% 30% at 50% 0%,rgba(0,0,0,.22),transparent 70%),
-    radial-gradient(circle at 18% 32%,rgba(255,255,255,.05) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 72% 58%,rgba(255,255,255,.04) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 44% 82%,rgba(0,0,0,.07) 0 1px,transparent 1.6px),
+  .editor .escenario{position:relative;flex:1;perspective:1400px;perspective-origin:50% 56%;container-type:inline-size;cursor:grab}
+  .editor .papel{position:absolute;bottom:-140px;color:#f3ead8;border-radius:0;transform-origin:50% var(--rail-y,56%);transition:transform 1s cubic-bezier(.22,1.15,.32,1),box-shadow 1s ease,border-radius 1s ease;will-change:transform;
+    background:radial-gradient(circle at 90px 140px,rgba(255,255,255,.05) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 260px 320px,rgba(255,255,255,.04) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 150px 520px,rgba(0,0,0,.07) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 340px 90px,rgba(255,255,255,.045) 0 1px,transparent 1.6px),
     repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 5px),
     repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 6px),
     linear-gradient(var(--papel,#202124),var(--papel,#202124));
-    background-size:auto,auto,137px 149px,173px 181px,211px 197px,auto,auto,auto;
-    box-shadow:inset 26px 0 34px -24px rgba(0,0,0,.5),inset -26px 0 34px -24px rgba(0,0,0,.5),
-    inset 0 34px 30px -26px rgba(0,0,0,.55),0 30px 60px rgba(0,0,0,.6)}
+    background-size:137px 149px,173px 181px,211px 197px,157px 167px,auto,auto,auto;
+    box-shadow:inset 18px 0 24px -18px rgba(0,0,0,.35),inset -18px 0 24px -18px rgba(0,0,0,.35),
+    0 30px 60px rgba(0,0,0,.6)}
   /* Al comenzar a escribir la hoja se recuesta hacia atras, girando
      sobre la linea del riel, como en la captura de Platen. */
-  .editor .papel.inclinada{transform:rotateX(17deg) scale(.99);border-radius:46% 46% 0 0/64px 64px 0 0;
-    box-shadow:inset 34px 0 44px -26px rgba(0,0,0,.62),inset -34px 0 44px -26px rgba(0,0,0,.62),
-    inset 0 44px 38px -28px rgba(0,0,0,.66),0 44px 72px rgba(0,0,0,.68)}
-  .editor .scroll-papel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain;overflow-anchor:none;-webkit-overflow-scrolling:touch;
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%);
-    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%)}
+  .editor .papel.inclinada{transform:rotateX(17deg) scale(.99);
+    box-shadow:inset 22px 0 30px -20px rgba(0,0,0,.42),inset -22px 0 30px -20px rgba(0,0,0,.42),
+    0 44px 72px rgba(0,0,0,.68)}
+  .editor .scroll-papel{position:absolute;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain;overflow-anchor:none;-webkit-overflow-scrolling:touch;
+}
   .editor .scroll-papel::-webkit-scrollbar{display:none}
   .editor .contenido-papel{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;will-change:transform;box-sizing:border-box}
   @media(min-width:640px){.editor .contenido-papel{padding-left:15%;padding-right:15%}}
@@ -205,56 +204,16 @@
   .editor .cuerpo{margin-top:8px;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;
     font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.9333);min-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 2.1333);padding:0;outline:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
-  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 24px;min-height:max(60px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 28px));box-sizing:border-box}
+  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 36px;min-height:max(72px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 40px));box-sizing:border-box}
   .editor .item .box{margin-top:4px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
   .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667);padding:0}
   .editor .item [contenteditable].hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;min-height:0;flex:none;display:flex;align-items:center;justify-content:center;
     color:rgba(243,234,216,.55);border-radius:999px;padding:0}
   .editor .agregar{margin-top:4px;display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.4667);min-height:36px;padding:6px 0;text-align:left}
-  .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
-    background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.24) 38px,transparent 84px),
-    radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.07),transparent 70%)}
-  /* Con la lampara puesta el texto real se apaga y manda la tinta.
-     Las letras son siempre blancas (marfil) y siempre visibles:
-     titulo, cuerpo y elementos de lista. Tinta de color solido,
-     sin degradado recortado a las letras (ese recorte dejaba
-     invisibles el titulo y los elementos, que van en spans con
-     transform). La lampara actua solo con la sombra suave de cada
-     letra, contraria a donde apunta la luz; --ink-shadow-x/y los
-     mueve la fisica en cada cuadro. */
-  .editor .papel.con-lampara [contenteditable]{color:transparent;text-shadow:none}
-  .editor .papel.con-lampara .campo-placeholder{opacity:0}
-  .editor .papel.con-lampara .agregar{color:transparent}
-  .editor .tinta-caja{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
-  .editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));-webkit-mask-composite:source-in;
-    mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));mask-composite:intersect}
-  @container(min-width:900px){.editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));
-    mask-image:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px))}}
-  .editor .tinta{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;
-    box-sizing:border-box;will-change:transform;color:#f3ead8;
-    font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;
-    /* Sombra de cada letra, contraria a donde apunta la lampara. */
-    filter:drop-shadow(var(--ink-shadow-x,0px) var(--ink-shadow-y,-1.4px) 1px rgba(0,0,0,.45))
-    drop-shadow(calc(var(--ink-shadow-x,0px) * 1.9) calc(var(--ink-shadow-y,-1.4px) * 1.9) 5px rgba(0,0,0,.26))}
-  @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
-  .editor .tinta .t-titulo{min-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182);white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(16.5px * var(--escala-letra,1)));line-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182)}
-  .editor .tinta .t-titulo span{display:inline-block;will-change:transform}
-  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 2.1333);white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.9333)}
-  .editor .tinta .t-items{margin-top:8px;display:grid;gap:2px}
-  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 24px;min-height:max(60px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 28px));box-sizing:border-box}
-  .editor .tinta .t-texto{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667)}
-  .editor .tinta .t-texto span{will-change:transform}
-  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.4667);min-height:36px;opacity:.6}
-  /* Linterna difuminada: nada de rayo fuerte ni columna dura. Ovalo
-     calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
-     termina en sombra negra (negro real), nunca en gris. */
-  .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),
-    rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.05 * var(--lamp-fuerza,1))) 38%,rgba(0,0,0,calc(.26 * var(--lamp-fuerza,1))) 58%,rgba(0,0,0,calc(.58 * var(--lamp-fuerza,1))) 76%,
-    rgba(0,0,0,calc(.82 * var(--lamp-fuerza,1))) 90%,rgba(0,0,0,calc(.9 * var(--lamp-fuerza,1))) 100%),
-    linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,calc(.62 * var(--lamp-fuerza,1))) calc(var(--lamp-y,55%) + 52px))}
-  .editor .brillo{position:absolute;inset:-24px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
+  @container(min-width:900px){}
+  @media(min-width:640px){}
+  .editor .brillo{position:absolute;inset:-24px;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
     background:radial-gradient(ellipse calc(320px * var(--lamp-escala,1)) calc(205px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
     rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
@@ -266,14 +225,13 @@
   .editor .honguito{position:absolute;left:26px;width:36px;margin-left:-18px;z-index:15;
     transform-origin:50% 0;pointer-events:none;will-change:transform;transition:filter 1.2s ease;
     filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-  .editor .honguito.en-penumbra{filter:brightness(.58) saturate(.72) drop-shadow(0 6px 8px rgba(0,0,0,.55))}
-  .editor .honguito .argolla{width:11px;height:11px;margin:-6px auto 0;border:2.5px solid #3a3d42;
+    .editor .honguito .argolla{width:11px;height:11px;margin:-6px auto 0;border:2.5px solid #3a3d42;
     border-radius:999px;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.5)}
   .editor .honguito .cuerda{width:2px;height:30px;margin:0 auto;border-radius:2px;
     background:linear-gradient(to bottom,#a34a40,#7c332c)}
   .editor .riel{position:absolute;left:0;right:0;z-index:10;height:40px;touch-action:none;cursor:grab;will-change:transform}
   .editor .riel:active{cursor:grabbing}
-  .editor .riel .via{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:7px;border-radius:999px;
+  .editor .riel .via{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:5px;border-radius:999px;
     background:linear-gradient(to bottom,#4a4d52 0,#1b1c1f 38%,#0b0c0e 62%,#26282c 100%);
     box-shadow:0 3px 8px rgba(0,0,0,.55),0 14px 22px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.28)}
   .editor .riel .tope{position:absolute;top:50%;transform:translateY(-50%);width:17px;height:15px;border-radius:4px;
@@ -282,12 +240,12 @@
   .editor .carro{position:absolute;left:0;z-index:20;touch-action:none;cursor:grab;border-radius:999px;outline:none;will-change:transform}
   .editor .carro:active{cursor:grabbing}
   .editor .carro:focus-visible{box-shadow:0 0 0 2px #ffb59d}
-  .editor .carro .capsula{position:relative;width:74px;height:27px;border-radius:999px;display:flex;align-items:center;gap:5px;padding-left:14px;box-sizing:border-box;
+  .editor .carro .capsula{position:relative;width:68px;height:22px;border-radius:999px;display:flex;align-items:center;gap:5px;padding-left:14px;box-sizing:border-box;
     background:linear-gradient(to bottom,#43454a 0,#2a2b2f 45%,#17181b 100%);
     box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.45)}
-  .editor .carro .te{position:absolute;left:50%;bottom:calc(100% - 2px);width:3.5px;height:17px;transform:translateX(-50%);
+  .editor .carro .te{position:absolute;left:50%;bottom:calc(100% - 2px);width:3.5px;height:11px;transform:translateX(-50%);
     background:#101112;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
-  .editor .carro .te::before{content:"";position:absolute;left:50%;top:-2px;width:17px;height:4.5px;transform:translateX(-50%);
+  .editor .carro .te::before{content:"";position:absolute;left:50%;top:-2px;width:14px;height:4px;transform:translateX(-50%);
     background:#101112;border-radius:3px}
   .editor .carro .lamp-dot{width:5px;height:5px;border-radius:999px;background:rgba(20,18,16,.7);
     transition:background .8s ease,box-shadow .8s ease}
@@ -386,16 +344,16 @@
      linea de margen. El texto usa ese ancho; la lampara alumbra la
      hoja y la barra, el contador y los controles se alinean con
      el cuaderno. */
-  .editor .papel.cuaderno{border-radius:20px 20px 0 0;
-    box-shadow:inset 30px 0 38px -26px rgba(0,0,0,.55),inset -30px 0 38px -26px rgba(0,0,0,.55),
-    inset 0 34px 30px -26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09),
+  .editor .papel.cuaderno{border-radius:0;
+    box-shadow:inset 18px 0 24px -18px rgba(0,0,0,.35),inset -18px 0 24px -18px rgba(0,0,0,.35),
+    inset 0 0 0 1px rgba(255,255,255,.09),
     0 40px 90px rgba(0,0,0,.75),0 8px 28px rgba(0,0,0,.6)}
   .editor .papel.cuaderno::before{content:"";position:absolute;left:0;top:0;bottom:0;width:44px;
-    z-index:5;pointer-events:none;border-radius:inherit;
+    z-index:5;pointer-events:none;
     background:linear-gradient(90deg,transparent 36px,rgba(255,140,120,.3) 36px,rgba(255,140,120,.3) 37.5px,transparent 38.5px),
     radial-gradient(circle at 15px 24px,rgba(0,0,0,.6) 0 4px,rgba(255,255,255,.22) 4.5px,rgba(255,255,255,.22) 6px,transparent 7px);
     background-size:auto,44px 48px;background-repeat:no-repeat,repeat-y}
-  .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:52px;padding-right:30px}
+  .editor .contenido-papel{max-width:none;padding-left:52px;padding-right:30px}
   .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 20px)) / 2 + 4px);
     padding-right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 4px)}
   .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 16px)}
@@ -404,11 +362,7 @@
       background:linear-gradient(90deg,transparent 57px,rgba(255,140,120,.3) 57px,rgba(255,140,120,.3) 58.5px,transparent 59.5px),
       radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
       background-size:auto,72px 54px}
-    .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:88px;padding-right:72px}
-    .editor .lampara{background:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),
-      rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.05 * var(--lamp-fuerza,1))) 38%,rgba(0,0,0,calc(.26 * var(--lamp-fuerza,1))) 58%,rgba(0,0,0,calc(.58 * var(--lamp-fuerza,1))) 76%,
-      rgba(0,0,0,calc(.82 * var(--lamp-fuerza,1))) 90%,rgba(0,0,0,calc(.9 * var(--lamp-fuerza,1))) 100%),
-      linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,calc(.62 * var(--lamp-fuerza,1))) calc(var(--lamp-y,55%) + 52px))}
+    .editor .contenido-papel{max-width:none;padding-left:88px;padding-right:72px}
     .editor .brillo{background:radial-gradient(ellipse calc(540px * var(--lamp-escala,1)) calc(315px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
       rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
       radial-gradient(ellipse calc(280px * var(--lamp-escala,1)) calc(175px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
@@ -422,18 +376,12 @@
       background:linear-gradient(90deg,transparent 24px,rgba(255,140,120,.3) 24px,rgba(255,140,120,.3) 25.5px,transparent 26.5px),
       radial-gradient(circle at 11px 22px,rgba(0,0,0,.6) 0 3.5px,rgba(255,255,255,.22) 4px,rgba(255,255,255,.22) 5.5px,transparent 6.5px);
       background-size:auto,30px 44px}
-    .editor .contenido-papel,.editor .tinta{padding-left:38px;padding-right:18px}
-    .editor .lampara{background:radial-gradient(ellipse calc(250px * var(--lamp-escala,1)) calc(170px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),
-      rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.05 * var(--lamp-fuerza,1))) 38%,rgba(0,0,0,calc(.26 * var(--lamp-fuerza,1))) 58%,rgba(0,0,0,calc(.58 * var(--lamp-fuerza,1))) 76%,
-      rgba(0,0,0,calc(.82 * var(--lamp-fuerza,1))) 90%,rgba(0,0,0,calc(.9 * var(--lamp-fuerza,1))) 100%),
-      linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,calc(.62 * var(--lamp-fuerza,1))) calc(var(--lamp-y,55%) + 52px))}
-    .editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(250px * var(--lamp-escala,1)) calc(170px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));-webkit-mask-composite:source-in;
-      mask-image:radial-gradient(ellipse calc(250px * var(--lamp-escala,1)) calc(170px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));mask-composite:intersect}
+    .editor .contenido-papel{padding-left:38px;padding-right:18px}
     .editor .brillo{background:radial-gradient(ellipse calc(240px * var(--lamp-escala,1)) calc(160px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
       rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
       radial-gradient(ellipse calc(130px * var(--lamp-escala,1)) calc(90px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
       rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
-    .editor .carro .capsula{width:64px;height:24px}
+    .editor .carro .capsula{width:60px;height:20px}
     .editor .honguito{width:30px;margin-left:-15px}
   }
   @container(max-width:340px){
@@ -441,7 +389,7 @@
       background:linear-gradient(90deg,transparent 19px,rgba(255,140,120,.3) 19px,rgba(255,140,120,.3) 20.5px,transparent 21.5px),
       radial-gradient(circle at 9px 20px,rgba(0,0,0,.6) 0 3px,rgba(255,255,255,.22) 3.5px,rgba(255,255,255,.22) 5px,transparent 6px);
       background-size:auto,24px 40px}
-    .editor .contenido-papel,.editor .tinta{padding-left:32px;padding-right:14px}
+    .editor .contenido-papel{padding-left:32px;padding-right:14px}
   }
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.editor .papel.inclinada{transform:none}}
 </style>
@@ -1997,7 +1945,7 @@ function guardarOrden(clavesVisibles){
   });
 }
 
-// --- Máquina de escribir: papel, tinta y sonidos mecánicos (como Platen) --
+// --- Máquina de escribir: hoja infinita y sonidos mecánicos (como Platen) --
 // Es el único diseño del editor. Sonidos sintetizados, sin archivos.
 // Solo el diseño nuevo: la máquina de escribir es el único editor.
 var sonidoOn = localStorage.getItem("anotaciones-sonido-maquina") !== "0";
@@ -2056,8 +2004,8 @@ function sonarMaquina(tipo){
 // El riel queda fijo a media altura y la línea que se escribe siempre
 // justo encima: el papel sube con resorte al bajar de renglón, el carro
 // de flores persigue la columna inclinándose al correr, la hoja tiembla
-// con cada golpe, el honguito se balancea como péndulo y al escribir se
-// apaga el cuarto y el carro alumbra la línea con su lámpara.
+// con cada golpe, el honguito se balancea como péndulo y el carro
+// alumbra el renglón con un brillo detrás del texto, sin taparlo.
 // El papel es del color exacto de la nota, como su tarjeta.
 function colorPapel(color){ return colorDe(color).bg; }
 // El cuaderno va sobre un escritorio oscuro con halo del color
@@ -2144,7 +2092,6 @@ function aplicarIntensidadLampara(){
   var papel = document.getElementById("editor-papel");
   if (!papel) return;
   var t = intensidadLampara / 100;
-  papel.style.setProperty("--lamp-fuerza", String(.55 + .5 * t));
   papel.style.setProperty("--lamp-brillo", String(.3 + 1.1 * t));
   papel.style.setProperty("--lamp-escala", String(.8 + .45 * t));
 }
@@ -2235,26 +2182,20 @@ function impulsoMaquina(tipo){
   fisica.penduloV = Math.max(-4.2, Math.min(4.2, fisica.penduloV));
 }
 function pintarLampara(){
-  var lam = document.getElementById("editor-lampara");
+  // La lampara solo suma el brillo calido detras del texto: la
+  // letra se pinta una sola vez y ninguna capa la tapa.
   var bri = document.getElementById("editor-brillo");
   var carro = document.getElementById("editor-carro");
-  if (lam) lam.style.opacity = lamparaOn ? "1" : "0";
   if (bri) bri.style.opacity = lamparaOn ? "1" : "0";
   if (carro) carro.classList.toggle("lit", lamparaOn);
-  var papel = document.getElementById("editor-papel");
-  if (papel) papel.classList.toggle("con-lampara", lamparaOn);
   aplicarIntensidadLampara();
-  var tintaCaja = document.getElementById("editor-tinta-caja");
-  if (tintaCaja) tintaCaja.style.opacity = lamparaOn ? "1" : "0";
-  var honguito = document.getElementById("editor-honguito");
-  if (honguito) honguito.classList.toggle("en-penumbra", lamparaOn);
   var bl = document.getElementById("editor-lampara-btn");
   if (bl) {
     bl.classList.toggle("lampara-on", lamparaOn);
     bl.setAttribute("aria-pressed", String(lamparaOn));
     bl.setAttribute("aria-label", lamparaOn
-      ? "Lámpara encendida: el cuarto está oscuro y el carro alumbra la línea. Toca para prender la luz"
-      : "Lámpara apagada. Toca para oscurecer el cuarto y alumbrar solo la línea");
+      ? "Lámpara encendida: el carro alumbra el renglón sin tapar ninguna letra. Toca para apagarla"
+      : "Lámpara apagada. Toca para alumbrar el renglón");
   }
 }
 function entrarLibreMaquina(){
@@ -2277,8 +2218,9 @@ function medirEscenarioMaquina(){
   var escenario = document.getElementById("editor-escenario");
   var papel = document.getElementById("editor-papel");
   if (!ed || !escenario || !papel) return;
-  // El editor nunca se acorta (el papel no se corta): solo se
-  // descuenta lo que tapa el teclado mientras un campo esta enfocado.
+  // El escenario se encoge con el teclado para que el riel quede
+  // encima, pero la hoja sigue continua por detras del teclado
+  // hasta pasar el borde inferior: nunca se corta ni se divide.
   var activo = document.activeElement;
   var escribiendo = !!(activo && activo.closest && activo.closest("[data-campo]"));
   var tapado = ultimoTapadoMaquina;
@@ -2305,7 +2247,9 @@ function medirEscenarioMaquina(){
   var esAncho = w >= 900;
   var papelW = Math.min(1180, w - (esAncho ? 56 : 20));
   var papelLeft = Math.round((w - papelW) / 2);
-  var papelTop = esAncho ? 16 : 10;
+  // La hoja nace por encima de la barra y baja tras el teclado:
+  // infinita y centrada, sin corte arriba ni abajo.
+  var papelTop = -120;
   var rielBase = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
   var rielY = rielParqueadoY !== null
     ? Math.min(Math.max(rielParqueadoY, 48), Math.max(h - 28, 48))
@@ -2315,12 +2259,13 @@ function medirEscenarioMaquina(){
   papel.style.left = papelLeft + "px";
   papel.style.width = papelW + "px";
   papel.style.top = papelTop + "px";
+  papel.style.bottom = (-(tapado / zoomPagina + 140)) + "px";
   papel.classList.add("cuaderno");
   var rielEl = document.getElementById("editor-riel");
   if (rielEl) { rielEl.style.left = papelLeft + "px"; rielEl.style.width = papelW + "px"; rielEl.style.right = "auto"; }
   var honguitoEl = document.getElementById("editor-honguito");
   if (honguitoEl) {
-    honguitoEl.style.left = (papelLeft + 26) + "px";
+    honguitoEl.style.left = (papelLeft + 20) + "px";
     var hongoSvg = honguitoEl.querySelector("svg");
     if (hongoSvg) {
       hongoSvg.style.transform = "scale(" + (1 / Math.sqrt(zoomPagina)) + ")";
@@ -2345,12 +2290,7 @@ function medirEscenarioMaquina(){
     // Recorrido completo, independiente de la barrita: el titulo
     // baja hasta la parte baja y el ultimo renglon sube arriba.
     contenido.style.paddingTop = Math.round(alturaPlenaMaquina * .72) + "px";
-    contenido.style.paddingBottom = (Math.round(alturaPlenaMaquina * .8) + 90) + "px";
-  }
-  var tinta = document.getElementById("editor-tinta");
-  if (tinta) {
-    tinta.style.paddingTop = Math.round(alturaPlenaMaquina * .72) + "px";
-    tinta.style.paddingBottom = (Math.round(alturaPlenaMaquina * .8) + 90) + "px";
+    contenido.style.paddingBottom = (Math.round(alturaPlenaMaquina * 1.1) + 160) + "px";
   }
 }
 function ajustarCuerpoMaquina(){
@@ -2415,7 +2355,9 @@ function apuntarMaquina(el, caret, snap){
     : (selActual && selActual.focusNode && el.contains(selActual.focusNode)
         ? offsetEnCampo(el, selActual.focusNode, selActual.focusOffset)
         : leerTextoCampo(el).length) };
-  var nuevoScroll = Math.max(0, g.bottom + 16 - m.rielEnPapel);
+  // Riel 24px bajo el renglon: carro y guia caben en el aire
+  // entre renglones sin tapar ninguna letra.
+  var nuevoScroll = Math.max(0, g.bottom + 24 - m.rielEnPapel);
   var nuevoCarro = m.papelLeft + Math.min(Math.max(g.x, 34), Math.max(m.papelW - 34, 34));
   if (!snap && Math.abs(objetivoMaquina.scroll - nuevoScroll) < .5 &&
       Math.abs(objetivoMaquina.carro - nuevoCarro) < .5) {
@@ -2472,7 +2414,11 @@ function arrancarFisicaMaquina(){
     var f = fisica, o = objetivoMaquina, m = medidasMaquina;
     var scroll = document.getElementById("editor-scroll");
     if (seguirPapel) {
-      var a = (o.scroll - f.scroll) * 115 - f.scrollV * 15.5;
+      // La hoja va acoplada al riel en movimiento (teclado, zoom,
+      // barrita que retoma su sitio): renglon y riel viajan juntos
+      // y el riel nunca cruza ni tapa ninguna letra en el camino.
+      var desfaseRiel = f.rielListo ? m.rielY - f.rielY : 0;
+      var a = (o.scroll + desfaseRiel - f.scroll) * 115 - f.scrollV * 15.5;
       f.scrollV += a * dt;
       f.scroll += f.scrollV * dt;
       if (scroll) {
@@ -2485,7 +2431,6 @@ function arrancarFisicaMaquina(){
       f.scroll = scroll.scrollTop;
       f.scrollV = 0;
     }
-    var scrollReal = scroll ? scroll.scrollTop : f.scroll;
     if (m.papelW > 0) {
       o.carro = Math.min(Math.max(o.carro, m.papelLeft + 30),
         Math.max(m.papelLeft + m.papelW - 30, m.papelLeft + 30));
@@ -2524,28 +2469,6 @@ function arrancarFisicaMaquina(){
     var contenido = document.getElementById("editor-contenido-papel");
     if (contenido) contenido.style.transform =
       "translateY(" + f.temblor + "px) rotate(" + (f.temblor * .012) + "deg)";
-    // La tinta calca el contenido: mismo temblor y desplazamiento de
-    // la hoja, para que cada letra quede sobre su letra real. La
-    // letra es siempre blanca; la luz solo le da un pelo de brillo
-    // y su sombra, segun donde apunte.
-    var tinta = document.getElementById("editor-tinta");
-    if (tinta) {
-      tinta.style.transform =
-        "translateY(" + (-scrollReal + f.temblor) + "px) rotate(" + (f.temblor * .012) + "deg)";
-      tinta.style.setProperty("--ink-scroll", scrollReal + "px");
-    }
-    var tintaTitulo = document.getElementById("editor-tinta-titulo");
-    var tituloCampo = document.getElementById("editor-titulo");
-    if (tintaTitulo && tituloCampo)
-      tintaTitulo.style.transform = "translateX(" + (-tituloCampo.scrollLeft) + "px)";
-    var camposItem = document.querySelectorAll("#editor-contenido [data-campo='item']");
-    if (camposItem.length && tinta) {
-      var tintasItem = tinta.querySelectorAll("[data-tinta-item]");
-      camposItem.forEach(function(campo, i){
-        if (tintasItem[i])
-          tintasItem[i].style.transform = "translateX(" + (-campo.scrollLeft) + "px)";
-      });
-    }
     var honguito = document.getElementById("editor-honguito");
     if (honguito) {
       honguito.style.top = (f.rielY + f.rielBob) + "px";
@@ -2556,20 +2479,6 @@ function arrancarFisicaMaquina(){
       papel.style.setProperty("--lamp-x", (f.carro - m.papelLeft) + "px");
       papel.style.setProperty("--lamp-y", (f.rielY - m.papelTop - 6) + "px");
       papel.style.setProperty("--rail-y", (f.rielY - m.papelTop) + "px");
-      // La sombra de las letras (siempre blancas) cae en direccion
-      // contraria a la lampara: del carro hacia el centro de la
-      // columna. Escribiendo, la luz va bajo el renglon y la sombra
-      // sube; parqueada arriba, la sombra baja; y al correr el carro
-      // de lado a lado, la sombra se ladea al contrario. Cerca la
-      // sombra es un pelo mas larga, lejos se acorta y se suaviza.
-      var centroX = m.papelLeft + m.papelW / 2;
-      var centroY = (m.escenarioH || 600) * .45;
-      var dx = centroX - f.carro;
-      var dy = centroY - (f.rielY - 6);
-      var dist = Math.hypot(dx, dy) || 1;
-      var largo = Math.min(Math.max(340 / (dist + 140), .45), 1) * 2.4;
-      papel.style.setProperty("--ink-shadow-x", ((dx / dist) * largo).toFixed(2) + "px");
-      papel.style.setProperty("--ink-shadow-y", ((dy / dist) * largo).toFixed(2) + "px");
     }
   }
   rafMaquina = requestAnimationFrame(paso);
@@ -2753,12 +2662,12 @@ function alRedimensionarMaquina(){
   if (!ed || ed.classList.contains("oculto")) return;
   medirEscenarioMaquina();
   ajustarCuerpoMaquina();
-  window.clearTimeout(timerReapuntarMaquina);
-  timerReapuntarMaquina = window.setTimeout(function(){
+  cancelAnimationFrame(timerReapuntarMaquina);
+  timerReapuntarMaquina = requestAnimationFrame(function(){
     if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
       apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
     }
-  }, 140);
+  });
 }
 window.addEventListener("resize", alRedimensionarMaquina);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", alRedimensionarMaquina);
@@ -3071,11 +2980,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     htmlConFormato(n.title, n.formatos, "titulo") + "</div></div>" +
     "<div id='editor-contenido'></div>" +
     "</div></div>" +
-    "<div class='rollo' aria-hidden='true'></div>" +
-    "<div class='lampara' id='editor-lampara' aria-hidden='true'></div>" +
     "<div class='brillo' id='editor-brillo' aria-hidden='true'></div>" +
-    "<div class='tinta-caja' id='editor-tinta-caja' aria-hidden='true'>" +
-    "<div class='tinta' id='editor-tinta'></div></div>" +
     "</div>" +
     "<div class='riel' id='editor-riel' aria-hidden='true'><div class='via'></div>" +
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
@@ -3332,7 +3237,6 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     pintarAvisoEditor();
     pintarConteo();
     ajustarCuerpoMaquina();
-    pintarTinta();
     var ph = document.getElementById("editor-titulo-placeholder");
     if (ph) ph.style.opacity = n.title ? "0" : "";
   }
@@ -3434,31 +3338,6 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       });
     }
   }
-  // La tinta visible con la lampara puesta calca el texto: siempre
-  // blanca/marfil, tambien donde la luz pega.
-  function pintarTinta(){
-    var caja = document.getElementById("editor-tinta");
-    if (!caja) return;
-    var html = "<div class='t-titulo'><span id='editor-tinta-titulo'" +
-      (n.title ? "" : " style='opacity:.4'") + ">" +
-      (n.title ? htmlConFormato(n.title, n.formatos, "titulo") : "Título") +
-      "</span></div>";
-    if (n.kind === "texto") {
-      html += "<div class='t-cuerpo'>" +
-        htmlConFormato(n.body, n.formatos, "cuerpo") + "\u200b</div>";
-    } else {
-      html += "<div class='t-items'>" + n.items.map(function(it, i){
-        return "<div class='t-item'><span style='margin-top:4px;width:20px;height:20px;flex:none'></span>" +
-          "<div class='t-texto'" + (it.done ? " style='opacity:.45;text-decoration:line-through'" : "") +
-          "><span data-tinta-item>" +
-          (it.text ? htmlConFormato(it.text, n.formatos, "item", i) : "\u200b") +
-          "</span></div>" +
-          "<span style='width:32px;height:32px;flex:none'></span></div>";
-      }).join("") +
-      "<div class='t-agregar'><span style='width:20px;text-align:center'>+</span>Elemento de lista</div></div>";
-    }
-    caja.innerHTML = html;
-  }
   conectarCampo(titulo, "titulo", undefined, true, function(){
     var primero = document.querySelector(
       "#editor-cuerpo, .editor .item [data-campo='item']");
@@ -3478,8 +3357,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       var cuerpo = document.getElementById("editor-cuerpo");
       conectarCampo(cuerpo, "cuerpo", undefined, false, null);
       ajustarCuerpoMaquina();
-      pintarTinta();
-      return;
+        return;
     }
     caja.innerHTML = "<div class='items'>" + n.items.map(function(it, i){
       return "<div class='item'><button class='box' data-check='" + i + "' aria-label='" +
@@ -3532,7 +3410,6 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       n.items.push({ text: "", done: false });
       guardar(); pintarContenido(n.items.length - 1);
     });
-    pintarTinta();
     if (enfocarIndice != null) {
       var campos = caja.querySelectorAll("[data-campo='item']");
       if (campos[enfocarIndice]) {
