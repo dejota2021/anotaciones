@@ -190,15 +190,15 @@
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
      termina en sombra negra (negro real), nunca en gris. */
   .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse 580px 400px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
-    rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
-    rgba(0,0,0,.97) 92%,#000 100%)}
+    background:radial-gradient(ellipse calc(580px * var(--lamp-escala,1)) calc(400px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+    rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.1 * var(--lamp-fuerza,1))) 40%,rgba(0,0,0,calc(.44 * var(--lamp-fuerza,1))) 60%,rgba(0,0,0,calc(.84 * var(--lamp-fuerza,1))) 79%,
+    rgba(0,0,0,calc(.97 * var(--lamp-fuerza,1))) 92%,#000 100%)}
   .editor .brillo{position:absolute;inset:-24px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
-    background:radial-gradient(ellipse 560px 380px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
-    rgba(255,214,150,.44) 0%,rgba(255,205,140,.28) 38%,rgba(255,214,150,.1) 62%,rgba(255,214,150,0) 80%),
-    radial-gradient(ellipse 260px 170px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
-    rgba(255,232,190,.36) 0%,rgba(255,226,178,0) 78%)}
+    background:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(380px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
+    rgba(255,214,150,calc(.44 * var(--lamp-brillo,1))) 0%,rgba(255,205,140,calc(.28 * var(--lamp-brillo,1))) 38%,rgba(255,214,150,calc(.1 * var(--lamp-brillo,1))) 62%,rgba(255,214,150,0) 80%),
+    radial-gradient(ellipse calc(260px * var(--lamp-escala,1)) calc(170px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
+    rgba(255,232,190,calc(.36 * var(--lamp-brillo,1))) 0%,rgba(255,226,178,0) 78%)}
   @keyframes lamp-breathe{0%,100%{filter:blur(14px) brightness(1)}48%{filter:blur(14px) brightness(1.06)}52%{filter:blur(14px) brightness(.98)}56%{filter:blur(14px) brightness(1.03)}}
   /* Honguito colgando del riel: pendulo con fisica, se mece al
      teclear y al mover el carro; en penumbra se apaga un poco. */
@@ -259,6 +259,10 @@
     background:rgba(255,255,255,.07);padding:10px 12px;font-size:14px;text-align:left;color:rgba(255,255,255,.75)}
   .editor .controles .rejilla button.activo{background:rgba(255,255,255,.14);color:#fff}
   .editor .controles .rejilla button.lampara-on{background:#f4ecd9;color:#33302a}
+  .editor .controles .intensidad{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.07);padding:10px 14px}
+  .editor .controles .intensidad label{display:flex;align-items:center;gap:8px;font-size:14px}
+  .editor .controles .intensidad input{width:100%;margin-top:6px;accent-color:#ffb59d}
+  .editor .controles .intensidad .extremos{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.45)}
   .editor .controles .carpeta-fila{display:flex;align-items:center;gap:8px;border-radius:16px;
     background:rgba(255,255,255,.07);padding:6px 12px;margin-top:10px;font-size:14px}
   .editor .controles select{flex:1;min-width:0;background:transparent;color:inherit;border:0;font:inherit;
@@ -295,13 +299,13 @@
       radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
       background-size:auto,72px 54px}
     .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:88px;padding-right:72px}
-    .editor .lampara{background:radial-gradient(ellipse 1450px 680px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
-      rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
-      rgba(0,0,0,.97) 92%,#000 100%)}
-    .editor .brillo{background:radial-gradient(ellipse 1400px 640px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
-      rgba(255,214,150,.44) 0%,rgba(255,205,140,.28) 38%,rgba(255,214,150,.1) 62%,rgba(255,214,150,0) 80%),
-      radial-gradient(ellipse 560px 300px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
-      rgba(255,232,190,.36) 0%,rgba(255,226,178,0) 78%)}
+    .editor .lampara{background:radial-gradient(ellipse calc(1450px * var(--lamp-escala,1)) calc(680px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+      rgba(0,0,0,0) 0%,rgba(0,0,0,calc(.1 * var(--lamp-fuerza,1))) 40%,rgba(0,0,0,calc(.44 * var(--lamp-fuerza,1))) 60%,rgba(0,0,0,calc(.84 * var(--lamp-fuerza,1))) 79%,
+      rgba(0,0,0,calc(.97 * var(--lamp-fuerza,1))) 92%,#000 100%)}
+    .editor .brillo{background:radial-gradient(ellipse calc(1400px * var(--lamp-escala,1)) calc(640px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
+      rgba(255,214,150,calc(.44 * var(--lamp-brillo,1))) 0%,rgba(255,205,140,calc(.28 * var(--lamp-brillo,1))) 38%,rgba(255,214,150,calc(.1 * var(--lamp-brillo,1))) 62%,rgba(255,214,150,0) 80%),
+      radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(300px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
+      rgba(255,232,190,calc(.36 * var(--lamp-brillo,1))) 0%,rgba(255,226,178,0) 78%)}
     .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px);
       padding-right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px)}
     .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 16px)}
@@ -1078,6 +1082,21 @@ function fondoEditor(color){
 // Lampara mantenida puesta: solo se apaga si la apagas en los
 // controles, y esa eleccion se guarda en el equipo.
 var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
+// Intensidad de la lampara (0 tenue - 100 fuerte, 50 como siempre),
+// guardada en el equipo: ajusta en vivo el ovalo difuso, su brillo
+// y la penumbra, que sigue terminando en sombra negra.
+var intensidadLampara = (function(){
+  var v = Number(localStorage.getItem("anotaciones-lampara-intensidad"));
+  return isFinite(v) && v >= 0 && v <= 100 ? v : 50;
+})();
+function aplicarIntensidadLampara(){
+  var papel = document.getElementById("editor-papel");
+  if (!papel) return;
+  var t = intensidadLampara / 100;
+  papel.style.setProperty("--lamp-fuerza", String(.35 + 1.3 * t));
+  papel.style.setProperty("--lamp-brillo", String(.15 + 1.7 * t));
+  papel.style.setProperty("--lamp-escala", String(.75 + .5 * t));
+}
 // Disenos del carro de la maquina que escribe: grafito con lucecitas,
 // floral de colores del video y solidos a juego con la paleta. La
 // eleccion se guarda en el equipo.
@@ -1172,6 +1191,7 @@ function pintarLampara(){
   if (carro) carro.classList.toggle("lit", lamparaOn);
   var papel = document.getElementById("editor-papel");
   if (papel) papel.classList.toggle("con-lampara", lamparaOn);
+  aplicarIntensidadLampara();
   var tintaCaja = document.getElementById("editor-tinta-caja");
   if (tintaCaja) tintaCaja.style.opacity = lamparaOn ? "1" : "0";
   var honguito = document.getElementById("editor-honguito");
@@ -1728,6 +1748,12 @@ function abrirEditor(nota, esNueva){
     "<button id='editor-pin' aria-label='" + (n.pinned ? "Desfijar nota" : "Fijar nota") + "'" +
     (n.pinned ? " class='activo'" : "") + ">" + pinSvg(n.pinned) + (n.pinned ? "Fijada" : "Fijar") + "</button>" +
     "</div>" +
+    "<div class='intensidad'><label for='editor-intensidad'>" +
+    "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6M10 22h4'/><path d='M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z'/></svg>" +
+    "Intensidad de la lámpara</label>" +
+    "<input id='editor-intensidad' type='range' min='0' max='100' step='1' value='" + intensidadLampara + "' " +
+    "aria-label='Intensidad de la lámpara, de tenue a fuerte'>" +
+    "<div class='extremos'><span>Tenue</span><span>Fuerte</span></div></div>" +
     "<label class='carpeta-fila'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
     "<select id='editor-carpeta' aria-label='Carpeta de la nota'>" + opciones + "</select></label>" +
@@ -1751,6 +1777,15 @@ function abrirEditor(nota, esNueva){
   document.getElementById("editor-lampara-btn").addEventListener("click", function(){
     lamparaOn = !lamparaOn;
     localStorage.setItem("anotaciones-lampara", lamparaOn ? "1" : "0");
+    pintarLampara();
+  });
+  document.getElementById("editor-intensidad").addEventListener("input", function(e){
+    intensidadLampara = Number(e.target.value);
+    localStorage.setItem("anotaciones-lampara-intensidad", String(intensidadLampara));
+    if (!lamparaOn) {
+      lamparaOn = true;
+      localStorage.setItem("anotaciones-lampara", "1");
+    }
     pintarLampara();
   });
   var controles = document.getElementById("editor-controles");
