@@ -501,6 +501,288 @@
 // este equipo (localStorage). El vigilante del espacio la trae, la aplica
 // y republica; la página confirma sola. Sin llave, las ediciones quedan
 // guardadas en este equipo hasta que la pongas.
+// --- Zoom y paneo de la página (27 dic 2026) ----------------------
+// Zoom propio con reacomodo: el contenido lleva CSS zoom y el layout
+// se recalcula (tarjetas, chips, cuaderno, riel y lámpara se
+// reacomodan), con límites para que la hoja nunca quede cortada ni
+// perdida en negro como pasaba con el zoom del navegador. Los
+// controles flotantes quedan fuera del zoom y siempre a la mano.
+// Navegar con el mouse: arrastrar el fondo panea con inercia y
+// topes; Espacio, Alt o el botón del medio panean desde cualquier
+// parte sin pelear con arrastrar notas/carpetas ni escribir.
+var ZOOM_MIN = .5;
+function zoomMaximoPagina(){
+  return Math.max(1.25, Math.min(2.5, window.innerWidth / 260));
+}
+function limitarZoomPagina(z){
+  return Math.min(zoomMaximoPagina(), Math.max(ZOOM_MIN, z));
+}
+var zoomPagina = (function(){
+  var guardado = Number(localStorage.getItem("anotaciones-zoom"));
+  return Number.isFinite(guardado) && guardado > 0
+    ? limitarZoomPagina(guardado) : 1;
+})();
+function editorAbiertoPagina(){
+  var ed = document.getElementById("editor");
+  return !!(ed && !ed.classList.contains("oculto"));
+}
+function pintarZoomControles(){
+  var menos = document.getElementById("zoom-menos");
+  var mas = document.getElementById("zoom-mas");
+  var valor = document.getElementById("zoom-valor");
+  if (menos) menos.disabled = zoomPagina <= ZOOM_MIN + .001;
+  if (mas) mas.disabled = zoomPagina >= zoomMaximoPagina() - .001;
+  if (valor) {
+    var pct = Math.round(zoomPagina * 100);
+    valor.textContent = pct + "%";
+    valor.setAttribute("aria-label", "Zoom al " + pct +
+      " por ciento. Toca para volver al 100 por ciento");
+  }
+}
+function aplicarZoomPagina(nuevo, ancla){
+  var z0 = zoomPagina;
+  var z1 = limitarZoomPagina(nuevo);
+  if (Math.abs(z1 - z0) < .0005) { pintarZoomControles(); return; }
+  var ax = ancla ? ancla.x : window.innerWidth / 2;
+  var ay = ancla ? ancla.y : window.innerHeight / 2;
+  var enEditor = editorAbiertoPagina();
+  var scrollEditor = enEditor
+    ? document.getElementById("editor-scroll") : null;
+  var libre = enEditor && libreMaquina;
+  var editorScrollAntes = scrollEditor ? scrollEditor.scrollTop : 0;
+  var editorTopAntes = scrollEditor
+    ? scrollEditor.getBoundingClientRect().top : 0;
+  var ventanaScrollAntes = window.scrollY;
+  zoomPagina = z1;
+  document.documentElement.style.setProperty("--zoom", String(z1));
+  localStorage.setItem("anotaciones-zoom", String(z1));
+  pintarZoomControles();
+  if (enEditor) medirEscenarioMaquina();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      if (scrollEditor && scrollEditor.isConnected) {
+        if (libre) {
+          var punto = editorScrollAntes + (ay - editorTopAntes) / z0;
+          var destino = punto -
+            (ay - scrollEditor.getBoundingClientRect().top) / z1;
+          var maximo = Math.max(0,
+            scrollEditor.scrollHeight - scrollEditor.clientHeight);
+          scrollEditor.scrollTop =
+            Math.min(Math.max(destino, 0), maximo);
+        } else if (ultimoCursorMaquina &&
+            ultimoCursorMaquina.el.isConnected) {
+          apuntarMaquina(ultimoCursorMaquina.el,
+            ultimoCursorMaquina.caret);
+        }
+      } else if (!editorAbiertoPagina()) {
+        var destinoVentana = ((ventanaScrollAntes + ay) / z0) * z1 - ay;
+        window.scrollTo(0, Math.max(0, destinoVentana));
+      }
+    });
+  });
+}
+document.documentElement.style.setProperty("--zoom", String(zoomPagina));
+pintarZoomControles();
+document.getElementById("zoom-menos").addEventListener("click", function(){
+  aplicarZoomPagina(zoomPagina / 1.1);
+});
+document.getElementById("zoom-mas").addEventListener("click", function(){
+  aplicarZoomPagina(zoomPagina * 1.1);
+});
+document.getElementById("zoom-valor").addEventListener("click", function(){
+  aplicarZoomPagina(1);
+});
+window.addEventListener("wheel", function(e){
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    var delta = e.deltaY * (e.deltaMode === 1 ? 16
+      : e.deltaMode === 2 ? window.innerHeight : 1);
+    var factor = Math.exp(-Math.min(80, Math.max(-80, delta)) * .0018);
+    aplicarZoomPagina(zoomPagina * factor, { x: e.clientX, y: e.clientY });
+    return;
+  }
+  // Rueda sobre el escritorio del editor: panea la hoja igual que
+  // sobre el papel, sin mover la página de atrás.
+  if (editorAbiertoPagina()) {
+    var destino = e.target;
+    if (destino.closest && destino.closest(
+        "#editor-scroll, #editor-controles, #editor-seleccion-tamano, [data-sin-paneo]"))
+      return;
+    var scrollEditor = document.getElementById("editor-scroll");
+    if (!scrollEditor) return;
+    e.preventDefault();
+    entrarLibreMaquina();
+    scrollEditor.scrollTop += e.deltaY / zoomPagina;
+  }
+}, { passive: false });
+// Pellizco en Safari (Mac y iPhone): mismo zoom reacomodado.
+var gestoZoomInicial = 1;
+document.addEventListener("gesturestart", function(e){
+  e.preventDefault();
+  gestoZoomInicial = zoomPagina;
+});
+document.addEventListener("gesturechange", function(e){
+  e.preventDefault();
+  if (!e.scale) return;
+  aplicarZoomPagina(gestoZoomInicial * e.scale, {
+    x: e.clientX != null ? e.clientX : window.innerWidth / 2,
+    y: e.clientY != null ? e.clientY : window.innerHeight / 2
+  });
+});
+document.addEventListener("gestureend", function(e){ e.preventDefault(); });
+window.addEventListener("keydown", function(e){
+  if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+  if (e.key === "+" || e.key === "=") {
+    e.preventDefault();
+    aplicarZoomPagina(zoomPagina * 1.1);
+  } else if (e.key === "-" || e.key === "_") {
+    e.preventDefault();
+    aplicarZoomPagina(zoomPagina / 1.1);
+  } else if (e.key === "0") {
+    e.preventDefault();
+    aplicarZoomPagina(1);
+  }
+});
+window.addEventListener("resize", function(){
+  if (zoomPagina > zoomMaximoPagina()) {
+    aplicarZoomPagina(zoomMaximoPagina());
+  } else {
+    pintarZoomControles();
+  }
+});
+// Paneo con el mouse, fluido y con topes.
+(function(){
+  var paneo = null;
+  var espacio = false;
+  var suprimirClickPaneoHasta = 0;
+  var rafInercia = 0;
+  function sinMovimiento(){
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function esFondo(destino, enEditor){
+    if (destino.closest && destino.closest(
+        "button, input, textarea, select, a, .card, .chip, [contenteditable='true'], [data-campo], #editor-riel, #editor-carro, #editor-controles, #editor-seleccion-tamano, .puntos, .barra, [data-sin-paneo]"))
+      return false;
+    if (enEditor) return !!(destino.closest && destino.closest("#editor"));
+    return !!(destino.closest && destino.closest("header, main, #app"));
+  }
+  function activar(p){
+    p.activo = true;
+    document.body.classList.add("paneando");
+    if (p.enEditor) entrarLibreMaquina();
+  }
+  window.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "touch") return;
+    if (e.button !== 0 && e.button !== 1) return;
+    if (arrastrando || arrastrandoCarpeta || arrastreBarra) return;
+    cancelAnimationFrame(rafInercia);
+    var destino = e.target;
+    if (!destino.closest || destino.closest("[data-sin-paneo]")) return;
+    var app = document.getElementById("app");
+    if (!editorAbiertoPagina() && app.classList.contains("oculto")) return;
+    var enEditor = editorAbiertoPagina() &&
+      !!(destino.closest && destino.closest("#editor"));
+    if (editorAbiertoPagina() && !enEditor) return;
+    var inmediato = e.button === 1 || e.altKey || espacio;
+    if (!inmediato && !esFondo(destino, enEditor)) return;
+    paneo = {
+      id: e.pointerId, activo: false, enEditor: enEditor,
+      scrollEditor: enEditor
+        ? document.getElementById("editor-scroll") : null,
+      x0: e.clientX, y0: e.clientY,
+      lx: e.clientX, ly: e.clientY, lt: performance.now(),
+      vx: 0, vy: 0
+    };
+    if (inmediato) {
+      e.preventDefault();
+      e.stopPropagation();
+      activar(paneo);
+    }
+  }, true);
+  window.addEventListener("pointermove", function(e){
+    var p = paneo;
+    if (!p || p.id !== e.pointerId) return;
+    var dx = e.clientX - p.lx, dy = e.clientY - p.ly;
+    if (!p.activo) {
+      if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 5) return;
+      activar(p);
+    }
+    e.preventDefault();
+    var ahora = performance.now();
+    var dt = Math.max(ahora - p.lt, 1) / 1000;
+    p.vx = p.vx * .65 + (dx / dt) * .35;
+    p.vy = p.vy * .65 + (dy / dt) * .35;
+    p.lx = e.clientX; p.ly = e.clientY; p.lt = ahora;
+    if (p.enEditor && p.scrollEditor && p.scrollEditor.isConnected) {
+      p.scrollEditor.scrollTop -= dy / zoomPagina;
+      p.scrollEditor.scrollLeft -= dx / zoomPagina;
+    } else if (!p.enEditor) {
+      window.scrollBy(-dx, -dy);
+    }
+  }, true);
+  function soltarPaneo(e){
+    var p = paneo;
+    if (!p || p.id !== e.pointerId) return;
+    paneo = null;
+    document.body.classList.remove("paneando");
+    if (!p.activo) return;
+    suprimirClickPaneoHasta = Date.now() + 300;
+    suprimirClickHasta = Date.now() + 300;
+    if (sinMovimiento()) return;
+    var vx = Math.max(-2400, Math.min(2400, p.vx));
+    var vy = Math.max(-2400, Math.min(2400, p.vy));
+    var antes = performance.now();
+    function paso(ahora){
+      var dt = Math.min((ahora - antes) / 1000, .033);
+      antes = ahora;
+      var decae = Math.exp(-dt * 3.6);
+      vx *= decae; vy *= decae;
+      if (Math.hypot(vx, vy) < 24) return;
+      if (p.enEditor && p.scrollEditor && p.scrollEditor.isConnected) {
+        p.scrollEditor.scrollTop -= (vy * dt) / zoomPagina;
+        p.scrollEditor.scrollLeft -= (vx * dt) / zoomPagina;
+      } else if (!p.enEditor) {
+        window.scrollBy(-vx * dt, -vy * dt);
+      } else return;
+      rafInercia = requestAnimationFrame(paso);
+    }
+    if (Math.hypot(vx, vy) >= 24) rafInercia = requestAnimationFrame(paso);
+  }
+  window.addEventListener("pointerup", soltarPaneo, true);
+  window.addEventListener("pointercancel", soltarPaneo, true);
+  window.addEventListener("click", function(e){
+    if (Date.now() < suprimirClickPaneoHasta) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  window.addEventListener("contextmenu", function(e){
+    if (paneo && paneo.activo) e.preventDefault();
+  }, true);
+  window.addEventListener("keydown", function(e){
+    if (e.code !== "Space" || e.repeat) return;
+    var destino = e.target;
+    if (destino.closest && destino.closest(
+        "input, textarea, select, button, a, [contenteditable='true']"))
+      return;
+    espacio = true;
+    document.body.classList.add("pan-listo");
+    e.preventDefault();
+  });
+  window.addEventListener("keyup", function(e){
+    if (e.code !== "Space") return;
+    espacio = false;
+    document.body.classList.remove("pan-listo");
+  });
+  window.addEventListener("blur", function(){
+    espacio = false;
+    paneo = null;
+    document.body.classList.remove("pan-listo", "paneando");
+  });
+  window.addEventListener("wheel", function(){
+    cancelAnimationFrame(rafInercia);
+  }, { passive: true });
+})();
 var COLORES = {
   default:{bg:"#202124",border:"#5f6368",label:"Predeterminado"},
   rojo:{bg:"#77172e",border:"#77172e",label:"Rojo"},
@@ -1376,15 +1658,17 @@ function iniciarArrastre(el, nota, x, y){
   var clon = el.cloneNode(true);
   clon.classList.add("clon");
   clon.classList.remove("sel");
-  clon.style.left = r.left + "px";
-  clon.style.top = r.top + "px";
-  clon.style.width = r.width + "px";
-  clon.style.transformOrigin = (x - r.left) + "px " + (y - r.top) + "px";
+  clon.style.zoom = zoomPagina;
+  clon.style.left = (r.left / zoomPagina) + "px";
+  clon.style.top = (r.top / zoomPagina) + "px";
+  clon.style.width = (r.width / zoomPagina) + "px";
+  clon.style.transformOrigin = ((x - r.left) / zoomPagina) + "px " +
+    ((y - r.top) / zoomPagina) + "px";
   clon.style.transition = "transform .34s cubic-bezier(.34,1.35,.64,1), opacity .25s ease";
   clon.style.transform = "rotate(-1.5deg) scale(1.02)";
   var hueco = document.createElement("div");
   hueco.className = "hueco";
-  hueco.style.height = r.height + "px";
+  hueco.style.height = (r.height / zoomPagina) + "px";
   el.parentNode.insertBefore(hueco, el);
   el.remove();
   document.body.appendChild(clon);
@@ -1399,8 +1683,8 @@ function iniciarArrastre(el, nota, x, y){
   function mover(e){
     if (!arrastrando) return;
     arrastrando.x = e.clientX; arrastrando.y = e.clientY;
-    clon.style.left = (e.clientX - arrastrando.grabDX) + "px";
-    clon.style.top = (e.clientY - arrastrando.grabDY) + "px";
+    clon.style.left = ((e.clientX - arrastrando.grabDX) / zoomPagina) + "px";
+    clon.style.top = ((e.clientY - arrastrando.grabDY) / zoomPagina) + "px";
     ubicarHueco(e.clientX, e.clientY);
   }
   function bloquearScroll(e){ e.preventDefault(); }
@@ -1550,16 +1834,18 @@ function iniciarArrastreCarpeta(el, carpeta, x, y){
   var clon = el.cloneNode(true);
   clon.classList.add("clon-carpeta");
   clon.classList.remove("sel", "plain", "drop");
-  clon.style.left = r.left + "px";
-  clon.style.top = r.top + "px";
-  clon.style.width = r.width + "px";
-  clon.style.transformOrigin = (x - r.left) + "px " + (y - r.top) + "px";
+  clon.style.zoom = zoomPagina;
+  clon.style.left = (r.left / zoomPagina) + "px";
+  clon.style.top = (r.top / zoomPagina) + "px";
+  clon.style.width = (r.width / zoomPagina) + "px";
+  clon.style.transformOrigin = ((x - r.left) / zoomPagina) + "px " +
+    ((y - r.top) / zoomPagina) + "px";
   clon.style.transition = "transform .3s cubic-bezier(.34,1.35,.64,1), opacity .2s ease";
   clon.style.transform = "rotate(-2deg) scale(1.1)";
   var hueco = document.createElement("span");
   hueco.className = "hueco-chip";
-  hueco.style.width = r.width + "px";
-  hueco.style.height = r.height + "px";
+  hueco.style.width = (r.width / zoomPagina) + "px";
+  hueco.style.height = (r.height / zoomPagina) + "px";
   el.parentNode.insertBefore(hueco, el);
   el.remove();
   document.body.appendChild(clon);
@@ -1574,8 +1860,8 @@ function iniciarArrastreCarpeta(el, carpeta, x, y){
   function mover(e){
     if (!arrastrandoCarpeta) return;
     arrastrandoCarpeta.x = e.clientX; arrastrandoCarpeta.y = e.clientY;
-    clon.style.left = (e.clientX - arrastrandoCarpeta.grabDX) + "px";
-    clon.style.top = (e.clientY - arrastrandoCarpeta.grabDY) + "px";
+    clon.style.left = ((e.clientX - arrastrandoCarpeta.grabDX) / zoomPagina) + "px";
+    clon.style.top = ((e.clientY - arrastrandoCarpeta.grabDY) / zoomPagina) + "px";
     ubicarHuecoCarpeta(e.clientX, e.clientY);
   }
   function bloquearScroll(e){ e.preventDefault(); }
@@ -1998,10 +2284,11 @@ function medirEscenarioMaquina(){
     tapado = window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop;
     if (tapado <= 80) tapado = 0;
   }
-  ed.style.paddingBottom = tapado ? Math.round(tapado) + "px" : "";
+  ed.style.paddingBottom = tapado ? Math.round(tapado / zoomPagina) + "px" : "";
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
-  alturaPlenaMaquina = Math.max(alturaPlenaMaquina, h);
+  alturaPlenaMaquina = escribiendo
+    ? Math.max(alturaPlenaMaquina, h) : h;
   // La hoja es un cuaderno en el centro que abarca todo el
   // espacio: en Mac hasta 1180px con aire a los lados, y en el
   // movil casi todo el ancho del telefono, casi todo el alto.
@@ -2022,7 +2309,27 @@ function medirEscenarioMaquina(){
   var rielEl = document.getElementById("editor-riel");
   if (rielEl) { rielEl.style.left = papelLeft + "px"; rielEl.style.width = papelW + "px"; rielEl.style.right = "auto"; }
   var honguitoEl = document.getElementById("editor-honguito");
-  if (honguitoEl) honguitoEl.style.left = (papelLeft + 26) + "px";
+  if (honguitoEl) {
+    honguitoEl.style.left = (papelLeft + 26) + "px";
+    var hongoSvg = honguitoEl.querySelector("svg");
+    if (hongoSvg) {
+      hongoSvg.style.transform = "scale(" + (1 / Math.sqrt(zoomPagina)) + ")";
+      hongoSvg.style.transformOrigin = "50% 0";
+    }
+  }
+  var barraEl = ed.querySelector(".barra");
+  if (barraEl) {
+    barraEl.style.paddingLeft = (papelLeft * zoomPagina + 4) + "px";
+    barraEl.style.paddingRight = (papelLeft * zoomPagina + 4) + "px";
+  }
+  var puntosEl = document.getElementById("editor-puntos");
+  if (puntosEl) puntosEl.style.right = (papelLeft * zoomPagina + 16) + "px";
+  var controlesEl = document.getElementById("editor-controles");
+  if (controlesEl)
+    controlesEl.style.right = (papelLeft * zoomPagina + 16) + "px";
+  var capsulaEl = ed.querySelector("#editor-carro .capsula");
+  if (capsulaEl)
+    capsulaEl.style.transform = "scale(" + (1 / Math.sqrt(zoomPagina)) + ")";
   var contenido = document.getElementById("editor-contenido-papel");
   if (contenido) {
     // Recorrido completo, independiente de la barrita: el titulo
@@ -2153,6 +2460,10 @@ function arrancarFisicaMaquina(){
     } else if (scroll) {
       f.scroll = scroll.scrollTop;
       f.scrollV = 0;
+    }
+    if (m.papelW > 0) {
+      o.carro = Math.min(Math.max(o.carro, m.papelLeft + 30),
+        Math.max(m.papelLeft + m.papelW - 30, m.papelLeft + 30));
     }
     var aCarro = (o.carro - f.carro) * 155 - f.carroV * 14.5;
     f.carroV += aCarro * dt;
@@ -2329,8 +2640,10 @@ document.addEventListener("pointerdown", function(e){
 document.addEventListener("pointermove", function(e){
   var a = arrastreBarra;
   if (!a || a.id !== e.pointerId) return;
-  var dx = e.clientX - a.x0, dy = e.clientY - a.y0;
-  if (!a.movio && Math.hypot(dx, dy) < 5) return;
+  var dx = (e.clientX - a.x0) / zoomPagina;
+  var dy = (e.clientY - a.y0) / zoomPagina;
+  if (!a.movio && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 5)
+    return;
   if (!a.movio) {
     a.movio = true;
     entrarLibreMaquina();
@@ -2342,8 +2655,8 @@ document.addEventListener("pointermove", function(e){
   }
   var ahora = performance.now();
   var dtDedo = Math.max(ahora - a.lt, 1) / 1000;
-  a.vx = a.vx * .6 + ((e.clientX - a.lx) / dtDedo) * .4;
-  a.vy = a.vy * .6 + ((e.clientY - a.ly) / dtDedo) * .4;
+  a.vx = a.vx * .6 + (((e.clientX - a.lx) / zoomPagina) / dtDedo) * .4;
+  a.vy = a.vy * .6 + (((e.clientY - a.ly) / zoomPagina) / dtDedo) * .4;
   a.lx = e.clientX; a.ly = e.clientY; a.lt = ahora;
   var m = medidasMaquina;
   rielParqueadoY = Math.min(Math.max(a.rielY0 + dy, 48),
@@ -3450,7 +3763,6 @@ document.addEventListener("keydown", function(e){
     if (nota) { e.preventDefault(); abrirEditor(nota); }
   }
 });
-document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
 
 function moverSeleccion(dir){
   var i = visibles.findIndex(function(n){ return claveNota(n) === seleccion; });
