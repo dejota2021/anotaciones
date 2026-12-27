@@ -1429,7 +1429,7 @@ function abrirEditor(nota, esNueva){
   function pintarContenido(enfocarIndice){
     var caja = document.getElementById("editor-contenido");
     if (n.kind === "texto") {
-      caja.innerHTML = "<textarea id='editor-cuerpo' aria-label='Nota' placeholder='Nota'>" + esc(n.body) + "</textarea>";
+      caja.innerHTML = "<textarea id='editor-cuerpo' aria-label='Nota'>" + esc(n.body) + "</textarea>";
       var cuerpo = document.getElementById("editor-cuerpo");
       cuerpo.addEventListener("input", function(){ n.body = cuerpo.value; guardar(); });
       ajustarCuerpoMaquina();
