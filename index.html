@@ -1287,6 +1287,7 @@ function prepararArrastre(el, nota){
   var prensa = null;
   el.addEventListener("pointerdown", function(e){
     if (e.button !== 0 || busqueda.trim()) return;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
     if (e.target.closest("[data-pin]") || e.target.closest("[data-item]")) return;
     if (e.target.closest("[data-grip]")) {
       e.preventDefault();
@@ -1466,6 +1467,7 @@ function prepararArrastreCarpeta(el, carpeta){
   var prensa = null;
   el.addEventListener("pointerdown", function(e){
     if (e.button !== 0 || arrastrando || arrastrandoCarpeta) return;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
     prensa = {
       x: e.clientX, y: e.clientY, tipo: e.pointerType,
       timer: setTimeout(function(){
