@@ -1616,9 +1616,19 @@ function abrirEditor(nota, esNueva){
     "<div class='rollo' aria-hidden='true'></div>" +
     "<div class='lampara' id='editor-lampara' aria-hidden='true'></div>" +
     "<div class='brillo' id='editor-brillo' aria-hidden='true'></div>" +
+    "<div class='tinta-caja' id='editor-tinta-caja' aria-hidden='true'>" +
+    "<div class='tinta' id='editor-tinta'></div></div>" +
     "</div>" +
     "<div class='riel' id='editor-riel' aria-hidden='true'><div class='via'></div>" +
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
+    "<div class='honguito' id='editor-honguito' aria-hidden='true'>" +
+    "<div class='argolla'></div><div class='cuerda'></div>" +
+    "<svg viewBox='0 0 36 34' width='34' style='display:block;margin:0 auto' aria-hidden='true'>" +
+    "<rect x='14.5' y='19' width='7' height='12' rx='3' fill='#e9dfc9'/>" +
+    "<path d='M2 20 C2 9 9.5 2.5 18 2.5 C26.5 2.5 34 9 34 20 C34 21.5 32.8 22.5 31 22.5 L5 22.5 C3.2 22.5 2 21.5 2 20 Z' fill='#b03a3a'/>" +
+    "<circle cx='11' cy='11' r='2.6' fill='#f6ecd7'/><circle cx='21' cy='8' r='2' fill='#f6ecd7'/>" +
+    "<circle cx='26.5' cy='15' r='2.4' fill='#f6ecd7'/><circle cx='15.5' cy='16.5' r='1.7' fill='#f6ecd7'/>" +
+    "</svg></div>" +
     "<div class='carro' id='editor-carro' role='slider' tabindex='0' aria-valuemin='-300' aria-valuemax='300' " +
     "aria-label='Barrita de escribir: presionala y deslizala a donde quieras, queda ahi; al tocar la hoja para escribir retoma su posicion' " +
     "title='Presiona y desliza: queda donde la dejes · al escribir retoma su sitio'>" +
@@ -1627,6 +1637,8 @@ function abrirEditor(nota, esNueva){
     "<span class='lamp-dot dot-oscura'></span></div></div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
+    "<p class='maquina-titulo'>Máquina que escribe</p>" +
+    "<div class='disenos' id='editor-disenos' role='group' aria-label='Diseño y color del carro de la máquina'></div>" +
     "<div class='rejilla'>" +
     "<button id='editor-convertir' aria-label='" +
     (n.kind === "texto" ? "Convertir en lista con casillas" : "Convertir en nota de texto") + "'>" +
@@ -1649,11 +1661,12 @@ function abrirEditor(nota, esNueva){
     "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/></svg>" +
     "Eliminar</button></div>" +
     "</div>" +
-    "<button class='puntos' id='editor-puntos' aria-label='Controles de la nota: color, carpeta, sonido y lámpara' aria-expanded='false'>" +
+    "<button class='puntos' id='editor-puntos' aria-label='Controles de la nota: color, máquina, carpeta, sonido y lámpara' aria-expanded='false'>" +
     "<svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor'><circle cx='5' cy='12' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='19' cy='12' r='1.8'/></svg></button>" +
     "</div>";
   ed.classList.remove("oculto");
   pintarBotonesMaquina();
+  pintarDisenoCarro();
   document.getElementById("editor-sonido").addEventListener("click", function(){
     sonidoOn = !sonidoOn;
     localStorage.setItem("anotaciones-sonido-maquina", sonidoOn ? "1" : "0");
@@ -1672,7 +1685,7 @@ function abrirEditor(nota, esNueva){
     botonPuntos.setAttribute("aria-expanded", String(controlesAbiertos));
     botonPuntos.setAttribute("aria-label", controlesAbiertos
       ? "Cerrar controles de la nota"
-      : "Controles de la nota: color, carpeta, sonido y lámpara");
+      : "Controles de la nota: color, máquina, carpeta, sonido y lámpara");
   }
   botonPuntos.addEventListener("click", function(){
     controlesAbiertos = !controlesAbiertos;
@@ -1750,6 +1763,28 @@ function abrirEditor(nota, esNueva){
     pintarAvisoEditor();
     pintarConteo();
     ajustarCuerpoMaquina();
+    pintarTinta();
+  }
+  // La tinta visible con la lampara puesta calca el texto: negra
+  // donde la luz pega, marfil donde no llega.
+  function pintarTinta(){
+    var caja = document.getElementById("editor-tinta");
+    if (!caja) return;
+    var html = "<div class='t-titulo'><span id='editor-tinta-titulo'" +
+      (n.title ? "" : " style='opacity:.4'") + ">" +
+      esc(n.title || "Título") + "</span></div>";
+    if (n.kind === "texto") {
+      html += "<div class='t-cuerpo'>" + esc(n.body) + "\u200b</div>";
+    } else {
+      html += "<div class='t-items'>" + n.items.map(function(it){
+        return "<div class='t-item'><span style='margin-top:6px;width:20px;height:20px;flex:none'></span>" +
+          "<div class='t-texto'" + (it.done ? " style='opacity:.45;text-decoration:line-through'" : "") +
+          "><span data-tinta-item>" + esc(it.text || "\u200b") + "</span></div>" +
+          "<span style='width:32px;height:32px;flex:none'></span></div>";
+      }).join("") +
+      "<div class='t-agregar'><span style='width:20px;text-align:center'>+</span>Elemento de lista</div></div>";
+    }
+    caja.innerHTML = html;
   }
   titulo.addEventListener("input", guardar);
   titulo.addEventListener("keydown", function(e){
@@ -1767,6 +1802,7 @@ function abrirEditor(nota, esNueva){
       var cuerpo = document.getElementById("editor-cuerpo");
       cuerpo.addEventListener("input", function(){ n.body = cuerpo.value; guardar(); });
       ajustarCuerpoMaquina();
+      pintarTinta();
       return;
     }
     caja.innerHTML = "<div class='items'>" + n.items.map(function(it, i){
@@ -1808,6 +1844,7 @@ function abrirEditor(nota, esNueva){
       n.items.push({ text: "", done: false });
       guardar(); pintarContenido(n.items.length - 1);
     });
+    pintarTinta();
     if (enfocarIndice != null) {
       var inputs = caja.querySelectorAll("[data-item]");
       if (inputs[enfocarIndice]) inputs[enfocarIndice].focus();
@@ -1859,6 +1896,28 @@ function abrirEditor(nota, esNueva){
     });
   }
   pintarPaleta();
+
+  // Diseno y color del carro de la maquina, guardado en el equipo.
+  function pintarDisenos(){
+    document.getElementById("editor-disenos").innerHTML = DISENOS_CARRO.map(function(d){
+      var elegido = disenoCarro === d.id;
+      return "<button data-diseno='" + d.id + "' aria-label='Carro " + d.label +
+        "' aria-pressed='" + elegido + "' title='" + d.label + "'" +
+        (elegido ? " class='elegido'" : "") + ">" +
+        "<span class='mini' style='background:" + d.bg + (d.dots ? "" : ";padding-left:0") + "'>" +
+        (d.dots
+          ? "<i style='background:#8be08a'></i><i style='background:#ffb347'></i><i style='background:#5a2e22'></i>"
+          : "") +
+        "</span></button>";
+    }).join("");
+    document.querySelectorAll("#editor-disenos [data-diseno]").forEach(function(b){
+      b.addEventListener("click", function(){
+        elegirDisenoCarro(b.getAttribute("data-diseno"));
+        pintarDisenos();
+      });
+    });
+  }
+  pintarDisenos();
 
   document.getElementById("editor-volver").addEventListener("click", cerrarEditor);
   document.getElementById("editor-borrar").addEventListener("click", function(){
