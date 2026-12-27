@@ -74,6 +74,35 @@
   .vacio small{font-size:14px}
   .hueco{border:1.5px dashed rgba(255,255,255,.4);border-radius:16px;margin-bottom:12px;break-inside:avoid;background:rgba(255,255,255,.04)}
   .clon{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 30px 60px rgba(0,0,0,.65);opacity:.96}
+  .clon-carpeta{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 18px 36px rgba(0,0,0,.6)}
+  .hueco-chip{display:inline-flex;border:1.5px dashed rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.04)}
+  /* Basurita roja: solo visible mientras se arrastra una nota o carpeta */
+  .basura-arrastre{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));
+    z-index:55;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;
+    animation:basura-entra .3s cubic-bezier(.34,1.4,.64,1) backwards}
+  @keyframes basura-entra{from{opacity:0;transform:translateX(-50%) translateY(26px) scale(.7)}
+    to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+  .basura-arrastre .circulo{width:64px;height:64px;border-radius:999px;background:#d93025;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 16px 36px rgba(217,48,37,.55),0 0 0 4px var(--bg);transition:transform .25s,background .25s}
+  .basura-arrastre.encima .circulo{transform:scale(1.25);background:#f0281a;box-shadow:0 16px 36px rgba(217,48,37,.65),0 0 0 2px rgba(255,255,255,.8)}
+  .basura-arrastre .etiqueta{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;
+    background:rgba(0,0,0,.55);color:rgba(255,255,255,.85);transition:background .25s,color .25s}
+  .basura-arrastre.encima .etiqueta{background:#d93025;color:#fff}
+  .basura-arrastre.encima svg{animation:basura-late .45s ease-in-out infinite}
+  @keyframes basura-late{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.12)}}
+  /* La carpeta vibra al recibir la nota que cae dentro */
+  .chip .vibra{display:inline-flex;align-items:center;gap:6px;animation:chip-vibra .6s cubic-bezier(.2,.8,.2,1)}
+  @keyframes chip-vibra{0%{transform:translateY(0) rotate(0) scale(1)}
+    18%{transform:translateY(1.5px) rotate(-2.4deg) scale(1.07)}
+    36%{transform:translateY(-1px) rotate(2deg) scale(1.04)}
+    54%{transform:translateY(1px) rotate(-1.4deg) scale(1.02)}
+    72%{transform:translateY(-.5px) rotate(.9deg) scale(1.01)}
+    88%{transform:translateY(.3px) rotate(-.4deg) scale(1)}
+    100%{transform:translateY(0) rotate(0) scale(1)}}
+  @media(prefers-reduced-motion:reduce){
+    .basura-arrastre,.basura-arrastre.encima svg,.chip .vibra{animation:none}
+  }
   /* Puerta de clave */
   .puerta{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
   .puerta .caja{width:100%;max-width:340px;text-align:center;animation:card-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -244,9 +273,14 @@
   .editor .carro.lit .dot-naranja{background:#ffb347;box-shadow:0 0 7px 1.5px rgba(255,160,60,.85)}
   .editor .carro.lit .dot-oscura{background:#5a2e22;box-shadow:inset 0 0 2px rgba(0,0,0,.8)}
   .editor .seleccion-tamano{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:4px;
-    border-radius:999px;background:rgba(36,36,38,.97);padding:6px 8px;
+    bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;
+    width:max-content;max-width:calc(100vw - 24px);
+    border-radius:26px;background:rgba(36,36,38,.97);padding:10px 12px;
     box-shadow:0 16px 36px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(6px)}
+  .editor .seleccion-tamano .fila-tamano{display:flex;align-items:center;gap:4px}
+  .editor .seleccion-tamano .fila-fuentes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+  .editor .seleccion-tamano .fuente-sel{padding:6px 10px;font-size:13px;line-height:1.25}
+  .editor .seleccion-tamano .fuente-sel.elegida{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px #f3ead8}
   .editor .seleccion-tamano .etiqueta{padding:0 2px 0 6px;font-size:12px;color:rgba(255,255,255,.55)}
   .editor .seleccion-tamano button{display:flex;align-items:center;justify-content:center;border-radius:999px;
     background:rgba(255,255,255,.08);color:#f3ead8;padding:0}
@@ -294,6 +328,16 @@
   .editor .controles .tamano input{width:100%;margin-top:6px;accent-color:#ffb59d}
   .editor .controles .tamano .extremos{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.45)}
   .editor .controles .tamano .valor{margin-left:auto;font-size:12px;color:rgba(255,255,255,.45)}
+  .editor .controles .fuente-seleccionada{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.07);padding:10px 14px}
+  .editor .controles .fuente-seleccionada .titulo-fs{display:flex;align-items:center;gap:8px;font-size:14px}
+  .editor .controles .fuente-seleccionada .fragmento{margin-top:4px;font-size:12px;color:rgba(255,255,255,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .editor .controles .fuente-seleccionada .rejilla-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .editor .controles .fuente-seleccionada .rejilla-fs button{border-radius:16px;background:rgba(255,255,255,.05);
+    padding:8px 6px;font-size:13.5px;line-height:1.25;color:#f3ead8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .editor .controles .fuente-seleccionada .rejilla-fs button:hover{background:rgba(255,255,255,.1)}
+  .editor .controles .fuente-seleccionada .rejilla-fs button.elegida{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px #f3ead8}
+  .editor .controles .fuente-seleccionada .rejilla-fs button:disabled{opacity:.35}
   .editor .controles .fuentes-titulo{margin:14px 0 0;padding-left:4px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
   .editor .controles .fuentes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
   .editor .controles .fuentes button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
@@ -421,11 +465,15 @@ var ORDEN_COLORES = Object.keys(COLORES);
 function colorDe(c){ return COLORES[c] || COLORES.default; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
-// --- Tamaño de letra selectivo --------------------------------------
-// Solo el fragmento seleccionado cambia de tamaño; el resto queda
-// como está. Cada formato es un rango [inicio, fin) de un campo con
-// escala en % sobre el tamaño base (100 = normal, no se guarda).
+// --- Tamaño y fuente de letra selectivos ----------------------------
+// Solo el fragmento seleccionado cambia de tamaño o de fuente; el
+// resto queda como está. Cada formato es un rango [inicio, fin) de
+// un campo con escala en % sobre el tamaño base (100 = normal) y/o
+// una fuente propia; sin fuente manda la fuente base de la hoja.
 // Viaja con la nota en datos.js/ediciones.js, igual que en el espacio.
+function fuentePorId(id){
+  return id ? FUENTES.find(function(f){ return f.id === id; }) : undefined;
+}
 function formatosDeCampo(formatos, campo, item){
   return (Array.isArray(formatos) ? formatos : [])
     .filter(function(f){ return f && f.campo === campo &&
@@ -438,7 +486,11 @@ function segmentosFormato(texto, formatosCampo){
     var ini = Math.max(pos, Math.min(f.inicio, texto.length));
     var fin = Math.max(ini, Math.min(f.fin, texto.length));
     if (ini > pos) segs.push({ texto: texto.slice(pos, ini), escala: 100 });
-    if (fin > ini) segs.push({ texto: texto.slice(ini, fin), escala: f.escala });
+    if (fin > ini) {
+      var seg = { texto: texto.slice(ini, fin), escala: f.escala };
+      if (f.fuente) seg.fuente = f.fuente;
+      segs.push(seg);
+    }
     pos = Math.max(pos, fin);
   });
   if (pos < texto.length) segs.push({ texto: texto.slice(pos), escala: 100 });
@@ -448,15 +500,21 @@ function segmentosFormato(texto, formatosCampo){
 function htmlConFormato(texto, formatos, campo, item){
   return segmentosFormato(texto || "", formatosDeCampo(formatos, campo, item))
     .map(function(s){
-      return s.escala === 100 ? esc(s.texto)
-        : "<span style='font-size:" + s.escala + "%;line-height:1.2'>" +
-          esc(s.texto) + "</span>";
+      var fuente = fuentePorId(s.fuente);
+      if (s.escala === 100 && !fuente) return esc(s.texto);
+      // El ajuste de la fuente compensa su tamaño aparente, igual
+      // que en la fuente base: cambiar de fuente no salta de tamaño.
+      var efectiva = s.escala * (fuente ? fuente.ajuste : 1);
+      var estilo = [];
+      if (efectiva !== 100) estilo.push("font-size:" + efectiva + "%;line-height:1.2");
+      if (fuente) estilo.push("font-family:" + fuente.familia.replace(/"/g, "'"));
+      return "<span style='" + estilo.join(";") + "'>" + esc(s.texto) + "</span>";
     }).join("");
 }
 function fusionarFormatos(formatos){
   var orden = { titulo: 0, cuerpo: 1, item: 2 };
   var sorted = (formatos || [])
-    .filter(function(f){ return f.fin > f.inicio && f.escala !== 100; })
+    .filter(function(f){ return f.fin > f.inicio && (f.escala !== 100 || f.fuente); })
     .slice().sort(function(a, b){
       return orden[a.campo] - orden[b.campo] ||
         (a.item || 0) - (b.item || 0) || a.inicio - b.inicio;
@@ -465,14 +523,26 @@ function fusionarFormatos(formatos){
   sorted.forEach(function(f){
     var ult = out[out.length - 1];
     if (ult && ult.campo === f.campo && ult.item === f.item &&
-        ult.escala === f.escala && f.inicio <= ult.fin) {
+        ult.escala === f.escala && ult.fuente === f.fuente &&
+        f.inicio <= ult.fin) {
       ult.fin = Math.max(ult.fin, f.fin);
     } else out.push(Object.assign({}, f));
   });
   return out;
 }
-function aplicarFormato(formatos, sel, escala){
-  var resto = [];
+// Aplica escala y/o fuente solo a lo seleccionado sin pisar la otra
+// dimensión: cambiar el tamaño conserva la fuente y viceversa.
+// Escala 100 = tamaño normal; fuente null = fuente base.
+function aplicarFormato(formatos, sel, cambio){
+  function conCambio(f){
+    var fuente = cambio.fuente === undefined ? f.fuente : (cambio.fuente || undefined);
+    var copia = Object.assign({}, f, {
+      escala: cambio.escala != null ? cambio.escala : f.escala
+    });
+    if (fuente) copia.fuente = fuente; else delete copia.fuente;
+    return copia;
+  }
+  var resto = [], cubierto = [];
   (formatos || []).forEach(function(f){
     var mismo = f.campo === sel.campo &&
       (sel.campo !== "item" || f.item === sel.item);
@@ -481,12 +551,22 @@ function aplicarFormato(formatos, sel, escala){
     }
     if (f.inicio < sel.inicio) resto.push(Object.assign({}, f, { fin: sel.inicio }));
     if (f.fin > sel.fin) resto.push(Object.assign({}, f, { inicio: sel.fin }));
+    var ini = Math.max(f.inicio, sel.inicio), fin = Math.min(f.fin, sel.fin);
+    cubierto.push({ inicio: ini, fin: fin });
+    resto.push(conCambio(Object.assign({}, f, { inicio: ini, fin: fin })));
   });
-  if (escala !== 100) {
-    var nuevo = { campo: sel.campo, inicio: sel.inicio, fin: sel.fin, escala: escala };
+  cubierto.sort(function(a, b){ return a.inicio - b.inicio; });
+  var pos = sel.inicio;
+  function hueco(inicio, fin){
+    var nuevo = { campo: sel.campo, inicio: inicio, fin: fin, escala: 100 };
     if (sel.campo === "item") nuevo.item = sel.item || 0;
-    resto.push(nuevo);
+    resto.push(conCambio(nuevo));
   }
+  cubierto.forEach(function(c){
+    if (c.inicio > pos) hueco(pos, c.inicio);
+    pos = Math.max(pos, c.fin);
+  });
+  if (pos < sel.fin) hueco(pos, sel.fin);
   return fusionarFormatos(resto);
 }
 function escalaDeSeleccion(formatos, sel){
@@ -494,6 +574,12 @@ function escalaDeSeleccion(formatos, sel){
     return x.inicio <= sel.inicio && x.fin >= sel.fin;
   });
   return f ? f.escala : 100;
+}
+function fuenteDeSeleccion(formatos, sel){
+  var f = formatosDeCampo(formatos, sel.campo, sel.item).find(function(x){
+    return x.inicio <= sel.inicio && x.fin >= sel.fin;
+  });
+  return (f && f.fuente) || null;
 }
 function ajustarRango(inicio, fin, antes, despues){
   var p = 0, maxP = Math.min(antes.length, despues.length);
@@ -695,6 +781,11 @@ function todasNotas(){
       notas = notas.filter(function(n){
         return String(n.id) !== String(op.notaId) && n.clientId !== op.clientId;
       });
+    } else if (op.tipo === "borrarCarpeta") {
+      notas = notas.map(function(n){
+        return n.folderId === op.folderId
+          ? Object.assign({}, n, { folderId: null }) : n;
+      });
     } else if (op.tipo === "orden") {
       var rango = {};
       op.ids.forEach(function(id, i){ rango[String(id)] = i; });
@@ -708,6 +799,27 @@ function todasNotas(){
     }
   });
   return notas;
+}
+// Carpetas que se ven: las del espacio con lo pendiente encima
+// (eliminar una carpeta arrastrándola a la basurita, reordenarlas).
+function todasCarpetas(){
+  var carpetas = estado ? estado.folders.slice() : [];
+  pendientes.forEach(function(op){
+    if (op.tipo === "borrarCarpeta") {
+      carpetas = carpetas.filter(function(f){ return f.id !== op.folderId; });
+    } else if (op.tipo === "ordenCarpetas" && Array.isArray(op.ids)) {
+      var rango = {};
+      op.ids.forEach(function(id, i){ rango[id] = i; });
+      carpetas = carpetas.slice().sort(function(a, b){
+        var ra = rango[a.id], rb = rango[b.id];
+        if (ra == null && rb == null) return 0;
+        if (ra == null) return 1;
+        if (rb == null) return -1;
+        return ra - rb;
+      });
+    }
+  });
+  return carpetas;
 }
 function pendienteDe(n){
   return pendientes.some(function(op){
@@ -783,7 +895,7 @@ function mostrarApp(){
 
 function nombreCarpeta(id){
   if (id == null || !estado) return null;
-  var f = estado.folders.find(function(x){ return x.id === id; });
+  var f = todasCarpetas().find(function(x){ return x.id === id; });
   return f ? f.name : null;
 }
 
@@ -820,6 +932,14 @@ function guardarOp(op){
     });
   } else if (op.tipo === "orden") {
     pendientes = pendientes.filter(function(o){ return o.tipo !== "orden"; });
+  } else if (op.tipo === "ordenCarpetas") {
+    pendientes = pendientes.filter(function(o){
+      return o.tipo !== "ordenCarpetas";
+    });
+  } else if (op.tipo === "borrarCarpeta") {
+    pendientes = pendientes.filter(function(o){
+      return !(o.tipo === "borrarCarpeta" && o.folderId === op.folderId);
+    });
   }
   pendientes.push(op);
   guardarPendientes();
@@ -906,6 +1026,18 @@ function confirmarPendientes(){
       var ordenOp = op.ids.map(String)
         .filter(function(k){ return estado.notes.some(function(n){ return claveNota(n) === k; }); });
       return ordenEspacio.join(",") !== ordenOp.join(",");
+    }
+    if (op.tipo === "borrarCarpeta") {
+      return estado.folders.some(function(f){ return f.id === op.folderId; });
+    }
+    if (op.tipo === "ordenCarpetas") {
+      var ordenCarpEspacio = estado.folders.map(function(f){ return f.id; })
+        .filter(function(id){ return op.ids.indexOf(id) !== -1; });
+      var ordenCarpOp = op.ids
+        .filter(function(id){
+          return estado.folders.some(function(f){ return f.id === id; });
+        });
+      return ordenCarpEspacio.join(",") !== ordenCarpOp.join(",");
     }
     return true;
   });
