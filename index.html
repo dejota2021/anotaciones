@@ -30,6 +30,8 @@
   header{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 12px 8px}
   .search{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 12px 6px 8px;box-shadow:0 1px 6px rgba(0,0,0,.4)}
   .search img{width:34px;height:34px;flex:none}
+  .logo-btn{flex:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px;min-height:36px}
+  .logo-btn:active{transform:scale(.93)}
   .search input{flex:1;min-width:0;background:transparent;border:0;font-size:17px}
   .search input::placeholder{color:#bdc1c6}
   .icon-btn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#bdc1c6}
@@ -147,7 +149,7 @@
 <div id="app" class="oculto">
   <header>
     <div class="search">
-      <img src="logo.png" alt="">
+      <button class="logo-btn" id="logo-llave" aria-label="Llave de GitHub para editar" title="Llave de GitHub para editar"><img src="logo.png" alt=""></button>
       <input id="buscar" aria-label="Buscar tus notas" placeholder="Buscar tus notas">
       <button class="icon-btn oculto" id="limpiar" aria-label="Borrar búsqueda">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -157,7 +159,7 @@
       </button>
     </div>
     <div class="chips" id="carpetas"></div>
-    <p class="estado" id="estado"></p>
+    <p class="estado" id="estado" style="display:none"></p>
   </header>
   <main><div class="grid" id="notas"></div></main>
   <button class="fab" id="crear" aria-label="Crear nota" title="Crear nota (⌘ Enter)">
@@ -493,31 +495,13 @@ function avisar(msg){
 function renderEstado(){
   var est = document.getElementById("estado");
   if (!est) return;
-  // Con la llave puesta y funcionando no se muestra ningún texto de estado:
-  // ni la línea del espejo, ni el envío, ni el botón de la llave. Vuelven
-  // solo si la llave deja de servir, para poder arreglarla; un aviso
-  // pasajero (p. ej. «Movida a…») se muestra solo, sin el resto.
-  var errorEnvio = sincronia && sincronia !== "enviando" && sincronia !== "enviada";
-  if (llaveGithub && !errorEnvio) {
-    est.innerHTML = avisoTemporal ? esc(avisoTemporal) : "";
-    est.style.display = avisoTemporal ? "" : "none";
-    return;
-  }
-  est.style.display = "";
-  var partes = [];
-  if (actualizado) {
-    var d = new Date(actualizado);
-    partes.push("Espejo actualizado " + d.toLocaleString("es-CO",
-      {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}) +
-      " · se refresca solo");
-  }
-  var sinc = textoSincronia();
-  if (sinc) partes.push(sinc);
-  est.innerHTML = esc(partes.join(" · ")) +
-    " <button id='boton-llave'>" +
-    (llaveGithub ? "Llave de GitHub puesta" : "Poner llave de GitHub para editar") +
-    "</button>";
-  document.getElementById("boton-llave").addEventListener("click", abrirHojaLlave);
+  // Ningún mensaje de estado, nunca: ni «Espejo actualizado… · se refresca
+  // solo» ni «Poner llave de GitHub para editar», con llave o sin ella
+  // (pedido de Dejota, 26 dic 2026). La llave se pone tocando el logo de la
+  // barra de búsqueda, sin texto encima. Solo pasa un aviso pasajero
+  // (p. ej. «Movida a…»), que se va solo.
+  est.textContent = avisoTemporal || "";
+  est.style.display = avisoTemporal ? "" : "none";
 }
 
 // --- Hoja de la llave de GitHub -------------------------------------------
@@ -1296,6 +1280,7 @@ document.getElementById("vista").addEventListener("click", function(){
   render();
 });
 document.getElementById("crear").addEventListener("click", crearNota);
+document.getElementById("logo-llave").addEventListener("click", abrirHojaLlave);
 </script>
 </body>
 </html>
