@@ -160,8 +160,14 @@
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
     background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.24) 38px,transparent 84px),
     radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.07),transparent 70%)}
-  /* Con la lampara puesta el texto real se apaga y manda la tinta:
-     negra donde la luz pega, marfil donde no llega. */
+  /* Con la lampara puesta el texto real se apaga y manda la tinta.
+     Las letras son siempre blancas (marfil), tambien bajo la luz:
+     donde la lampara pega se ven un pelo mas brillantes y calidas
+     (degradado amplio y difuso recortado a las letras, siempre en
+     blanco) y proyectan una sombra suave en direccion contraria a
+     la luz. Nunca pasan a negro ni a tinta oscura. Todo sigue al
+     carro, a la barrita y a la hoja porque --lamp-x/--lamp-y y
+     --ink-shadow-x/--ink-shadow-y los mueve la fisica en cada cuadro. */
   .editor .papel.con-lampara input,.editor .papel.con-lampara textarea{color:transparent;text-shadow:none}
   .editor .papel.con-lampara input::placeholder,.editor .papel.con-lampara textarea::placeholder{color:transparent}
   .editor .tinta-caja{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
@@ -169,8 +175,14 @@
     box-sizing:border-box;will-change:transform;color:transparent;
     font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;
     background-image:radial-gradient(ellipse 400px 232px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px + var(--ink-scroll,0px)),
-    #16110c 0%,#16110c 42%,rgba(22,17,12,.68) 56%,rgba(243,234,216,.62) 71%,#f3ead8 83%,#f3ead8 100%);
-    -webkit-background-clip:text;background-clip:text}
+    #fffdf6 0%,#fdf6e3 38%,#f8eed6 62%,#f3ead8 83%,#f3ead8 100%);
+    -webkit-background-clip:text;background-clip:text;
+    /* La sombra de cada letra, contraria a donde apunta la lampara:
+       una corta y marcada pegada a la letra y otra mas larga y
+       difusa. drop-shadow (no text-shadow) para que la sombra quede
+       detras de la letra blanca y no se le transparente encima. */
+    filter:drop-shadow(var(--ink-shadow-x,0px) var(--ink-shadow-y,-1.4px) 1px rgba(0,0,0,.45))
+    drop-shadow(calc(var(--ink-shadow-x,0px) * 1.9) calc(var(--ink-shadow-y,-1.4px) * 1.9) 5px rgba(0,0,0,.26))}
   @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
   .editor .tinta *{color:transparent}
   .editor .tinta .t-titulo{height:30px;overflow:hidden;white-space:nowrap;font-size:16.5px;line-height:30px}
