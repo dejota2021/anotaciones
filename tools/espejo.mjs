@@ -318,6 +318,10 @@ function leerEstado(db) {
 let clave, estado, edicionesAplicadas = 0, edicionesHash = previo.edicionesHash || null;
 try {
   const db = new DatabaseSync(DB_PATH);
+  // El espacio puede estar escribiendo justo cuando pasa el vigilante
+  // (cada 15 s): esperar a que suelte la base en vez de fallar con
+  // "database is locked" y despertar una falsa alarma.
+  db.exec("PRAGMA busy_timeout = 10000;");
   const tablas = db.prepare(
     "SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name);
   if (!tablas.includes("sync_state")) {
@@ -353,7 +357,14 @@ try {
   db.close();
 } catch (e) {
   if (e && typeof e.code === "number") throw e;
-  salir(1, "error leyendo el espacio: " + (e?.message || e));
+  const mensaje = String(e?.message || e);
+  // Base ocupada pese a la espera: no es un fallo del espejo, es el espacio
+  // escribiendo. Salir como "esperando" (3) y reintentar en la próxima
+  // pasada del vigilante, sin avisar.
+  if (/database (table )?is locked/i.test(mensaje)) {
+    salir(3, "esperando: la base del espacio está ocupada un momento");
+  }
+  salir(1, "error leyendo el espacio: " + mensaje);
 }
 
 const canonico = JSON.stringify(estado);
