@@ -1297,19 +1297,10 @@ document.addEventListener("pointerdown", function(e){
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
   e.preventDefault();
-  var el = campoDeLaBarra();
-  if (el && document.activeElement !== el) {
-    el.focus({ preventScroll: true });
-    var caret = ultimoCursorMaquina && ultimoCursorMaquina.el === el
-      ? ultimoCursorMaquina.caret : el.value.length;
-    try { el.setSelectionRange(caret, caret); } catch (err) {}
-  }
-  var papel = document.getElementById("editor-papel");
-  if (papel && el) papel.classList.add("inclinada");
   arrastreBarra = {
     id: e.pointerId, x0: e.clientX, y0: e.clientY,
-    offset0: rielOffsetMaquina, carro0: objetivoMaquina.carro,
-    caret0: el ? (el.selectionStart || 0) : 0, enCarro: !!carro, el: el
+    rielY0: medidasMaquina.rielY, carro0: objetivoMaquina.carro,
+    movio: false
   };
   var agarre = carro || riel;
   try { agarre.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1318,38 +1309,35 @@ document.addEventListener("pointermove", function(e){
   var a = arrastreBarra;
   if (!a || a.id !== e.pointerId) return;
   var dx = e.clientX - a.x0, dy = e.clientY - a.y0;
-  rielOffsetMaquina = Math.min(Math.max(a.offset0 + dy, -300), 300);
-  medirEscenarioMaquina();
-  if (a.enCarro) {
-    var m = medidasMaquina;
-    objetivoMaquina.carro = Math.min(Math.max(a.carro0 + dx, m.papelLeft + 34),
-      Math.max(m.papelLeft + m.papelW - 34, m.papelLeft + 34));
-    if (a.el) {
-      var cs = getComputedStyle(a.el);
-      var anchoLetra = (parseFloat(cs.fontSize) || 16) * .6 +
-        (parseFloat(cs.letterSpacing) || 0);
-      var destino = Math.min(Math.max(
-        a.caret0 + Math.round(dx / Math.max(anchoLetra, 4)), 0), a.el.value.length);
-      if (destino !== (a.el.selectionStart || 0)) {
-        try { a.el.setSelectionRange(destino, destino); } catch (err) {}
-        ultimoCursorMaquina = { el: a.el, caret: destino };
-      }
-    }
+  if (!a.movio && Math.hypot(dx, dy) < 5) return;
+  if (!a.movio) {
+    a.movio = true;
+    entrarLibreMaquina();
+    var activo = document.activeElement;
+    var papel = document.getElementById("editor-papel");
+    if (activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA") &&
+        papel && papel.contains(activo)) activo.blur();
   }
+  var m = medidasMaquina;
+  rielParqueadoY = Math.min(Math.max(a.rielY0 + dy, 48),
+    Math.max(m.escenarioH - 28, 48));
+  objetivoMaquina.carro = Math.min(Math.max(a.carro0 + dx, 30),
+    Math.max(m.escenarioW - 30, 30));
+  medirEscenarioMaquina();
 });
 function soltarBarra(e){
   var a = arrastreBarra;
   if (!a || a.id !== e.pointerId) return;
   arrastreBarra = null;
-  localStorage.setItem("anotaciones-riel-offset", String(Math.round(rielOffsetMaquina)));
-  if (a.el) apuntarMaquina(a.el);
-  impulsoMaquina("tecla");
+  // Sin devolverse: ni la barrita ni la hoja se mueven al soltar.
+  if (a.movio) impulsoMaquina("tecla");
 }
 document.addEventListener("pointerup", soltarBarra);
 document.addEventListener("pointercancel", soltarBarra);
 document.addEventListener("dblclick", function(e){
   if (!e.target.closest ||
       !(e.target.closest("#editor-carro") || e.target.closest("#editor-riel"))) return;
+  rielParqueadoY = null;
   rielOffsetMaquina = 0;
   localStorage.setItem("anotaciones-riel-offset", "0");
   medirEscenarioMaquina();
@@ -1364,7 +1352,7 @@ document.addEventListener("keydown", function(e){
     var paso = (e.shiftKey ? 5 : 1) * (e.key === "ArrowRight" ? 1 : -1);
     var destino = Math.min(Math.max((el.selectionStart || 0) + paso, 0), el.value.length);
     try { el.setSelectionRange(destino, destino); } catch (err) {}
-    apuntarMaquina(el, destino);
+    retomarEscrituraMaquina(el);
   } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
     e.preventDefault();
     rielOffsetMaquina = Math.min(Math.max(
@@ -1385,7 +1373,7 @@ function alRedimensionarMaquina(){
   if (!ed || ed.classList.contains("oculto")) return;
   medirEscenarioMaquina();
   ajustarCuerpoMaquina();
-  if (ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
+  if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
     apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
   }
 }
@@ -1394,7 +1382,7 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", alRe
 document.addEventListener("focusin", function(e){
   // Comenzar a escribir: la hoja se recuesta hacia atras.
   var papel = document.getElementById("editor-papel");
-  if (papel && papel.contains(e.target) &&
+  if (!libreMaquina && papel && papel.contains(e.target) &&
       e.target.closest && e.target.closest("input, textarea")) {
     papel.classList.add("inclinada");
   }
@@ -1424,19 +1412,6 @@ function pintarBotonesMaquina(){
   }
   pintarLampara();
 }
-function honguitoSvg(){
-  return "<svg width='46' height='106' viewBox='0 0 46 106' aria-hidden='true'>" +
-    "<circle cx='23' cy='7' r='5.5' fill='none' stroke='#c9ccd1' stroke-width='2.4'/>" +
-    "<path d='M23 12 V54' stroke='#b3402e' stroke-width='2.6' stroke-linecap='round'/>" +
-    "<path d='M23 54 q-2 4 0 7' stroke='#b3402e' stroke-width='2.2' fill='none' stroke-linecap='round'/>" +
-    "<rect x='16.5' y='76' width='13' height='20' rx='6' fill='#f1e6d2'/>" +
-    "<rect x='16.5' y='76' width='13' height='7' rx='3.5' fill='#e2d2b4'/>" +
-    "<path d='M3 78 Q5 54 23 52 Q41 54 43 78 Q23 86 3 78 Z' fill='#c62f2f'/>" +
-    "<path d='M3 78 Q23 86 43 78 Q23 82 3 78 Z' fill='#9e2222'/>" +
-    "<circle cx='14' cy='66' r='3.4' fill='#fff7ea'/><circle cx='27' cy='60' r='2.6' fill='#fff7ea'/>" +
-    "<circle cx='34' cy='71' r='2.2' fill='#fff7ea'/><circle cx='20' cy='73' r='1.8' fill='#fff7ea'/></svg>";
-}
-
 // --- Editor ----------------------------------------------------------------
 // Nueva anotación: empieza desde el título y nace en la carpeta en la que
 // estés situado (sin carpeta marcada = Ninguna).
@@ -1461,17 +1436,20 @@ function abrirEditor(nota, esNueva){
   controlesAbiertos = false;
   confirmarBorrar = false;
   seguirPapel = true;
+  libreMaquina = false;
+  rielParqueadoY = null;
+  fisica.rielListo = false;
   if (!COLORES[editando.color]) editando.color = "default";
   var n = editando;
   var ed = document.getElementById("editor");
-  ed.style.background = "#171717";
+  ed.style.background = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + colorPapel(n.color);
   ed.style.setProperty("--papel", colorPapel(n.color));
   var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
     return "<option value='" + f.id + "'" + (n.folderId === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>";
   }).join("");
   ed.innerHTML =
     "<div class='barra'><button class='icon-btn' id='editor-volver' aria-label='Volver' title='Volver (⌘ Enter)'>" +
-    "<svg width='23' height='23' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M12 19l-7-7 7-7'/></svg></button>" +
+    "<svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M12 19l-7-7 7-7'/></svg></button>" +
     "<span style='flex:1'></span>" +
     "<span class='conteo' id='editor-conteo' aria-label='Caracteres'></span></div>" +
     "<div class='escenario' id='editor-escenario'>" +
@@ -1486,11 +1464,12 @@ function abrirEditor(nota, esNueva){
     "</div>" +
     "<div class='riel' id='editor-riel' aria-hidden='true'><div class='via'></div>" +
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
-    "<div class='hongo' id='editor-hongo' aria-hidden='true'>" + honguitoSvg() + "</div>" +
     "<div class='carro' id='editor-carro' role='slider' tabindex='0' aria-valuemin='-300' aria-valuemax='300' " +
-    "aria-label='Barrita de escribir: deslizala de lado a lado para correr el cursor y arriba o abajo para mover el riel' " +
-    "title='Desliza de lado a lado o arriba y abajo · doble toque para devolverla'>" +
-    "<div class='flores'><span class='lamp-dot'></span><span class='lamp-dot'></span></div></div>" +
+    "aria-label='Barrita de escribir: presionala y deslizala a donde quieras, queda ahi; al tocar la hoja para escribir retoma su posicion' " +
+    "title='Presiona y desliza: queda donde la dejes · al escribir retoma su sitio'>" +
+    "<div class='capsula'><span class='te' aria-hidden='true'></span>" +
+    "<span class='lamp-dot dot-verde'></span><span class='lamp-dot dot-naranja'></span>" +
+    "<span class='lamp-dot dot-oscura'></span></div></div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
     "<div class='rejilla'>" +
@@ -1516,7 +1495,7 @@ function abrirEditor(nota, esNueva){
     "Eliminar</button></div>" +
     "</div>" +
     "<button class='puntos' id='editor-puntos' aria-label='Controles de la nota: color, carpeta, sonido y lámpara' aria-expanded='false'>" +
-    "<svg width='24' height='24' viewBox='0 0 24 24' fill='currentColor'><circle cx='5' cy='12' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='19' cy='12' r='1.8'/></svg></button>" +
+    "<svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor'><circle cx='5' cy='12' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='19' cy='12' r='1.8'/></svg></button>" +
     "</div>";
   ed.classList.remove("oculto");
   pintarBotonesMaquina();
@@ -1555,8 +1534,39 @@ function abrirEditor(nota, esNueva){
   // Desplazar la hoja a mano para leer: el papel deja de seguir al
   // cursor hasta que vuelvas a tocar un renglón o a escribir.
   var scrollPapel = document.getElementById("editor-scroll");
-  scrollPapel.addEventListener("wheel", function(){ seguirPapel = false; }, { passive: true });
-  scrollPapel.addEventListener("touchmove", function(){ seguirPapel = false; }, { passive: true });
+  scrollPapel.addEventListener("wheel", entrarLibreMaquina, { passive: true });
+  scrollPapel.addEventListener("touchmove", entrarLibreMaquina, { passive: true });
+  var toqueHoja = null;
+  scrollPapel.addEventListener("pointerdown", function(e){
+    var campo = e.target.closest ? e.target.closest("input, textarea") : null;
+    toqueHoja = {
+      id: e.pointerId, x0: e.clientX, y0: e.clientY, el: campo,
+      enBlanco: !campo && !(e.target.closest && e.target.closest("button, select, a"))
+    };
+  });
+  scrollPapel.addEventListener("pointermove", function(e){
+    if (!toqueHoja || toqueHoja.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - toqueHoja.x0, e.clientY - toqueHoja.y0) > 10) {
+      entrarLibreMaquina();
+    }
+  });
+  scrollPapel.addEventListener("pointerup", function(e){
+    var t = toqueHoja;
+    toqueHoja = null;
+    if (!t || t.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 10) return;
+    if (controlesAbiertos) return;
+    if (t.el) {
+      retomarEscrituraMaquina(t.el);
+    } else if (t.enBlanco) {
+      var el = campoDeLaBarra();
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) {}
+      retomarEscrituraMaquina(el);
+    }
+  });
+  scrollPapel.addEventListener("pointercancel", function(){ toqueHoja = null; });
 
   var titulo = document.getElementById("editor-titulo");
   function pintarConteo(){
@@ -1565,7 +1575,7 @@ function abrirEditor(nota, esNueva){
     var total = n.title.length + (n.kind === "texto"
       ? n.body.length
       : n.items.reduce(function(suma, i){ return suma + i.text.length; }, 0));
-    conteo.textContent = total.toLocaleString("es-CO");
+    conteo.textContent = total.toLocaleString("es-CO") + " / 3.000";
     conteo.setAttribute("aria-label", total + " caracteres");
   }
   function guardar(){
@@ -1678,6 +1688,7 @@ function abrirEditor(nota, esNueva){
       b.addEventListener("click", function(){
         n.color = b.getAttribute("data-color");
         ed.style.setProperty("--papel", colorPapel(n.color));
+        ed.style.background = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + colorPapel(n.color);
         guardar(); pintarPaleta();
       });
     });
