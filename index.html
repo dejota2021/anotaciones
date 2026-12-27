@@ -507,7 +507,7 @@ function htmlConFormato(texto, formatos, campo, item){
       var efectiva = s.escala * (fuente ? fuente.ajuste : 1);
       var estilo = [];
       if (efectiva !== 100) estilo.push("font-size:" + efectiva + "%;line-height:1.2");
-      if (fuente) estilo.push("font-family:" + fuente.familia.replace(/"/g, "'"));
+      if (fuente) estilo.push("font-family:" + fuente.familia.replace(/"/g, ""));
       return "<span style='" + estilo.join(";") + "'>" + esc(s.texto) + "</span>";
     }).join("");
 }
