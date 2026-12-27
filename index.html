@@ -866,6 +866,7 @@ var maquinaOn = localStorage.getItem("anotaciones-maquina") !== "0";
 var sonidoOn = localStorage.getItem("anotaciones-sonido-maquina") !== "0";
 var campanaArmada = true;
 var tecleandoMaquina = false;
+var ultimoGolpeMaquina = 0;
 var maquinaAudio = null, maquinaRuido = null;
 function sonarMaquina(tipo){
   try {
@@ -933,6 +934,8 @@ function moverPapel(carro){
   }
 }
 function actualizarColumnaMaquina(){
+  var ed = document.getElementById("editor");
+  if (!ed || ed.classList.contains("oculto")) return;
   var el = document.activeElement;
   if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
   var hasta = el.value.slice(0, el.selectionStart || 0);
@@ -954,6 +957,9 @@ document.addEventListener("keydown", function(e){
   var destino = e.target;
   if (!destino.closest || !destino.closest("#editor")) return;
   if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
+  if (e.key === "Enter" || e.key === "Backspace" || e.key === "Delete" || e.key.length === 1) {
+    ultimoGolpeMaquina = Date.now();
+  }
   if (e.key === "Enter") {
     if (sonidoOn) sonarMaquina("carro");
     moverPapel(true);
@@ -967,6 +973,31 @@ document.addEventListener("keydown", function(e){
     moverPapel(false);
   }
 });
+// Teclado en pantalla del iPhone: keydown no siempre trae la tecla,
+// pero beforeinput sí dice qué se escribió. Sin duplicar el golpe.
+document.addEventListener("beforeinput", function(e){
+  if (!maquinaOn) return;
+  var ed = document.getElementById("editor");
+  if (!ed || ed.classList.contains("oculto")) return;
+  var destino = e.target;
+  if (!destino.closest || !destino.closest("#editor")) return;
+  if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
+  if (Date.now() - ultimoGolpeMaquina < 120) return;
+  ultimoGolpeMaquina = Date.now();
+  if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") {
+    if (sonidoOn) sonarMaquina("carro");
+    moverPapel(true);
+    campanaArmada = true;
+  } else if (e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward") {
+    if (sonidoOn) sonarMaquina("borrar");
+    moverPapel(false);
+  } else if (e.inputType && e.inputType.indexOf("insert") === 0) {
+    tecleandoMaquina = true;
+    if (sonidoOn) sonarMaquina(e.data === " " ? "espacio" : "tecla");
+    moverPapel(false);
+  }
+});
+document.addEventListener("input", actualizarColumnaMaquina);
 document.addEventListener("keyup", actualizarColumnaMaquina);
 document.addEventListener("click", actualizarColumnaMaquina);
 function pintarBotonesMaquina(){
