@@ -2465,9 +2465,11 @@ function abrirEditor(nota, esNueva){
   function pintarContenido(enfocarIndice){
     var caja = document.getElementById("editor-contenido");
     if (n.kind === "texto") {
-      caja.innerHTML = "<textarea id='editor-cuerpo' aria-label='Nota'>" + esc(n.body) + "</textarea>";
+      caja.innerHTML = "<div class='cuerpo' id='editor-cuerpo' data-campo='cuerpo' " +
+        "role='textbox' aria-label='Nota' aria-multiline='true' contenteditable='true'>" +
+        htmlConFormato(n.body, n.formatos, "cuerpo") + "</div>";
       var cuerpo = document.getElementById("editor-cuerpo");
-      cuerpo.addEventListener("input", function(){ n.body = cuerpo.value; guardar(); });
+      conectarCampo(cuerpo, "cuerpo", undefined, false, null);
       ajustarCuerpoMaquina();
       pintarTinta();
       return;
@@ -2475,8 +2477,9 @@ function abrirEditor(nota, esNueva){
     caja.innerHTML = "<div class='items'>" + n.items.map(function(it, i){
       return "<div class='item'><button class='box' data-check='" + i + "' aria-label='" +
         (it.done ? "Desmarcar" : "Marcar") + "'>" + (it.done ? "✓" : "") + "</button>" +
-        "<input data-item='" + i + "' aria-label='Elemento de lista' value='" + esc(it.text) + "'" +
+        "<div data-campo='item' data-item='" + i + "' role='textbox' aria-label='Elemento de lista' contenteditable='true'" +
         (it.done ? " class='hecho'" : "") + ">" +
+        htmlConFormato(it.text, n.formatos, "item", i) + "</div>" +
         "<button class='quitar' data-quitar='" + i + "' aria-label='Quitar elemento'>" +
         "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button></div>";
     }).join("") +
@@ -2490,20 +2493,27 @@ function abrirEditor(nota, esNueva){
         guardar(); pintarContenido();
       });
     });
-    caja.querySelectorAll("[data-item]").forEach(function(input){
-      var i = Number(input.getAttribute("data-item"));
-      input.addEventListener("input", function(){ n.items[i].text = input.value; guardar(); });
-      input.addEventListener("keydown", function(e){
-        if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
-          e.preventDefault();
-          n.items.splice(i + 1, 0, { text: "", done: false });
-          guardar(); pintarContenido(i + 1);
-        }
+    caja.querySelectorAll("[data-campo='item']").forEach(function(campo){
+      var i = Number(campo.getAttribute("data-item"));
+      conectarCampo(campo, "item", i, true, function(){
+        n.items.splice(i + 1, 0, { text: "", done: false });
+        n.formatos = (n.formatos || []).map(function(f){
+          return f.campo === "item" && (f.item || 0) > i
+            ? Object.assign({}, f, { item: (f.item || 0) + 1 }) : f;
+        });
+        guardar(); pintarContenido(i + 1);
       });
     });
     caja.querySelectorAll("[data-quitar]").forEach(function(b){
       b.addEventListener("click", function(){
-        n.items.splice(Number(b.getAttribute("data-quitar")), 1);
+        var i = Number(b.getAttribute("data-quitar"));
+        n.items.splice(i, 1);
+        n.formatos = (n.formatos || [])
+          .filter(function(f){ return f.campo !== "item" || (f.item || 0) !== i; })
+          .map(function(f){
+            return f.campo === "item" && (f.item || 0) > i
+              ? Object.assign({}, f, { item: (f.item || 0) - 1 }) : f;
+          });
         guardar(); pintarContenido();
       });
     });
@@ -2513,8 +2523,13 @@ function abrirEditor(nota, esNueva){
     });
     pintarTinta();
     if (enfocarIndice != null) {
-      var inputs = caja.querySelectorAll("[data-item]");
-      if (inputs[enfocarIndice]) inputs[enfocarIndice].focus();
+      var campos = caja.querySelectorAll("[data-campo='item']");
+      if (campos[enfocarIndice]) {
+        campos[enfocarIndice].focus({ preventScroll: true });
+        var len = leerTextoCampo(campos[enfocarIndice]).length;
+        ponerSeleccionCampo(campos[enfocarIndice], len, len);
+        retomarEscrituraMaquina(campos[enfocarIndice]);
+      }
     }
   }
   pintarContenido();
@@ -2528,6 +2543,11 @@ function abrirEditor(nota, esNueva){
       n.body = n.items.map(function(i){ return i.text; }).filter(Boolean).join("\n");
       n.kind = "texto";
     }
+    n.formatos = (n.formatos || []).filter(function(f){
+      return f.campo === "titulo";
+    });
+    selFormato = null;
+    selFormatoActiva = false;
     guardar();
     abrirEditor(n);
   });
@@ -2601,6 +2621,7 @@ function abrirEditor(nota, esNueva){
       ts: new Date().toISOString()
     });
     editando = null; controlesAbiertos = false;
+    selFormato = null; selFormatoActiva = false; editorApi = null;
     detenerFisicaMaquina();
     ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.paddingBottom = "";
     enviarPendientes();
@@ -2626,9 +2647,9 @@ function abrirEditor(nota, esNueva){
         el = document.getElementById("editor-cuerpo");
         caret = n.body.length;
       } else {
-        var inputs = document.querySelectorAll("#editor-contenido [data-item]");
-        el = inputs[inputs.length - 1] || titulo;
-        caret = el ? el.value.length : 0;
+        var campos = document.querySelectorAll("#editor-contenido [data-campo='item']");
+        el = campos[campos.length - 1] || titulo;
+        caret = el ? leerTextoCampo(el).length : 0;
       }
       if (el) apuntarMaquina(el, caret, true);
     });
@@ -2667,6 +2688,7 @@ function cerrarEditor(){
   }
   seleccion = claveNota(n);
   editando = null; controlesAbiertos = false;
+  selFormato = null; selFormatoActiva = false; editorApi = null;
   detenerFisicaMaquina();
   var ed = document.getElementById("editor");
   ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.paddingBottom = "";

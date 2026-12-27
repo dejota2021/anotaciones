@@ -151,6 +151,41 @@ function texto(v, max) {
   return typeof v === "string" ? v.slice(0, max) : "";
 }
 
+// Tamaño de letra selectivo: rangos [inicio, fin) por campo con
+// escala en % (100 = normal, no viaja). Se sanea igual que en el
+// espacio antes de tocar la base o publicar.
+function sanearFormatos(raw) {
+  if (!Array.isArray(raw)) return [];
+  const limpios = [];
+  for (const f of raw.slice(0, 500)) {
+    if (!f || !["titulo", "cuerpo", "item"].includes(f.campo)) continue;
+    const inicio = Math.trunc(Number(f.inicio));
+    const fin = Math.trunc(Number(f.fin));
+    const escala = Math.trunc(Number(f.escala));
+    if (!Number.isFinite(inicio) || !Number.isFinite(fin) ||
+        !Number.isFinite(escala)) continue;
+    if (inicio < 0 || fin <= inicio || fin > 50000) continue;
+    if (escala < 40 || escala > 300 || escala === 100) continue;
+    const limpio = { campo: f.campo, inicio, fin, escala };
+    if (f.campo === "item") {
+      const item = Math.trunc(Number(f.item ?? 0));
+      if (!Number.isFinite(item) || item < 0 || item > 499) continue;
+      limpio.item = item;
+    }
+    limpios.push(limpio);
+  }
+  return limpios;
+}
+
+function hayColumnaFormatos(db) {
+  try {
+    return db.prepare("PRAGMA table_info(notes)").all()
+      .some((c) => c.name === "formatos");
+  } catch {
+    return false;
+  }
+}
+
 // Aplica las operaciones de la página a la base. Devuelve cuántas entraron.
 function aplicarEdiciones(db, ops) {
   const leerSync = (key, defecto) => {
@@ -218,9 +253,11 @@ function aplicarEdiciones(db, ops) {
         body: texto(n.body, 50000),
         kind,
         color,
+        formatos: JSON.stringify(sanearFormatos(n.formatos)),
         pinned: n.pinned ? 1 : 0,
         updatedAt,
       };
+      const conFormatos = hayColumnaFormatos(db);
 
       let realId = typeof n.id === "number" ? n.id : null;
       const clientId = typeof n.id === "string" ? n.id.slice(0, 80) : null;
@@ -233,13 +270,21 @@ function aplicarEdiciones(db, ops) {
         // Nota nueva desde la página: entra arriba, como en el espacio.
         const tope = db.prepare(
           "SELECT MIN(position) AS p FROM notes").get();
-        const info = db.prepare(
-          `INSERT INTO notes (folder_id, title, body, kind, color, pinned,
-             position, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
-          valores.folderId, valores.title, valores.body, valores.kind,
-          valores.color, valores.pinned,
-          (tope?.p ?? 0) - 1, updatedAt, updatedAt);
+        const info = conFormatos
+          ? db.prepare(
+              `INSERT INTO notes (folder_id, title, body, kind, color, formatos,
+                 pinned, position, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+              valores.folderId, valores.title, valores.body, valores.kind,
+              valores.color, valores.formatos, valores.pinned,
+              (tope?.p ?? 0) - 1, updatedAt, updatedAt)
+          : db.prepare(
+              `INSERT INTO notes (folder_id, title, body, kind, color, pinned,
+                 position, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+              valores.folderId, valores.title, valores.body, valores.kind,
+              valores.color, valores.pinned,
+              (tope?.p ?? 0) - 1, updatedAt, updatedAt);
         realId = Number(info.lastInsertRowid);
         if (clientId) mapaClientes[clientId] = realId;
       } else {
@@ -254,11 +299,14 @@ function aplicarEdiciones(db, ops) {
         }
         db.prepare(
           `UPDATE notes SET folder_id = ?, title = ?, body = ?, kind = ?,
-             color = ?, pinned = ?, updated_at = ?
+             color = ?, ${conFormatos ? "formatos = ?, " : ""}pinned = ?,
+             updated_at = ?
              ${position === null ? "" : ", position = ?"}
            WHERE id = ?`).run(
           valores.folderId, valores.title, valores.body, valores.kind,
-          valores.color, valores.pinned, valores.updatedAt,
+          valores.color,
+          ...(conFormatos ? [valores.formatos] : []),
+          valores.pinned, valores.updatedAt,
           ...(position === null ? [] : [position]), realId);
         if (clientId) mapaClientes[clientId] = realId;
       }
@@ -296,8 +344,10 @@ function leerEstado(db) {
     .map((f) => ({ id: f.id, name: f.name, color: f.color }));
   const items = db.prepare(
     "SELECT note_id, text, done FROM note_items ORDER BY position ASC, id ASC").all();
+  const conFormatos = hayColumnaFormatos(db);
   const notes = db.prepare(
-    `SELECT id, folder_id, title, body, kind, color, pinned, updated_at
+    `SELECT id, folder_id, title, body, kind, color,
+       ${conFormatos ? "formatos, " : ""}pinned, updated_at
      FROM notes ORDER BY position ASC, updated_at DESC, id DESC`).all()
     .map((n) => ({
       id: n.id,
@@ -307,6 +357,10 @@ function leerEstado(db) {
       body: n.body,
       kind: n.kind,
       color: n.color,
+      formatos: (() => {
+        try { return sanearFormatos(JSON.parse(n.formatos || "[]")); }
+        catch { return []; }
+      })(),
       pinned: !!n.pinned,
       items: items.filter((i) => i.note_id === n.id)
         .map((i) => ({ text: i.text, done: !!i.done })),
