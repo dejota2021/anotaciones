@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#202124">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Cutive+Mono&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Anotaciones">
 <meta property="og:description" content="Frases, canciones, ideas y letras en un solo lugar.">
@@ -143,20 +143,20 @@
   .editor .contenido-papel{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;will-change:transform;box-sizing:border-box}
   @media(min-width:640px){.editor .contenido-papel{padding-left:15%;padding-right:15%}}
   .editor input.titulo,.editor textarea,.editor .item input,.editor .agregar{touch-action:pan-y;
-    font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;color:#f3ead8;caret-color:#ffb59d;
+    font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;color:#f3ead8;caret-color:#ffb59d;
     text-shadow:0 0 .35px rgba(243,234,216,.4),0 1px 0 rgba(0,0,0,.35)}
-  .editor input.titulo{background:transparent;border:0;width:100%;font-size:16.5px;line-height:30px;padding:0}
+  .editor input.titulo{background:transparent;border:0;width:100%;font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1));padding:0}
   .editor textarea{margin-top:8px;width:100%;resize:none;overflow:hidden;background:transparent;border:0;
-    font-size:15px;line-height:29px;padding:0;outline:none}
+    font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1));padding:0;outline:none}
   .editor input.titulo::placeholder,.editor textarea::placeholder{color:rgba(243,234,216,.42);text-shadow:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
-  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0}
+  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;min-height:max(40px,calc(28px * var(--escala-letra,1) + 8px));box-sizing:border-box}
   .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
-  .editor .item input{flex:1;min-width:0;background:transparent;border:0;font-size:15px;line-height:28px;padding:0}
+  .editor .item input{flex:1;min-width:0;background:transparent;border:0;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1));padding:0}
   .editor .item input.hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;
     color:rgba(243,234,216,.55);border-radius:999px;padding:0}
-  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:15px;padding:6px 0;text-align:left}
+  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:calc(15px * var(--escala-letra,1));line-height:calc(22px * var(--escala-letra,1));min-height:36px;padding:6px 0;text-align:left}
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
     background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.24) 38px,transparent 84px),
     radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.07),transparent 70%)}
@@ -177,19 +177,19 @@
     mask-image:radial-gradient(ellipse calc(560px * var(--lamp-escala,1)) calc(330px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px))}}
   .editor .tinta{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;
     box-sizing:border-box;will-change:transform;color:#f3ead8;
-    font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;
+    font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;
     /* Sombra de cada letra, contraria a donde apunta la lampara. */
     filter:drop-shadow(var(--ink-shadow-x,0px) var(--ink-shadow-y,-1.4px) 1px rgba(0,0,0,.45))
     drop-shadow(calc(var(--ink-shadow-x,0px) * 1.9) calc(var(--ink-shadow-y,-1.4px) * 1.9) 5px rgba(0,0,0,.26))}
   @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
-  .editor .tinta .t-titulo{height:30px;overflow:hidden;white-space:nowrap;font-size:16.5px;line-height:30px}
+  .editor .tinta .t-titulo{height:calc(30px * var(--escala-letra,1));overflow:hidden;white-space:nowrap;font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
   .editor .tinta .t-titulo span{display:inline-block;will-change:transform}
-  .editor .tinta .t-cuerpo{margin-top:8px;min-height:32px;white-space:pre-wrap;overflow-wrap:break-word;font-size:15px;line-height:29px}
+  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(32px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:break-word;font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1))}
   .editor .tinta .t-items{margin-top:8px}
-  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;height:40px;box-sizing:border-box}
-  .editor .tinta .t-texto{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:15px;line-height:28px}
+  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;height:max(40px,calc(28px * var(--escala-letra,1) + 8px));box-sizing:border-box}
+  .editor .tinta .t-texto{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1))}
   .editor .tinta .t-texto span{display:inline-block;will-change:transform}
-  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px;opacity:.6}
+  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:calc(15px * var(--escala-letra,1));line-height:calc(22px * var(--escala-letra,1));min-height:36px;opacity:.6}
   /* Linterna difuminada: nada de rayo fuerte ni columna dura. Ovalo
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
      termina en sombra negra (negro real), nunca en gris. */
@@ -268,6 +268,19 @@
   .editor .controles .intensidad label{display:flex;align-items:center;gap:8px;font-size:14px}
   .editor .controles .intensidad input{width:100%;margin-top:6px;accent-color:#ffb59d}
   .editor .controles .intensidad .extremos{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.45)}
+  .editor .controles .tamano{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.07);padding:10px 14px}
+  .editor .controles .tamano label{display:flex;align-items:center;gap:8px;font-size:14px}
+  .editor .controles .tamano input{width:100%;margin-top:6px;accent-color:#ffb59d}
+  .editor .controles .tamano .extremos{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.45)}
+  .editor .controles .tamano .valor{margin-left:auto;font-size:12px;color:rgba(255,255,255,.45)}
+  .editor .controles .fuentes-titulo{margin:14px 0 0;padding-left:4px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+  .editor .controles .fuentes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .editor .controles .fuentes button{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border-radius:16px;background:rgba(255,255,255,.05);padding:8px 12px;text-align:left;color:#f3ead8}
+  .editor .controles .fuentes button:hover{background:rgba(255,255,255,.1)}
+  .editor .controles .fuentes button.elegida{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px #f3ead8}
+  .editor .controles .fuentes .muestra{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden}
+  .editor .controles .fuentes .nombre{font-size:11px;color:rgba(255,255,255,.5);flex:none}
   .editor .controles .carpeta-fila{display:flex;align-items:center;gap:8px;border-radius:16px;
     background:rgba(255,255,255,.07);padding:6px 12px;margin-top:10px;font-size:14px}
   .editor .controles select{flex:1;min-width:0;background:transparent;color:inherit;border:0;font:inherit;
@@ -1096,6 +1109,69 @@ var intensidadLampara = (function(){
   var v = cruda === null ? NaN : Number(cruda);
   return isFinite(v) && v >= 0 && v <= 100 ? v : 50;
 })();
+// Tamano de las letras (70-150 %, 100 como siempre) y fuente de la
+// hoja, guardados en el equipo. Titulo, cuerpo y elementos escalan
+// juntos; el riel, el carro y el circulo de luz no cambian.
+var FUENTES = [
+  { id: "maquina", label: "Máquina", familia: '"Special Elite","Courier New",Courier,monospace', ajuste: 1 },
+  { id: "courier", label: "Courier", familia: '"Courier Prime","Courier New",Courier,monospace', ajuste: 1.02 },
+  { id: "vintage", label: "Vintage", familia: '"Cutive Mono","Courier New",Courier,monospace', ajuste: 1.05 },
+  { id: "mono", label: "Mono", familia: '"IBM Plex Mono",ui-monospace,monospace', ajuste: .98 },
+  { id: "serif", label: "Serif", familia: '"Lora",Georgia,serif', ajuste: 1.02 },
+  { id: "clasica", label: "Clásica", familia: '"Playfair Display",Georgia,serif', ajuste: 1.05 },
+  { id: "manuscrita", label: "Manuscrita", familia: '"Caveat",cursive', ajuste: 1.3 },
+  { id: "limpia", label: "Limpia", familia: '"Roboto",system-ui,sans-serif', ajuste: .98 }
+];
+var tamanoLetra = (function(){
+  var crudo = localStorage.getItem("anotaciones-tamano-letra");
+  var v = crudo === null ? NaN : Number(crudo);
+  return isFinite(v) && v >= 70 && v <= 150 ? v : 100;
+})();
+var fuenteId = (function(){
+  var guardada = localStorage.getItem("anotaciones-fuente");
+  return FUENTES.some(function(f){ return f.id === guardada; }) ? guardada : "maquina";
+})();
+function fuenteActual(){
+  return FUENTES.find(function(f){ return f.id === fuenteId; }) || FUENTES[0];
+}
+function escalaLetra(){ return (tamanoLetra / 100) * fuenteActual().ajuste; }
+function aplicarLetra(){
+  var papel = document.getElementById("editor-papel");
+  if (!papel) return;
+  papel.style.setProperty("--fuente-nota", fuenteActual().familia);
+  papel.style.setProperty("--escala-letra", String(escalaLetra()));
+  ajustarCuerpoMaquina();
+  if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
+    apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function(){
+      ajustarCuerpoMaquina();
+      if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
+        apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
+      }
+    });
+  }
+}
+function pintarFuentes(){
+  var caja = document.getElementById("editor-fuentes");
+  if (!caja) return;
+  caja.innerHTML = FUENTES.map(function(f){
+    return "<button type='button' data-fuente='" + f.id + "' aria-label='Fuente " + f.label + "'" +
+      " aria-pressed='" + (fuenteId === f.id) + "'" +
+      (fuenteId === f.id ? " class='elegida'" : "") + ">" +
+      "<span class='muestra' style='font-family:" + f.familia.replace(/"/g, "&quot;") + "'>Cómo fue</span>" +
+      "<span class='nombre'>" + f.label + "</span></button>";
+  }).join("");
+  caja.querySelectorAll("button[data-fuente]").forEach(function(b){
+    b.addEventListener("click", function(){
+      fuenteId = b.getAttribute("data-fuente");
+      localStorage.setItem("anotaciones-fuente", fuenteId);
+      pintarFuentes();
+      aplicarLetra();
+    });
+  });
+}
 function aplicarIntensidadLampara(){
   var papel = document.getElementById("editor-papel");
   if (!papel) return;
@@ -1283,7 +1359,7 @@ function ajustarCuerpoMaquina(){
   var cuerpo = document.getElementById("editor-cuerpo");
   if (!cuerpo) return;
   cuerpo.style.height = "auto";
-  cuerpo.style.height = Math.max(cuerpo.scrollHeight, 32) + "px";
+  cuerpo.style.height = Math.max(cuerpo.scrollHeight, 32 * escalaLetra()) + "px";
 }
 var lienzoMaquina = null;
 function geometriaMaquina(el, caret){
@@ -1761,6 +1837,14 @@ function abrirEditor(nota, esNueva){
     "<input id='editor-intensidad' type='range' min='0' max='100' step='1' value='" + intensidadLampara + "' " +
     "aria-label='Intensidad de la lámpara, de tenue a fuerte'>" +
     "<div class='extremos'><span>Tenue</span><span>Fuerte</span></div></div>" +
+    "<div class='tamano'><label for='editor-tamano-letra'>" +
+    "<span aria-hidden='true'><span style='font-size:11px'>A</span><span style='font-size:17px'>A</span></span>" +
+    "Tamaño de las letras<span class='valor' id='editor-tamano-valor'>" + tamanoLetra + "%</span></label>" +
+    "<input id='editor-tamano-letra' type='range' min='70' max='150' step='5' value='" + tamanoLetra + "' " +
+    "aria-label='Tamaño de las letras, de pequeña a grande'>" +
+    "<div class='extremos'><span>Pequeña</span><span>Grande</span></div></div>" +
+    "<p class='fuentes-titulo'>Fuente</p>" +
+    "<div class='fuentes' id='editor-fuentes' role='group' aria-label='Fuente de la hoja'></div>" +
     "<label class='carpeta-fila'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
     "<select id='editor-carpeta' aria-label='Carpeta de la nota'>" + opciones + "</select></label>" +
@@ -1775,6 +1859,14 @@ function abrirEditor(nota, esNueva){
   ed.classList.remove("oculto");
   pintarBotonesMaquina();
   pintarDisenoCarro();
+  pintarFuentes();
+  aplicarLetra();
+  document.getElementById("editor-tamano-letra").addEventListener("input", function(e){
+    tamanoLetra = Number(e.target.value);
+    localStorage.setItem("anotaciones-tamano-letra", String(tamanoLetra));
+    document.getElementById("editor-tamano-valor").textContent = tamanoLetra + "%";
+    aplicarLetra();
+  });
   document.getElementById("editor-sonido").addEventListener("click", function(){
     sonidoOn = !sonidoOn;
     localStorage.setItem("anotaciones-sonido-maquina", sonidoOn ? "1" : "0");
