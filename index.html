@@ -119,49 +119,49 @@
   .editor .barra .icon-btn{width:44px;height:44px;color:rgba(255,255,255,.85)}
   .editor .conteo{font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;color:rgba(255,255,255,.55);padding-right:12px}
   .editor .escenario{position:relative;flex:1;overflow:hidden}
-  .editor .papel{position:absolute;bottom:-40px;color:#33302a;border-radius:46% 46% 0 0/58px 58px 0 0;
-    background:radial-gradient(ellipse 130% 46% at 50% -6%,rgba(255,255,255,.55),transparent 62%),
-    radial-gradient(ellipse 90% 30% at 50% 0%,rgba(120,92,52,.16),transparent 70%),
-    radial-gradient(circle at 18% 32%,rgba(120,92,52,.05) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 72% 58%,rgba(120,92,52,.045) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 44% 82%,rgba(120,92,52,.04) 0 1px,transparent 1.6px),
-    repeating-linear-gradient(0deg,rgba(120,92,52,.018) 0 2px,transparent 2px 5px),
-    repeating-linear-gradient(90deg,rgba(120,92,52,.014) 0 2px,transparent 2px 6px),
-    linear-gradient(var(--papel,#f4ecd9),var(--papel,#f4ecd9));
+  .editor .papel{position:absolute;bottom:-90px;color:#f5efe3;border-radius:46% 46% 0 0/58px 58px 0 0;
+    background:radial-gradient(ellipse 130% 46% at 50% -6%,rgba(255,255,255,.16),transparent 62%),
+    radial-gradient(ellipse 90% 30% at 50% 0%,rgba(0,0,0,.22),transparent 70%),
+    radial-gradient(circle at 18% 32%,rgba(255,255,255,.05) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 72% 58%,rgba(255,255,255,.04) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 44% 82%,rgba(0,0,0,.07) 0 1px,transparent 1.6px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 5px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 6px),
+    linear-gradient(var(--papel,#202124),var(--papel,#202124));
     background-size:auto,auto,137px 149px,173px 181px,211px 197px,auto,auto,auto;
-    box-shadow:inset 26px 0 34px -24px rgba(96,70,34,.4),inset -26px 0 34px -24px rgba(96,70,34,.4),
-    inset 0 34px 30px -26px rgba(96,70,34,.45),0 30px 60px rgba(0,0,0,.6)}
+    box-shadow:inset 26px 0 34px -24px rgba(0,0,0,.5),inset -26px 0 34px -24px rgba(0,0,0,.5),
+    inset 0 34px 30px -26px rgba(0,0,0,.55),0 30px 60px rgba(0,0,0,.6)}
   .editor .scroll-papel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 26px,black 74px,black calc(100% - 18px),transparent 100%);
-    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 26px,black 74px,black calc(100% - 18px),transparent 100%)}
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%)}
   .editor .scroll-papel::-webkit-scrollbar{display:none}
   .editor .contenido-papel{position:relative;padding-left:15%;padding-right:15%;will-change:transform}
   @media(min-width:640px){.editor .contenido-papel{padding-left:16%;padding-right:16%}}
   .editor input.titulo,.editor textarea,.editor .item input,.editor .agregar{
-    font-family:"Special Elite","Courier New",Courier,monospace;color:#33302a;caret-color:#b3402e;
-    text-shadow:0 0 .4px rgba(51,48,42,.45)}
+    font-family:"Special Elite","Courier New",Courier,monospace;color:#f5efe3;caret-color:#ffb59d;
+    text-shadow:0 0 .4px rgba(245,239,227,.45)}
   .editor input.titulo{background:transparent;border:0;width:100%;font-size:20px;line-height:36px;padding:0}
   .editor textarea{margin-top:8px;width:100%;resize:none;overflow:hidden;background:transparent;border:0;
     font-size:17px;line-height:32px;padding:0;outline:none}
-  .editor input.titulo::placeholder,.editor textarea::placeholder{color:rgba(51,48,42,.38);text-shadow:none}
+  .editor input.titulo::placeholder,.editor textarea::placeholder{color:rgba(245,239,227,.42);text-shadow:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
   .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0}
-  .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(51,48,42,.5);color:#33302a}
+  .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(245,239,227,.6);color:#f5efe3}
   .editor .item input{flex:1;min-width:0;background:transparent;border:0;font-size:16px;line-height:30px;padding:0}
   .editor .item input.hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;
-    color:rgba(51,48,42,.5);border-radius:999px;padding:0}
-  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(51,48,42,.55);font-size:16px;padding:6px 0;text-align:left}
+    color:rgba(245,239,227,.55);border-radius:999px;padding:0}
+  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(245,239,227,.6);font-size:16px;padding:6px 0;text-align:left}
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
-    background:linear-gradient(to bottom,rgba(84,60,28,.34),rgba(84,60,28,.1) 34px,transparent 72px),
-    radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.5),transparent 70%)}
+    background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,.22) 38px,transparent 84px),
+    radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.22),transparent 70%)}
   .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse 330px 235px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 78px),
-    rgba(255,214,150,.14) 0,rgba(20,15,8,.1) 32%,rgba(12,9,5,.58) 60%,rgba(8,6,4,.86) 100%)}
+    background:radial-gradient(ellipse 340px 245px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 78px),
+    rgba(255,214,150,.13) 0,rgba(20,15,8,.06) 34%,rgba(12,9,5,.52) 62%,rgba(8,6,4,.82) 100%)}
   .editor .brillo{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     mix-blend-mode:screen;animation:lamp-breathe 4.6s ease-in-out infinite;
-    background:radial-gradient(ellipse 290px 200px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 66px),
-    rgba(255,205,130,.2),transparent 70%)}
+    background:radial-gradient(ellipse 300px 210px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 66px),
+    rgba(255,205,130,.22),transparent 70%)}
   @keyframes lamp-breathe{0%,100%{filter:brightness(1)}48%{filter:brightness(1.07)}52%{filter:brightness(.97)}56%{filter:brightness(1.04)}}
   .editor .riel{position:absolute;left:0;right:0;z-index:10;pointer-events:none;will-change:transform}
   .editor .riel .via{height:11px;border-radius:999px;
@@ -175,9 +175,9 @@
   .editor .hongo.dim svg{filter:brightness(.52) saturate(.8) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
   .editor .carro{position:absolute;left:0;z-index:20;pointer-events:none;will-change:transform}
   .editor .carro .guia{position:absolute;top:-33px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;
-    align-items:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-  .editor .carro .guia .barra-guia{width:16px;height:4px;border-radius:999px;background:#1c1c1e}
-  .editor .carro .guia .tallo{width:3px;height:13px;background:#1c1c1e}
+    align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  .editor .carro .guia .barra-guia{width:16px;height:4px;border-radius:999px;background:#f4ecd9}
+  .editor .carro .guia .tallo{width:3px;height:13px;background:#f4ecd9}
   .editor .carro .flores{width:98px;height:37px;border-radius:999px;display:flex;align-items:center;gap:5px;padding-left:13px;
     background-color:#2e6b63;
     background-image:radial-gradient(circle at 22% 42%,#ffd166 0 3px,#e94f64 3.5px 8px,transparent 9px),
@@ -983,14 +983,11 @@ function sonarMaquina(tipo){
 // de flores persigue la columna inclinándose al correr, la hoja tiembla
 // con cada golpe, el honguito se balancea como péndulo y al escribir se
 // apaga el cuarto y el carro alumbra la línea con su lámpara.
-var TINTES_PAPEL = {
-  default: "#f4ecd9", rojo: "#f7e2d6", naranja: "#f7e7cf",
-  mostaza: "#f6ecc6", verde: "#e7ecd0", turquesa: "#dfece0",
-  azul: "#e0e9e4", marino: "#dee5e9", morado: "#eae1ec",
-  rosa: "#f7e1e3", marron: "#efe4d0", negro: "#e9e3d5"
-};
-function tintePapel(color){ return TINTES_PAPEL[color] || TINTES_PAPEL.default; }
-var lamparaOn = false, lamparaManual = false, lamparaTimer = null;
+// El papel es del color exacto de la nota, como su tarjeta.
+function colorPapel(color){ return colorDe(color).bg; }
+// Lampara mantenida puesta: solo se apaga si la apagas en los
+// controles, y esa eleccion se guarda en el equipo.
+var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
 var fisica = { scroll: 0, scrollV: 0, carro: 0, carroV: 0, angulo: .06, anguloV: 0,
   temblor: 0, temblorV: 0, rielBob: 0, rielBobV: 0 };
 var objetivoMaquina = { scroll: 0, carro: 0 };
@@ -1026,20 +1023,21 @@ function pintarLampara(){
       : "Lámpara apagada. Toca para oscurecer el cuarto y alumbrar solo la línea");
   }
 }
-function encenderLamparaMaquina(){
-  if (lamparaManual || lamparaOn || lamparaTimer) return;
-  lamparaTimer = setTimeout(function(){
-    lamparaTimer = null;
-    lamparaOn = true;
-    pintarLampara();
-  }, 650);
-}
 function medirEscenarioMaquina(){
   var ed = document.getElementById("editor");
   var escenario = document.getElementById("editor-escenario");
   var papel = document.getElementById("editor-papel");
   if (!ed || !escenario || !papel) return;
-  if (window.visualViewport) ed.style.height = window.visualViewport.height + "px";
+  // El editor nunca se acorta (el papel no se corta): solo se
+  // descuenta lo que tapa el teclado mientras un campo esta enfocado.
+  var activo = document.activeElement;
+  var escribiendo = activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA");
+  var tapado = 0;
+  if (window.visualViewport && escribiendo) {
+    tapado = window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop;
+    if (tapado <= 80) tapado = 0;
+  }
+  ed.style.paddingBottom = tapado ? Math.round(tapado) + "px" : "";
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
   var papelW = Math.min(w * .96, 640);
@@ -1134,7 +1132,6 @@ function actualizarColumnaMaquina(){
 function detenerFisicaMaquina(){
   if (rafMaquina) cancelAnimationFrame(rafMaquina);
   rafMaquina = null;
-  if (lamparaTimer) { clearTimeout(lamparaTimer); lamparaTimer = null; }
 }
 function arrancarFisicaMaquina(){
   detenerFisicaMaquina();
@@ -1199,7 +1196,6 @@ document.addEventListener("keydown", function(e){
   if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
   if (e.key === "Enter" || e.key === "Backspace" || e.key === "Delete" || e.key.length === 1) {
     ultimoGolpeMaquina = Date.now();
-    encenderLamparaMaquina();
   }
   if (e.key === "Enter") {
     if (sonidoOn) sonarMaquina("carro");
@@ -1224,7 +1220,6 @@ document.addEventListener("beforeinput", function(e){
   if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
   if (Date.now() - ultimoGolpeMaquina < 120) return;
   ultimoGolpeMaquina = Date.now();
-  encenderLamparaMaquina();
   if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") {
     if (sonidoOn) sonarMaquina("carro");
     impulsoMaquina("carro");
@@ -1258,7 +1253,12 @@ window.addEventListener("resize", alRedimensionarMaquina);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", alRedimensionarMaquina);
 document.addEventListener("focusin", function(){
   requestAnimationFrame(actualizarColumnaMaquina);
+  setTimeout(alRedimensionarMaquina, 60);
 });
+document.addEventListener("focusout", function(){
+  setTimeout(alRedimensionarMaquina, 60);
+});
+if (window.visualViewport) window.visualViewport.addEventListener("scroll", alRedimensionarMaquina);
 function pintarBotonesMaquina(){
   var bs = document.getElementById("editor-sonido");
   if (bs) {
@@ -1310,14 +1310,12 @@ function abrirEditor(nota, esNueva){
   delete editando.pendiente;
   controlesAbiertos = false;
   confirmarBorrar = false;
-  lamparaOn = false;
-  lamparaManual = false;
   seguirPapel = true;
   if (!COLORES[editando.color]) editando.color = "default";
   var n = editando;
   var ed = document.getElementById("editor");
   ed.style.background = "#171717";
-  ed.style.setProperty("--papel", tintePapel(n.color));
+  ed.style.setProperty("--papel", colorPapel(n.color));
   var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
     return "<option value='" + f.id + "'" + (n.folderId === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>";
   }).join("");
@@ -1378,20 +1376,30 @@ function abrirEditor(nota, esNueva){
     if (sonidoOn) sonarMaquina("tecla");
   });
   document.getElementById("editor-lampara-btn").addEventListener("click", function(){
-    lamparaManual = true;
-    if (lamparaTimer) { clearTimeout(lamparaTimer); lamparaTimer = null; }
     lamparaOn = !lamparaOn;
+    localStorage.setItem("anotaciones-lampara", lamparaOn ? "1" : "0");
     pintarLampara();
   });
   var controles = document.getElementById("editor-controles");
   var botonPuntos = document.getElementById("editor-puntos");
-  botonPuntos.addEventListener("click", function(){
-    controlesAbiertos = !controlesAbiertos;
+  function pintarControles(){
     controles.classList.toggle("oculto", !controlesAbiertos);
     botonPuntos.setAttribute("aria-expanded", String(controlesAbiertos));
     botonPuntos.setAttribute("aria-label", controlesAbiertos
       ? "Cerrar controles de la nota"
       : "Controles de la nota: color, carpeta, sonido y lámpara");
+  }
+  botonPuntos.addEventListener("click", function(){
+    controlesAbiertos = !controlesAbiertos;
+    pintarControles();
+  });
+  // Al tocar el papel, las opciones (color, lampara, carpeta...) se
+  // esconden y queda solo la hoja para escribir.
+  document.getElementById("editor-escenario").addEventListener("pointerdown", function(e){
+    if (!controlesAbiertos) return;
+    if (e.target.closest && (e.target.closest("#editor-controles") || e.target.closest("#editor-puntos"))) return;
+    controlesAbiertos = false;
+    pintarControles();
   });
   // Desplazar la hoja a mano para leer: el papel deja de seguir al
   // cursor hasta que vuelvas a tocar un renglón o a escribir.
@@ -1505,8 +1513,7 @@ function abrirEditor(nota, esNueva){
     guardar();
   });
 
-  // Color de la nota: la hoja crema se tiñe apenas de ese color, como
-  // en el espacio; la tarjeta conserva su color de siempre.
+  // Color de la nota: el papel toma ese color exacto, como la tarjeta.
   function pintarPaleta(){
     document.getElementById("editor-paleta-caja").innerHTML = ORDEN_COLORES.map(function(key){
       var elegido = n.color === key;
@@ -1519,7 +1526,7 @@ function abrirEditor(nota, esNueva){
     document.querySelectorAll("#editor-paleta-caja [data-color]").forEach(function(b){
       b.addEventListener("click", function(){
         n.color = b.getAttribute("data-color");
-        ed.style.setProperty("--papel", tintePapel(n.color));
+        ed.style.setProperty("--papel", colorPapel(n.color));
         guardar(); pintarPaleta();
       });
     });
@@ -1542,7 +1549,7 @@ function abrirEditor(nota, esNueva){
     });
     editando = null; controlesAbiertos = false;
     detenerFisicaMaquina();
-    ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.height = "";
+    ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.paddingBottom = "";
     enviarPendientes();
     render();
   });
@@ -1609,7 +1616,7 @@ function cerrarEditor(){
   editando = null; controlesAbiertos = false;
   detenerFisicaMaquina();
   var ed = document.getElementById("editor");
-  ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.height = "";
+  ed.classList.add("oculto"); ed.innerHTML = ""; ed.style.background = ""; ed.style.paddingBottom = "";
   enviarPendientes();
   render();
 }
