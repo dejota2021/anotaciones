@@ -186,32 +186,32 @@
   .editor .papel.inclinada{transform:rotateX(17deg) scale(.99);border-radius:46% 46% 0 0/64px 64px 0 0;
     box-shadow:inset 34px 0 44px -26px rgba(0,0,0,.62),inset -34px 0 44px -26px rgba(0,0,0,.62),
     inset 0 44px 38px -28px rgba(0,0,0,.66),0 44px 72px rgba(0,0,0,.68)}
-  .editor .scroll-papel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  .editor .scroll-papel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain;overflow-anchor:none;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%);
     mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%)}
   .editor .scroll-papel::-webkit-scrollbar{display:none}
   .editor .contenido-papel{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;will-change:transform;box-sizing:border-box}
   @media(min-width:640px){.editor .contenido-papel{padding-left:15%;padding-right:15%}}
-  .editor [contenteditable],.editor .agregar{touch-action:pan-x pan-y pinch-zoom;outline:none;cursor:text;
+  .editor [contenteditable],.editor .agregar{touch-action:pan-y;outline:none;cursor:text;
     font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;color:#f3ead8;caret-color:#ffb59d;
     text-shadow:0 0 .35px rgba(243,234,216,.4),0 1px 0 rgba(0,0,0,.35)}
   .editor .titulo-caja{position:relative;width:100%}
   .editor .titulo{background:transparent;border:0;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;
-    font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1));min-height:calc(30px * var(--escala-letra,1));padding:0}
+    font-size:max(16px,calc(16.5px * var(--escala-letra,1)));line-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182);min-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182);padding:0}
   .editor .titulo::-webkit-scrollbar,.editor .item [contenteditable]::-webkit-scrollbar{display:none}
   .editor .campo-placeholder{position:absolute;left:0;top:0;pointer-events:none;opacity:.4;
     font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;
-    font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
+    font-size:max(16px,calc(16.5px * var(--escala-letra,1)));line-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182)}
   .editor .cuerpo{margin-top:8px;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;
-    font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1));min-height:calc(32px * var(--escala-letra,1));padding:0;outline:none}
+    font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.9333);min-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 2.1333);padding:0;outline:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
-  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;min-height:max(52px,calc(28px * var(--escala-letra,1) + 16px));box-sizing:border-box}
+  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 20px;min-height:max(56px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 24px));box-sizing:border-box}
   .editor .item .box{margin-top:4px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
-  .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1));padding:0}
+  .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667);padding:0}
   .editor .item [contenteditable].hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;min-height:0;flex:none;display:flex;align-items:center;justify-content:center;
     color:rgba(243,234,216,.55);border-radius:999px;padding:0}
-  .editor .agregar{margin-top:4px;display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:calc(15px * var(--escala-letra,1));line-height:calc(22px * var(--escala-letra,1));min-height:36px;padding:6px 0;text-align:left}
+  .editor .agregar{margin-top:4px;display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.4667);min-height:36px;padding:6px 0;text-align:left}
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
     background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.24) 38px,transparent 84px),
     radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.07),transparent 70%)}
@@ -225,6 +225,7 @@
      mueve la fisica en cada cuadro. */
   .editor .papel.con-lampara [contenteditable]{color:transparent;text-shadow:none}
   .editor .papel.con-lampara .campo-placeholder{opacity:0}
+  .editor .papel.con-lampara .agregar{color:transparent}
   .editor .tinta-caja{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
   .editor .tinta-caja{-webkit-mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));-webkit-mask-composite:source-in;
     mask-image:radial-gradient(ellipse calc(330px * var(--lamp-escala,1)) calc(215px * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 6px),rgba(0,0,0,1) 0%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.3) 100%),linear-gradient(to bottom,rgba(0,0,0,1) calc(var(--lamp-y,55%) - 14px),rgba(0,0,0,.3) calc(var(--lamp-y,55%) + 52px));mask-composite:intersect}
@@ -237,14 +238,14 @@
     filter:drop-shadow(var(--ink-shadow-x,0px) var(--ink-shadow-y,-1.4px) 1px rgba(0,0,0,.45))
     drop-shadow(calc(var(--ink-shadow-x,0px) * 1.9) calc(var(--ink-shadow-y,-1.4px) * 1.9) 5px rgba(0,0,0,.26))}
   @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
-  .editor .tinta .t-titulo{min-height:calc(30px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
+  .editor .tinta .t-titulo{min-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182);white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(16.5px * var(--escala-letra,1)));line-height:calc(max(16px,calc(16.5px * var(--escala-letra,1))) * 1.8182)}
   .editor .tinta .t-titulo span{display:inline-block;will-change:transform}
-  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(32px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1))}
+  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 2.1333);white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.9333)}
   .editor .tinta .t-items{margin-top:8px;display:grid;gap:2px}
-  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;min-height:max(52px,calc(28px * var(--escala-letra,1) + 16px));box-sizing:border-box}
-  .editor .tinta .t-texto{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1))}
+  .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 20px;min-height:max(56px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 24px));box-sizing:border-box}
+  .editor .tinta .t-texto{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667)}
   .editor .tinta .t-texto span{will-change:transform}
-  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:calc(15px * var(--escala-letra,1));line-height:calc(22px * var(--escala-letra,1));min-height:36px;opacity:.6}
+  .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.4667);min-height:36px;opacity:.6}
   /* Linterna difuminada: nada de rayo fuerte ni columna dura. Ovalo
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
      termina en sombra negra (negro real), nunca en gris. */
@@ -541,7 +542,7 @@ function pintarZoomControles(){
 }
 function aplicarZoomPagina(nuevo, ancla){
   var z0 = zoomPagina;
-  var z1 = limitarZoomPagina(nuevo);
+  var z1 = limitarZoomPagina(Math.round(nuevo * 200) / 200);
   if (Math.abs(z1 - z0) < .0005) { pintarZoomControles(); return; }
   var ax = ancla ? ancla.x : window.innerWidth / 2;
   var ay = ancla ? ancla.y : window.innerHeight / 2;
@@ -2214,6 +2215,7 @@ var seguirPapel = true;
 var libreMaquina = false;
 var rielParqueadoY = null;
 var alturaPlenaMaquina = 0;
+var ultimoTapadoMaquina = 0;
 var ultimoCursorMaquina = null;
 var medidasMaquina = { papelW: 360, papelLeft: 0, rielY: 320, rielEnPapel: 306 };
 // La barrita se desliza arriba y abajo; su altura se guarda en el equipo.
@@ -2279,16 +2281,24 @@ function medirEscenarioMaquina(){
   // descuenta lo que tapa el teclado mientras un campo esta enfocado.
   var activo = document.activeElement;
   var escribiendo = !!(activo && activo.closest && activo.closest("[data-campo]"));
-  var tapado = 0;
-  if (window.visualViewport && escribiendo) {
-    tapado = window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop;
-    if (tapado <= 80) tapado = 0;
+  var tapado = ultimoTapadoMaquina;
+  if (!escribiendo) {
+    tapado = 0;
+  } else if (window.visualViewport && window.visualViewport.scale <= 1.05) {
+    // Lo que tapa el teclado es lo que el viewport visual pierde de
+    // alto; el paneo (offsetTop) no cuenta. Con zoom visual no se
+    // recalcula: ese vaiven movia el riel y la hoja solos.
+    var crudo = window.innerHeight - window.visualViewport.height;
+    var nuevoTapado = crudo > 80 ? Math.round(crudo) : 0;
+    if (Math.abs(nuevoTapado - ultimoTapadoMaquina) >= 24)
+      tapado = nuevoTapado;
   }
+  ultimoTapadoMaquina = tapado;
   ed.style.paddingBottom = tapado ? Math.round(tapado / zoomPagina) + "px" : "";
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
   alturaPlenaMaquina = escribiendo
-    ? Math.max(alturaPlenaMaquina, h) : h;
+    ? (alturaPlenaMaquina || h) : h;
   // La hoja es un cuaderno en el centro que abarca todo el
   // espacio: en Mac hasta 1180px con aire a los lados, y en el
   // movil casi todo el ancho del telefono, casi todo el alto.
@@ -2405,8 +2415,15 @@ function apuntarMaquina(el, caret, snap){
     : (selActual && selActual.focusNode && el.contains(selActual.focusNode)
         ? offsetEnCampo(el, selActual.focusNode, selActual.focusOffset)
         : leerTextoCampo(el).length) };
-  objetivoMaquina.scroll = Math.max(0, g.bottom + 20 - m.rielEnPapel);
-  objetivoMaquina.carro = m.papelLeft + Math.min(Math.max(g.x, 34), Math.max(m.papelW - 34, 34));
+  var nuevoScroll = Math.max(0, g.bottom + 16 - m.rielEnPapel);
+  var nuevoCarro = m.papelLeft + Math.min(Math.max(g.x, 34), Math.max(m.papelW - 34, 34));
+  if (!snap && Math.abs(objetivoMaquina.scroll - nuevoScroll) < .5 &&
+      Math.abs(objetivoMaquina.carro - nuevoCarro) < .5) {
+    tecleandoMaquina = false;
+    return;
+  }
+  objetivoMaquina.scroll = nuevoScroll;
+  objetivoMaquina.carro = nuevoCarro;
   if (snap || sinMovimientoMaquina()) {
     fisica.scroll = objetivoMaquina.scroll; fisica.scrollV = 0;
     fisica.carro = objetivoMaquina.carro; fisica.carroV = 0;
@@ -2423,6 +2440,8 @@ function apuntarMaquina(el, caret, snap){
 }
 function actualizarColumnaMaquina(){
   if (libreMaquina) return;
+  var selActual = window.getSelection();
+  if (selActual && selActual.rangeCount > 0 && !selActual.isCollapsed) return;
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
   var activo = document.activeElement;
@@ -2456,11 +2475,17 @@ function arrancarFisicaMaquina(){
       var a = (o.scroll - f.scroll) * 115 - f.scrollV * 15.5;
       f.scrollV += a * dt;
       f.scroll += f.scrollV * dt;
-      if (scroll && Math.abs(scroll.scrollTop - f.scroll) > .05) scroll.scrollTop = f.scroll;
+      if (scroll) {
+        var maximoScroll = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+        if (f.scroll > maximoScroll) { f.scroll = maximoScroll; f.scrollV = Math.min(f.scrollV, 0); }
+        else if (f.scroll < 0) { f.scroll = 0; f.scrollV = Math.max(f.scrollV, 0); }
+        if (Math.abs(scroll.scrollTop - f.scroll) > .05) scroll.scrollTop = f.scroll;
+      }
     } else if (scroll) {
       f.scroll = scroll.scrollTop;
       f.scrollV = 0;
     }
+    var scrollReal = scroll ? scroll.scrollTop : f.scroll;
     if (m.papelW > 0) {
       o.carro = Math.min(Math.max(o.carro, m.papelLeft + 30),
         Math.max(m.papelLeft + m.papelW - 30, m.papelLeft + 30));
@@ -2506,8 +2531,8 @@ function arrancarFisicaMaquina(){
     var tinta = document.getElementById("editor-tinta");
     if (tinta) {
       tinta.style.transform =
-        "translateY(" + (-f.scroll + f.temblor) + "px) rotate(" + (f.temblor * .012) + "deg)";
-      tinta.style.setProperty("--ink-scroll", f.scroll + "px");
+        "translateY(" + (-scrollReal + f.temblor) + "px) rotate(" + (f.temblor * .012) + "deg)";
+      tinta.style.setProperty("--ink-scroll", scrollReal + "px");
     }
     var tintaTitulo = document.getElementById("editor-tinta-titulo");
     var tituloCampo = document.getElementById("editor-titulo");
@@ -2722,14 +2747,18 @@ document.addEventListener("selectionchange", function(){
   actualizarColumnaMaquina();
   registrarSeleccionFormato();
 });
+var timerReapuntarMaquina = 0;
 function alRedimensionarMaquina(){
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
   medirEscenarioMaquina();
   ajustarCuerpoMaquina();
-  if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
-    apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
-  }
+  window.clearTimeout(timerReapuntarMaquina);
+  timerReapuntarMaquina = window.setTimeout(function(){
+    if (!libreMaquina && ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) {
+      apuntarMaquina(ultimoCursorMaquina.el, ultimoCursorMaquina.caret);
+    }
+  }, 140);
 }
 window.addEventListener("resize", alRedimensionarMaquina);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", alRedimensionarMaquina);
@@ -2750,7 +2779,7 @@ document.addEventListener("focusout", function(e){
   }
   setTimeout(alRedimensionarMaquina, 60);
 });
-if (window.visualViewport) window.visualViewport.addEventListener("scroll", alRedimensionarMaquina);
+// El paneo del viewport visual no re-mide ni re-apunta: eso movia la hoja sola.
 function pintarBotonesMaquina(){
   var bs = document.getElementById("editor-sonido");
   if (bs) {
@@ -3231,9 +3260,19 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   // cursor hasta que vuelvas a tocar un renglón o a escribir.
   var scrollPapel = document.getElementById("editor-scroll");
   scrollPapel.addEventListener("wheel", entrarLibreMaquina, { passive: true });
-  scrollPapel.addEventListener("touchmove", entrarLibreMaquina, { passive: true });
+  scrollPapel.addEventListener("touchmove", function(e){
+    if (!toqueHoja || toqueHoja.cancelado || e.touches.length !== 1) return;
+    var dedo = e.touches[0];
+    if (Math.hypot(dedo.clientX - toqueHoja.x0, dedo.clientY - toqueHoja.y0) > 12) {
+      entrarLibreMaquina();
+    }
+  }, { passive: true });
   var toqueHoja = null;
   scrollPapel.addEventListener("pointerdown", function(e){
+    if (toqueHoja && toqueHoja.id !== e.pointerId) {
+      toqueHoja.cancelado = true;
+      return;
+    }
     var campo = e.target.closest ? e.target.closest("[data-campo]") : null;
     toqueHoja = {
       id: e.pointerId, x0: e.clientX, y0: e.clientY, el: campo,
@@ -3241,16 +3280,16 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     };
   });
   scrollPapel.addEventListener("pointermove", function(e){
-    if (!toqueHoja || toqueHoja.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - toqueHoja.x0, e.clientY - toqueHoja.y0) > 10) {
+    if (!toqueHoja || toqueHoja.id !== e.pointerId || toqueHoja.cancelado) return;
+    if (Math.hypot(e.clientX - toqueHoja.x0, e.clientY - toqueHoja.y0) > 12) {
       entrarLibreMaquina();
     }
   });
   scrollPapel.addEventListener("pointerup", function(e){
     var t = toqueHoja;
     toqueHoja = null;
-    if (!t || t.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 10) return;
+    if (!t || t.id !== e.pointerId || t.cancelado) return;
+    if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 12) return;
     if (controlesAbiertos) return;
     if (t.el) {
       retomarEscrituraMaquina(t.el);
@@ -3263,7 +3302,9 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       retomarEscrituraMaquina(el);
     }
   });
-  scrollPapel.addEventListener("pointercancel", function(){ toqueHoja = null; });
+  scrollPapel.addEventListener("pointercancel", function(e){
+    if (toqueHoja && toqueHoja.id === e.pointerId) toqueHoja = null;
+  });
 
   document.getElementById("editor-compartir").addEventListener("click", function(){
     var texto = n.kind === "texto" ? n.body
