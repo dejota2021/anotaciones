@@ -942,11 +942,62 @@ function moverPapel(carro){
     ], { duration: 75, easing: "ease-out" });
   }
 }
+// Coloca el riel pegado debajo de la línea del cursor y la perilla
+// bajo la letra por donde va escribiendo.
+var lienzoMaquina = null;
+function posicionarRielMaquina(el, caret){
+  var papel = document.getElementById("editor-papel");
+  var riel = papel ? papel.querySelector(".riel") : null;
+  var perilla = document.getElementById("riel-perilla");
+  if (!papel || !riel || !perilla || !el) return;
+  var hasta = el.value.slice(0, caret == null ? (el.selectionStart || 0) : caret);
+  var campoTop = 0, campoLeft = 0, nodo = el;
+  while (nodo && nodo !== papel) {
+    campoTop += nodo.offsetTop;
+    campoLeft += nodo.offsetLeft;
+    nodo = nodo.offsetParent;
+  }
+  if (nodo !== papel) return;
+  var cs = getComputedStyle(el);
+  var top, left;
+  if (el.tagName === "TEXTAREA") {
+    // Espejo invisible con la misma letra y ancho: dice en qué línea
+    // visual (con saltos automáticos) y columna quedó el cursor.
+    var espejo = document.createElement("div");
+    espejo.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;pointer-events:none;" +
+      "width:" + el.clientWidth + "px;font:" + cs.font + ";line-height:" + cs.lineHeight +
+      ";letter-spacing:" + cs.letterSpacing + ";white-space:pre-wrap;overflow-wrap:break-word;";
+    espejo.textContent = hasta;
+    var marca = document.createElement("span");
+    marca.textContent = "\u200b";
+    espejo.appendChild(marca);
+    papel.appendChild(espejo);
+    var marcaTop = marca.offsetTop, marcaLeft = marca.offsetLeft;
+    espejo.remove();
+    var altoLinea = parseFloat(cs.lineHeight) || 32;
+    top = campoTop + marcaTop + altoLinea - el.scrollTop - 7;
+    left = campoLeft + marcaLeft;
+  } else {
+    if (!lienzoMaquina) lienzoMaquina = document.createElement("canvas");
+    var ctx2d = lienzoMaquina.getContext("2d");
+    var ancho = 0;
+    if (ctx2d) { ctx2d.font = cs.font; ancho = ctx2d.measureText(hasta).width; }
+    top = campoTop + el.offsetHeight - 7;
+    left = campoLeft + Math.min(Math.max(ancho - el.scrollLeft, 0), el.clientWidth);
+  }
+  left = Math.min(Math.max(left, 34), Math.max(papel.clientWidth - 34, 34));
+  top = Math.min(Math.max(top, 0), Math.max(papel.clientHeight - 22, 0));
+  riel.style.top = top + "px";
+  riel.style.opacity = "1";
+  perilla.style.left = (left - 12) + "px";
+}
 function actualizarColumnaMaquina(){
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
   var el = document.activeElement;
   if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+  var papel = document.getElementById("editor-papel");
+  if (!papel || !papel.contains(el)) return;
   var hasta = el.value.slice(0, el.selectionStart || 0);
   var lineas = hasta.split("\n");
   var col = lineas[lineas.length - 1].length;
@@ -956,8 +1007,7 @@ function actualizarColumnaMaquina(){
     sonarMaquina("campana");
   }
   tecleandoMaquina = false;
-  var perilla = document.getElementById("riel-perilla");
-  if (perilla) perilla.style.left = (Math.min(col, 54) / 54 * 100) + "%";
+  posicionarRielMaquina(el);
 }
 document.addEventListener("keydown", function(e){
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1008,6 +1058,13 @@ document.addEventListener("beforeinput", function(e){
 document.addEventListener("input", actualizarColumnaMaquina);
 document.addEventListener("keyup", actualizarColumnaMaquina);
 document.addEventListener("click", actualizarColumnaMaquina);
+// El riel interactúa con todo movimiento del cursor: escribir, borrar,
+// flechas, tocar otra línea, girar el equipo.
+document.addEventListener("selectionchange", actualizarColumnaMaquina);
+window.addEventListener("resize", actualizarColumnaMaquina);
+document.addEventListener("focusin", function(){
+  requestAnimationFrame(actualizarColumnaMaquina);
+});
 function pintarBotonesMaquina(){
   var ed = document.getElementById("editor");
   if (ed) ed.classList.add("maquina");
@@ -1232,6 +1289,17 @@ function abrirEditor(nota, esNueva){
   });
   pintarAvisoEditor();
   if (esNueva) titulo.focus();
+  // El carro espera al final del título hasta que el cursor se mueva.
+  requestAnimationFrame(function(){
+    var el = document.activeElement;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") &&
+        document.getElementById("editor-papel") &&
+        document.getElementById("editor-papel").contains(el)) {
+      posicionarRielMaquina(el);
+    } else {
+      posicionarRielMaquina(titulo, titulo.value.length);
+    }
+  });
 }
 
 function pintarAvisoEditor(){
