@@ -2402,6 +2402,7 @@ var controlesAbiertos = false;
 var selFormato = null;
 var selFormatoActiva = false;
 var escalaSelFormato = 100;
+var fuenteSelFormato = null;
 var editorApi = null;
 function textoDeCampoNota(n, campo, item){
   return campo === "titulo" ? n.title
@@ -2417,6 +2418,20 @@ function pintarSeleccionUI(){
     var valor = document.getElementById("editor-seleccion-valor");
     if (valor) valor.textContent = escalaSelFormato + "%";
   }
+  document.querySelectorAll("[data-fuente-sel]").forEach(function(b){
+    var valor = b.getAttribute("data-fuente-sel") || null;
+    var elegida = valor === fuenteSelFormato;
+    b.classList.toggle("elegida", elegida);
+    b.setAttribute("aria-pressed", String(elegida));
+    if (b.closest && b.closest("#editor-fuente-seleccionada")) {
+      b.disabled = !selFormato;
+    }
+  });
+  var fragFs = document.getElementById("editor-fuente-sel-fragmento");
+  if (fragFs) fragFs.textContent = selFormato && editando
+    ? "«" + textoDeCampoNota(editando, selFormato.campo, selFormato.item)
+        .slice(selFormato.inicio, selFormato.fin) + "»"
+    : "Selecciona un fragmento en la hoja y solo ese cambia.";
   var slider = document.getElementById("editor-tamano-seleccionado");
   if (slider) {
     slider.disabled = !selFormato;
@@ -2464,13 +2479,22 @@ function registrarSeleccionFormato(){
   selFormato = { campo: campo, item: item, inicio: inicio, fin: fin };
   selFormatoActiva = true;
   escalaSelFormato = escalaDeSeleccion(editando.formatos || [], selFormato);
+  fuenteSelFormato = fuenteDeSeleccion(editando.formatos || [], selFormato);
   pintarSeleccionUI();
 }
 function aplicarEscalaSeleccion(escala, desdePanel){
   if (!editando || !selFormato || !editorApi) return;
   var limpia = Math.min(300, Math.max(40, Math.round(escala)));
+  if (limpia === escalaDeSeleccion(editando.formatos || [], selFormato)) {
+    escalaSelFormato = limpia;
+    pintarSeleccionUI();
+    return;
+  }
+  registrarAntesDeEditar("escala:" + selFormato.campo + ":" +
+    (selFormato.item || "") + ":" + selFormato.inicio + ":" + selFormato.fin);
   escalaSelFormato = limpia;
-  editando.formatos = aplicarFormato(editando.formatos || [], selFormato, limpia);
+  editando.formatos = aplicarFormato(editando.formatos || [], selFormato,
+    { escala: limpia });
   editorApi.repintarCampo(selFormato, desdePanel);
   editorApi.guardar();
   pintarSeleccionUI();
@@ -2480,6 +2504,117 @@ function aplicarEscalaSeleccion(escala, desdePanel){
       apuntarMaquina(el, selFormato.fin);
     });
   }
+}
+// Fuente solo para lo seleccionado; null vuelve a la fuente base.
+function aplicarFuenteSeleccion(fuente, desdePanel){
+  if (!editando || !selFormato || !editorApi) return;
+  if (fuente === fuenteDeSeleccion(editando.formatos || [], selFormato)) {
+    fuenteSelFormato = fuente;
+    pintarSeleccionUI();
+    return;
+  }
+  registrarAntesDeEditar(null);
+  fuenteSelFormato = fuente;
+  editando.formatos = aplicarFormato(editando.formatos || [], selFormato,
+    { fuente: fuente });
+  editorApi.repintarCampo(selFormato, desdePanel);
+  editorApi.guardar();
+  pintarSeleccionUI();
+  var el = editorApi.campoEl(selFormato);
+  if (el && !libreMaquina) {
+    requestAnimationFrame(function(){
+      apuntarMaquina(el, selFormato.fin);
+    });
+  }
+}
+// --- Deshacer / rehacer (⌘Z · ⌘⇧Z, Ctrl+Z · Ctrl+Shift+Z/Y) ------
+// Historial por nota mientras está abierta: título, cuerpo,
+// elementos de lista y formato selectivo (tamaño y fuente).
+// Escribir seguido se agrupa en un paso; cada acción discreta es
+// su propio paso. Color, carpeta y fijada no entran.
+var historialNota = { pasado: [], futuro: [], grupo: null, tiempo: 0 };
+function reiniciarHistorial(){
+  historialNota = { pasado: [], futuro: [], grupo: null, tiempo: 0 };
+}
+function contenidoDeNota(n){
+  return JSON.parse(JSON.stringify({
+    title: n.title, body: n.body, kind: n.kind,
+    items: n.items || [], formatos: n.formatos || []
+  }));
+}
+function registrarAntesDeEditar(grupo){
+  if (!editando) return;
+  var ahora = Date.now();
+  if (grupo && grupo === historialNota.grupo &&
+      ahora - historialNota.tiempo < 900) {
+    historialNota.tiempo = ahora;
+    return;
+  }
+  historialNota.pasado.push(contenidoDeNota(editando));
+  if (historialNota.pasado.length > 100) historialNota.pasado.shift();
+  historialNota.futuro = [];
+  historialNota.grupo = grupo;
+  historialNota.tiempo = ahora;
+}
+function seleccionEnHoja(){
+  var sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return null;
+  var rango = sel.getRangeAt(0);
+  var nodo = rango.startContainer.nodeType === Node.ELEMENT_NODE
+    ? rango.startContainer : rango.startContainer.parentElement;
+  var el = nodo && nodo.closest ? nodo.closest("[data-campo]") : null;
+  var papel = document.getElementById("editor-papel");
+  if (!el || !papel || !papel.contains(el)) return null;
+  var campo = el.getAttribute("data-campo");
+  var item = campo === "item" ? Number(el.getAttribute("data-item") || 0)
+    : undefined;
+  var a = offsetEnCampo(el, rango.startContainer, rango.startOffset);
+  var b = offsetEnCampo(el, rango.endContainer, rango.endOffset);
+  return { campo: campo, item: item,
+    inicio: Math.min(a, b), fin: Math.max(a, b) };
+}
+function aplicarHistorial(direccion){
+  if (!editando || !editorApi) return;
+  var origen = direccion === -1 ? historialNota.pasado : historialNota.futuro;
+  var destino = origen.pop();
+  if (!destino) return;
+  (direccion === -1 ? historialNota.futuro : historialNota.pasado)
+    .push(contenidoDeNota(editando));
+  historialNota.grupo = null;
+  var sel = seleccionEnHoja();
+  function textoDestino(s){
+    return s.campo === "titulo" ? destino.title
+      : s.campo === "cuerpo" ? destino.body
+      : ((destino.items[s.item || 0] || {}).text || "");
+  }
+  function campoExiste(s){
+    return s.campo === "titulo" ||
+      (s.campo === "cuerpo" && destino.kind === "texto") ||
+      (s.campo === "item" && destino.kind === "lista" &&
+        (s.item || 0) < destino.items.length);
+  }
+  var restaurada = null;
+  if (sel && campoExiste(sel)) {
+    var len = textoDestino(sel).length;
+    restaurada = { campo: sel.campo, item: sel.item,
+      inicio: Math.min(sel.inicio, len), fin: Math.min(sel.fin, len) };
+  }
+  editando.title = destino.title;
+  editando.body = destino.body;
+  editando.kind = destino.kind;
+  editando.items = destino.items;
+  editando.formatos = destino.formatos;
+  if (restaurada && restaurada.fin > restaurada.inicio) {
+    selFormato = restaurada;
+    selFormatoActiva = true;
+    escalaSelFormato = escalaDeSeleccion(editando.formatos || [], restaurada);
+    fuenteSelFormato = fuenteDeSeleccion(editando.formatos || [], restaurada);
+  } else {
+    selFormato = null;
+    selFormatoActiva = false;
+  }
+  editorApi.aplicarContenido(restaurada);
+  pintarSeleccionUI();
 }
 var confirmarBorrar = false;
 function crearNota(){
@@ -2494,13 +2629,15 @@ function crearNota(){
   seleccion = n.id;
   abrirEditor(n, true);
 }
-function abrirEditor(nota, esNueva){
+function abrirEditor(nota, esNueva, conservarHistorial){
   editando = JSON.parse(JSON.stringify(nota));
   delete editando.pendiente;
   if (!Array.isArray(editando.formatos)) editando.formatos = [];
   selFormato = null;
   selFormatoActiva = false;
   escalaSelFormato = 100;
+  fuenteSelFormato = null;
+  if (!conservarHistorial) reiniciarHistorial();
   controlesAbiertos = false;
   confirmarBorrar = false;
   seguirPapel = true;
@@ -2512,7 +2649,7 @@ function abrirEditor(nota, esNueva){
   var ed = document.getElementById("editor");
   ed.style.background = fondoEditor(n.color);
   ed.style.setProperty("--papel", colorPapel(n.color));
-  var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
+  var opciones = "<option value=''>Ninguna</option>" + todasCarpetas().map(function(f){
     return "<option value='" + f.id + "'" + (n.folderId === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>";
   }).join("");
   ed.innerHTML =
@@ -2554,12 +2691,22 @@ function abrirEditor(nota, esNueva){
     "<span class='lamp-dot dot-verde'></span><span class='lamp-dot dot-naranja'></span>" +
     "<span class='lamp-dot dot-oscura'></span></div></div>" +
     "<div class='seleccion-tamano oculto' id='editor-seleccion-tamano'>" +
+    "<div class='fila-tamano'>" +
     "<span class='etiqueta'>Lo seleccionado</span>" +
     "<button type='button' class='paso' id='editor-sel-menos' aria-label='Achicar solo lo seleccionado' style='font-size:13px'>A−</button>" +
     "<span class='valor' id='editor-seleccion-valor'>100%</span>" +
     "<button type='button' class='paso' id='editor-sel-mas' aria-label='Agrandar solo lo seleccionado' style='font-size:16px'>A+</button>" +
     "<button type='button' class='normal' id='editor-sel-normal' aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
     "</div>" +
+    "<div class='fila-fuentes' role='group' aria-label='Fuente solo de lo seleccionado'>" +
+    "<button type='button' class='fuente-sel' data-fuente-sel='' " +
+    "aria-label='Volver lo seleccionado a la fuente base' aria-pressed='true'>Base</button>" +
+    FUENTES.map(function(f){
+      return "<button type='button' class='fuente-sel' data-fuente-sel='" + f.id + "' " +
+        "aria-label='Fuente " + f.label + " solo en lo seleccionado' aria-pressed='false' " +
+        "style='font-family:" + f.familia.replace(/"/g, "&quot;") + "'>" + f.label + "</button>";
+    }).join("") +
+    "</div></div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
     "<p class='maquina-titulo'>Máquina que escribe</p>" +
@@ -2600,7 +2747,20 @@ function abrirEditor(nota, esNueva){
     "<button type='button' class='normal-sel' id='editor-tamano-sel-normal' disabled " +
     "aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
     "<span>Grande</span></div></div>" +
-    "<p class='fuentes-titulo'>Fuente</p>" +
+    "<div class='fuente-seleccionada' id='editor-fuente-seleccionada'>" +
+    "<p class='titulo-fs'><span aria-hidden='true' style='font-size:15px'>Aa</span>" +
+    "Fuente de lo seleccionado</p>" +
+    "<p class='fragmento' id='editor-fuente-sel-fragmento'>Selecciona un fragmento en la hoja y solo ese cambia.</p>" +
+    "<div class='rejilla-fs' role='group' aria-label='Fuente solo de lo seleccionado'>" +
+    "<button type='button' data-fuente-sel='' disabled " +
+    "aria-label='Volver lo seleccionado a la fuente base' aria-pressed='true'>Base</button>" +
+    FUENTES.map(function(f){
+      return "<button type='button' data-fuente-sel='" + f.id + "' disabled " +
+        "aria-label='Fuente " + f.label + " solo en lo seleccionado' aria-pressed='false' " +
+        "style='font-family:" + f.familia.replace(/"/g, "&quot;") + "'>" + f.label + "</button>";
+    }).join("") +
+    "</div></div>" +
+    "<p class='fuentes-titulo'>Fuente de la hoja</p>" +
     "<div class='fuentes' id='editor-fuentes' role='group' aria-label='Fuente de la hoja'></div>" +
     "<label class='carpeta-fila'>" + carpetaSvg() +
     "<span class='oculto'>Carpeta de la nota</span>" +
@@ -2645,6 +2805,12 @@ function abrirEditor(nota, esNueva){
     .addEventListener("click", function(){
       aplicarEscalaSeleccion(100, true);
     });
+  document.querySelectorAll("[data-fuente-sel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var desdePanel = !!(b.closest && b.closest("#editor-fuente-seleccionada"));
+      aplicarFuenteSeleccion(b.getAttribute("data-fuente-sel") || null, desdePanel);
+    });
+  });
   document.getElementById("editor-sonido").addEventListener("click", function(){
     sonidoOn = !sonidoOn;
     localStorage.setItem("anotaciones-sonido-maquina", sonidoOn ? "1" : "0");
