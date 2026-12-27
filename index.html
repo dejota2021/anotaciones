@@ -168,8 +168,9 @@
     background:radial-gradient(ellipse 300px 210px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 66px),
     rgba(255,205,130,.22),transparent 70%)}
   @keyframes lamp-breathe{0%,100%{filter:brightness(1)}48%{filter:brightness(1.07)}52%{filter:brightness(.97)}56%{filter:brightness(1.04)}}
-  .editor .riel{position:absolute;left:0;right:0;z-index:10;pointer-events:none;will-change:transform}
-  .editor .riel .via{height:11px;border-radius:999px;
+  .editor .riel{position:absolute;left:0;right:0;z-index:10;height:40px;touch-action:none;cursor:grab;will-change:transform}
+  .editor .riel:active{cursor:grabbing}
+  .editor .riel .via{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:11px;border-radius:999px;
     background:linear-gradient(to bottom,#565a61 0,#26282c 38%,#101114 62%,#33363c 100%);
     box-shadow:0 3px 8px rgba(0,0,0,.55),0 14px 22px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.28)}
   .editor .riel .tope{position:absolute;top:50%;transform:translateY(-50%);width:20px;height:19px;border-radius:5px;
@@ -178,7 +179,9 @@
   .editor .hongo{position:absolute;z-index:20;pointer-events:none;transform-origin:50% 0;will-change:transform}
   .editor .hongo svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transition:filter 1.5s ease;display:block}
   .editor .hongo.dim svg{filter:brightness(.52) saturate(.8) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-  .editor .carro{position:absolute;left:0;z-index:20;pointer-events:none;will-change:transform}
+  .editor .carro{position:absolute;left:0;z-index:20;touch-action:none;cursor:grab;border-radius:999px;outline:none;will-change:transform}
+  .editor .carro:active{cursor:grabbing}
+  .editor .carro:focus-visible{box-shadow:0 0 0 2px #ffb59d}
   .editor .carro .flores{width:98px;height:37px;border-radius:999px;display:flex;align-items:center;gap:5px;padding-left:13px;
     background-color:#2e6b63;
     background-image:radial-gradient(circle at 22% 42%,#ffd166 0 3px,#e94f64 3.5px 8px,transparent 9px),
@@ -995,6 +998,9 @@ var objetivoMaquina = { scroll: 0, carro: 0 };
 var seguirPapel = true;
 var ultimoCursorMaquina = null;
 var medidasMaquina = { papelW: 360, papelLeft: 0, rielY: 320, rielEnPapel: 306 };
+// La barrita se desliza arriba y abajo; su altura se guarda en el equipo.
+var rielOffsetMaquina = Math.min(Math.max(Number(localStorage.getItem("anotaciones-riel-offset")) || 0, -300), 300);
+var arrastreBarra = null;
 var rafMaquina = null;
 function sinMovimientoMaquina(){
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1044,14 +1050,15 @@ function medirEscenarioMaquina(){
   var papelW = Math.min(w * .96, 640);
   var papelLeft = (w - papelW) / 2;
   var papelTop = 14;
-  var rielY = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
+  var rielBase = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
+  var rielY = Math.min(Math.max(rielBase + rielOffsetMaquina, 150), Math.max(h - 70, 150));
   medidasMaquina = { papelW: papelW, papelLeft: papelLeft, rielY: rielY, rielEnPapel: rielY - papelTop };
   papel.style.setProperty("--rail-y", (rielY - papelTop) + "px");
   papel.style.left = papelLeft + "px";
   papel.style.width = papelW + "px";
   papel.style.top = papelTop + "px";
   var riel = document.getElementById("editor-riel");
-  if (riel) riel.style.top = (rielY - 5) + "px";
+  if (riel) riel.style.top = (rielY - 20) + "px";
   var hongo = document.getElementById("editor-hongo");
   if (hongo) { hongo.style.left = (papelLeft + 30) + "px"; hongo.style.top = (rielY - 7) + "px"; }
   var carro = document.getElementById("editor-carro");
@@ -1235,6 +1242,101 @@ document.addEventListener("beforeinput", function(e){
     impulsoMaquina(e.data === " " ? "espacio" : "tecla");
   }
 });
+// Agarrar la barrita y deslizarla: de lado a lado el carro mueve el
+// cursor por el renglon; arriba y abajo el riel entero sube o baja.
+// Doble toque la devuelve a su altura de siempre.
+function campoDeLaBarra(){
+  var activo = document.activeElement;
+  var papel = document.getElementById("editor-papel");
+  if (activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA") &&
+      papel && papel.contains(activo)) return activo;
+  if (ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) return ultimoCursorMaquina.el;
+  return document.getElementById("editor-cuerpo") ||
+         document.getElementById("editor-titulo");
+}
+document.addEventListener("pointerdown", function(e){
+  var carro = e.target.closest ? e.target.closest("#editor-carro") : null;
+  var riel = e.target.closest ? e.target.closest("#editor-riel") : null;
+  if (!carro && !riel) return;
+  var ed = document.getElementById("editor");
+  if (!ed || ed.classList.contains("oculto")) return;
+  e.preventDefault();
+  var el = campoDeLaBarra();
+  if (el && document.activeElement !== el) {
+    el.focus({ preventScroll: true });
+    var caret = ultimoCursorMaquina && ultimoCursorMaquina.el === el
+      ? ultimoCursorMaquina.caret : el.value.length;
+    try { el.setSelectionRange(caret, caret); } catch (err) {}
+  }
+  var papel = document.getElementById("editor-papel");
+  if (papel && el) papel.classList.add("inclinada");
+  arrastreBarra = {
+    id: e.pointerId, x0: e.clientX, y0: e.clientY,
+    offset0: rielOffsetMaquina, carro0: objetivoMaquina.carro,
+    caret0: el ? (el.selectionStart || 0) : 0, enCarro: !!carro, el: el
+  };
+  var agarre = carro || riel;
+  try { agarre.setPointerCapture(e.pointerId); } catch (err) {}
+});
+document.addEventListener("pointermove", function(e){
+  var a = arrastreBarra;
+  if (!a || a.id !== e.pointerId) return;
+  var dx = e.clientX - a.x0, dy = e.clientY - a.y0;
+  rielOffsetMaquina = Math.min(Math.max(a.offset0 + dy, -300), 300);
+  medirEscenarioMaquina();
+  if (a.enCarro) {
+    var m = medidasMaquina;
+    objetivoMaquina.carro = Math.min(Math.max(a.carro0 + dx, m.papelLeft + 34),
+      Math.max(m.papelLeft + m.papelW - 34, m.papelLeft + 34));
+    if (a.el) {
+      var cs = getComputedStyle(a.el);
+      var anchoLetra = (parseFloat(cs.fontSize) || 16) * .6 +
+        (parseFloat(cs.letterSpacing) || 0);
+      var destino = Math.min(Math.max(
+        a.caret0 + Math.round(dx / Math.max(anchoLetra, 4)), 0), a.el.value.length);
+      if (destino !== (a.el.selectionStart || 0)) {
+        try { a.el.setSelectionRange(destino, destino); } catch (err) {}
+        ultimoCursorMaquina = { el: a.el, caret: destino };
+      }
+    }
+  }
+});
+function soltarBarra(e){
+  var a = arrastreBarra;
+  if (!a || a.id !== e.pointerId) return;
+  arrastreBarra = null;
+  localStorage.setItem("anotaciones-riel-offset", String(Math.round(rielOffsetMaquina)));
+  if (a.el) apuntarMaquina(a.el);
+  impulsoMaquina("tecla");
+}
+document.addEventListener("pointerup", soltarBarra);
+document.addEventListener("pointercancel", soltarBarra);
+document.addEventListener("dblclick", function(e){
+  if (!e.target.closest ||
+      !(e.target.closest("#editor-carro") || e.target.closest("#editor-riel"))) return;
+  rielOffsetMaquina = 0;
+  localStorage.setItem("anotaciones-riel-offset", "0");
+  medirEscenarioMaquina();
+});
+document.addEventListener("keydown", function(e){
+  if (!e.target || e.target.id !== "editor-carro") return;
+  var el = campoDeLaBarra();
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    e.preventDefault();
+    if (!el) return;
+    if (document.activeElement !== el) el.focus({ preventScroll: true });
+    var paso = (e.shiftKey ? 5 : 1) * (e.key === "ArrowRight" ? 1 : -1);
+    var destino = Math.min(Math.max((el.selectionStart || 0) + paso, 0), el.value.length);
+    try { el.setSelectionRange(destino, destino); } catch (err) {}
+    apuntarMaquina(el, destino);
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    e.preventDefault();
+    rielOffsetMaquina = Math.min(Math.max(
+      rielOffsetMaquina + (e.key === "ArrowDown" ? 14 : -14), -300), 300);
+    localStorage.setItem("anotaciones-riel-offset", String(Math.round(rielOffsetMaquina)));
+    medirEscenarioMaquina();
+  }
+});
 document.addEventListener("input", actualizarColumnaMaquina);
 document.addEventListener("keyup", actualizarColumnaMaquina);
 document.addEventListener("click", actualizarColumnaMaquina);
@@ -1349,7 +1451,9 @@ function abrirEditor(nota, esNueva){
     "<div class='riel' id='editor-riel' aria-hidden='true'><div class='via'></div>" +
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
     "<div class='hongo' id='editor-hongo' aria-hidden='true'>" + honguitoSvg() + "</div>" +
-    "<div class='carro' id='editor-carro' aria-hidden='true'>" +
+    "<div class='carro' id='editor-carro' role='slider' tabindex='0' aria-valuemin='-300' aria-valuemax='300' " +
+    "aria-label='Barrita de escribir: deslizala de lado a lado para correr el cursor y arriba o abajo para mover el riel' " +
+    "title='Desliza de lado a lado o arriba y abajo · doble toque para devolverla'>" +
     "<div class='flores'><span class='lamp-dot'></span><span class='lamp-dot'></span></div></div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
