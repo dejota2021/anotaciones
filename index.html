@@ -1086,7 +1086,8 @@ var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
 // guardada en el equipo: ajusta en vivo el ovalo difuso, su brillo
 // y la penumbra, que sigue terminando en sombra negra.
 var intensidadLampara = (function(){
-  var v = Number(localStorage.getItem("anotaciones-lampara-intensidad"));
+  var cruda = localStorage.getItem("anotaciones-lampara-intensidad");
+  var v = cruda === null ? NaN : Number(cruda);
   return isFinite(v) && v >= 0 && v <= 100 ? v : 50;
 })();
 function aplicarIntensidadLampara(){
