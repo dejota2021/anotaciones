@@ -1949,7 +1949,10 @@ document.addEventListener("click", actualizarColumnaMaquina);
 // Todo movimiento del cursor mueve el papel y el carro: escribir,
 // borrar, flechas, tocar otro renglón. Al girar el equipo o abrir el
 // teclado, se re-mide el escenario y se re-apunta.
-document.addEventListener("selectionchange", actualizarColumnaMaquina);
+document.addEventListener("selectionchange", function(){
+  actualizarColumnaMaquina();
+  registrarSeleccionFormato();
+});
 function alRedimensionarMaquina(){
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
@@ -1999,11 +2002,95 @@ function pintarBotonesMaquina(){
 // estés situado (sin carpeta marcada = Ninguna).
 var editando = null;
 var controlesAbiertos = false;
+// Tamaño selectivo: selección guardada en la hoja (sobrevive al
+// abrir el panel), si está activa y su escala actual.
+var selFormato = null;
+var selFormatoActiva = false;
+var escalaSelFormato = 100;
+var editorApi = null;
+function textoDeCampoNota(n, campo, item){
+  return campo === "titulo" ? n.title
+    : campo === "cuerpo" ? n.body
+    : ((n.items[item || 0] || {}).text || "");
+}
+function pintarSeleccionUI(){
+  var pastilla = document.getElementById("editor-seleccion-tamano");
+  if (pastilla) {
+    var mostrar = !!(editando && selFormato && selFormatoActiva &&
+      !controlesAbiertos);
+    pastilla.classList.toggle("oculto", !mostrar);
+    var valor = document.getElementById("editor-seleccion-valor");
+    if (valor) valor.textContent = escalaSelFormato + "%";
+  }
+  var slider = document.getElementById("editor-tamano-seleccionado");
+  if (slider) {
+    slider.disabled = !selFormato;
+    slider.value = escalaSelFormato;
+    var valorPanel = document.getElementById("editor-tamano-sel-valor");
+    if (valorPanel) valorPanel.textContent = selFormato
+      ? escalaSelFormato + "%" : "";
+    var frag = document.getElementById("editor-tamano-sel-fragmento");
+    if (frag) frag.textContent = selFormato && editando
+      ? "«" + textoDeCampoNota(editando, selFormato.campo, selFormato.item)
+          .slice(selFormato.inicio, selFormato.fin) + "»"
+      : "Selecciona un fragmento en la hoja y solo ese cambia.";
+    var normal = document.getElementById("editor-tamano-sel-normal");
+    if (normal) normal.disabled = !selFormato;
+  }
+}
+function registrarSeleccionFormato(){
+  var sel = window.getSelection();
+  if (!editando || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
+    selFormatoActiva = false;
+    pintarSeleccionUI();
+    return;
+  }
+  var rango = sel.getRangeAt(0);
+  var nodo = rango.startContainer.nodeType === Node.ELEMENT_NODE
+    ? rango.startContainer : rango.startContainer.parentElement;
+  var el = nodo && nodo.closest ? nodo.closest("[data-campo]") : null;
+  var papel = document.getElementById("editor-papel");
+  if (!el || !papel || !papel.contains(el)) {
+    selFormatoActiva = false;
+    pintarSeleccionUI();
+    return;
+  }
+  var campo = el.getAttribute("data-campo");
+  var item = campo === "item" ? Number(el.getAttribute("data-item") || 0)
+    : undefined;
+  var a = offsetEnCampo(el, rango.startContainer, rango.startOffset);
+  var b = offsetEnCampo(el, rango.endContainer, rango.endOffset);
+  var inicio = Math.min(a, b), fin = Math.max(a, b);
+  if (fin <= inicio) {
+    selFormatoActiva = false;
+    pintarSeleccionUI();
+    return;
+  }
+  selFormato = { campo: campo, item: item, inicio: inicio, fin: fin };
+  selFormatoActiva = true;
+  escalaSelFormato = escalaDeSeleccion(editando.formatos || [], selFormato);
+  pintarSeleccionUI();
+}
+function aplicarEscalaSeleccion(escala, desdePanel){
+  if (!editando || !selFormato || !editorApi) return;
+  var limpia = Math.min(300, Math.max(40, Math.round(escala)));
+  escalaSelFormato = limpia;
+  editando.formatos = aplicarFormato(editando.formatos || [], selFormato, limpia);
+  editorApi.repintarCampo(selFormato, desdePanel);
+  editorApi.guardar();
+  pintarSeleccionUI();
+  var el = editorApi.campoEl(selFormato);
+  if (el && !libreMaquina) {
+    requestAnimationFrame(function(){
+      apuntarMaquina(el, selFormato.fin);
+    });
+  }
+}
 var confirmarBorrar = false;
 function crearNota(){
   var n = {
     id: nuevoId("local"), folderId: filtro, title: "", body: "",
-    kind: "texto", color: "default", pinned: false, items: [],
+    kind: "texto", color: "default", pinned: false, items: [], formatos: [],
     updatedAt: new Date().toISOString()
   };
   busqueda = "";
@@ -2015,6 +2102,10 @@ function crearNota(){
 function abrirEditor(nota, esNueva){
   editando = JSON.parse(JSON.stringify(nota));
   delete editando.pendiente;
+  if (!Array.isArray(editando.formatos)) editando.formatos = [];
+  selFormato = null;
+  selFormatoActiva = false;
+  escalaSelFormato = 100;
   controlesAbiertos = false;
   confirmarBorrar = false;
   seguirPapel = true;
@@ -2039,7 +2130,10 @@ function abrirEditor(nota, esNueva){
     "<div class='escenario' id='editor-escenario'>" +
     "<div class='papel' id='editor-papel'>" +
     "<div class='scroll-papel' id='editor-scroll'><div class='contenido-papel' id='editor-contenido-papel'>" +
-    "<input class='titulo' id='editor-titulo' aria-label='Título' placeholder='Título' value='" + esc(n.title) + "'>" +
+    "<div class='titulo-caja'><span class='campo-placeholder' id='editor-titulo-placeholder' aria-hidden='true'" +
+    (n.title ? " style='opacity:0'" : "") + ">Título</span>" +
+    "<div class='titulo' id='editor-titulo' data-campo='titulo' role='textbox' aria-label='Título' contenteditable='true'>" +
+    htmlConFormato(n.title, n.formatos, "titulo") + "</div></div>" +
     "<div id='editor-contenido'></div>" +
     "</div></div>" +
     "<div class='rollo' aria-hidden='true'></div>" +
@@ -2064,6 +2158,13 @@ function abrirEditor(nota, esNueva){
     "<div class='capsula'><span class='te' aria-hidden='true'></span>" +
     "<span class='lamp-dot dot-verde'></span><span class='lamp-dot dot-naranja'></span>" +
     "<span class='lamp-dot dot-oscura'></span></div></div>" +
+    "<div class='seleccion-tamano oculto' id='editor-seleccion-tamano'>" +
+    "<span class='etiqueta'>Lo seleccionado</span>" +
+    "<button type='button' class='paso' id='editor-sel-menos' aria-label='Achicar solo lo seleccionado' style='font-size:13px'>A−</button>" +
+    "<span class='valor' id='editor-seleccion-valor'>100%</span>" +
+    "<button type='button' class='paso' id='editor-sel-mas' aria-label='Agrandar solo lo seleccionado' style='font-size:16px'>A+</button>" +
+    "<button type='button' class='normal' id='editor-sel-normal' aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
+    "</div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
     "<p class='maquina-titulo'>Máquina que escribe</p>" +
@@ -2094,6 +2195,16 @@ function abrirEditor(nota, esNueva){
     "<input id='editor-tamano-letra' type='range' min='70' max='150' step='5' value='" + tamanoLetra + "' " +
     "aria-label='Tamaño de las letras, de pequeña a grande'>" +
     "<div class='extremos'><span>Pequeña</span><span>Grande</span></div></div>" +
+    "<div class='tamano'><label for='editor-tamano-seleccionado'>" +
+    "<span aria-hidden='true'><span style='font-size:11px'>A</span><span style='font-size:17px'>A</span></span>" +
+    "Tamaño de lo seleccionado<span class='valor' id='editor-tamano-sel-valor'></span></label>" +
+    "<p class='fragmento' id='editor-tamano-sel-fragmento'>Selecciona un fragmento en la hoja y solo ese cambia.</p>" +
+    "<input id='editor-tamano-seleccionado' type='range' min='40' max='300' step='10' value='100' disabled " +
+    "aria-label='Tamaño solo de lo seleccionado, de pequeño a grande'>" +
+    "<div class='extremos'><span>Pequeño</span>" +
+    "<button type='button' class='normal-sel' id='editor-tamano-sel-normal' disabled " +
+    "aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
+    "<span>Grande</span></div></div>" +
     "<p class='fuentes-titulo'>Fuente</p>" +
     "<div class='fuentes' id='editor-fuentes' role='group' aria-label='Fuente de la hoja'></div>" +
     "<label class='carpeta-fila'>" + carpetaSvg() +
