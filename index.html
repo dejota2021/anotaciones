@@ -156,9 +156,17 @@
   .editor.maquina .item input.hecho{opacity:.45}
   .editor.maquina .quitar{color:rgba(255,255,255,.6)}
   .editor.maquina .agregar{color:rgba(255,255,255,.6)}
-  .editor.maquina .riel{display:block;margin-top:auto;padding-top:20px}
-  .editor .riel .via{position:relative;height:20px;border-top:1px solid rgba(255,255,255,.15)}
-  .editor .riel .perilla{position:absolute;top:6px;left:0;width:36px;height:14px;transform:translateX(-50%);border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:left .15s ease-out;display:flex;align-items:center;justify-content:center}
+  /* El riel va justo debajo de la línea que se está escribiendo, muy
+     pegado a la letra: baja al pasar de línea, sube al borrar a la
+     anterior y la perilla sigue la columna (como en Platen). */
+  .editor.maquina .papel{position:relative}
+  .editor.maquina .riel{display:block;position:absolute;left:12px;right:12px;top:0;z-index:5;pointer-events:none;opacity:0;transition:top .2s ease-out,opacity .2s ease-out}
+  .editor .riel .via{position:relative;height:5px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .editor .riel .via::before,.editor .riel .via::after{content:"";position:absolute;top:50%;width:10px;height:10px;transform:translateY(-50%);border-radius:999px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2)}
+  .editor .riel .via::before{left:-5px}
+  .editor .riel .via::after{right:-5px}
+  .editor .riel .perilla{position:absolute;top:50%;left:0;width:44px;height:15px;transform:translate(-50%,-50%);border-radius:999px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.3);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:left .15s ease-out;display:flex;align-items:center;justify-content:center}
+  .editor .riel .perilla::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:rgba(0,0,0,.7)}
   .editor .riel .perilla i{width:6px;height:6px;border-radius:999px;background:#ff8a75}
   .editor .pie .icon-btn.activo{background:rgba(255,255,255,.15);color:#fff}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
