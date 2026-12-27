@@ -1628,12 +1628,22 @@ function geometriaMaquina(el, caret){
   }
   var contenido = document.getElementById("editor-contenido-papel");
   var papel = document.getElementById("editor-papel");
-  var rectContenido = contenido ? contenido.getBoundingClientRect() : null;
-  var rectPapel = papel ? papel.getBoundingClientRect() : null;
   var altoLinea = parseFloat(getComputedStyle(el).lineHeight) || 30;
-  var bottom = rectContenido ? rect.bottom - rectContenido.top
-    : el.offsetTop + altoLinea;
-  var x = rectPapel ? rect.left - rectPapel.left : el.offsetLeft;
+  // La hoja recostada en perspectiva comprime los rectángulos en
+  // pantalla: se pasa a coordenadas de layout con la proporción del
+  // campo para que el renglón quede sobre el riel.
+  function offsetHasta(ancestro){
+    var top = 0, left = 0, nodo = el;
+    while (nodo && nodo !== ancestro) {
+      top += nodo.offsetTop; left += nodo.offsetLeft;
+      nodo = nodo.offsetParent;
+    }
+    return { top: top, left: left };
+  }
+  var ratioY = rectCampo.height ? el.offsetHeight / rectCampo.height : 1;
+  var ratioX = rectCampo.width ? el.offsetWidth / rectCampo.width : 1;
+  var bottom = offsetHasta(contenido).top + (rect.bottom - rectCampo.top) * ratioY;
+  var x = offsetHasta(papel).left + (rect.left - rectCampo.left) * ratioX;
   return { bottom: Math.max(bottom, altoLinea), x: x };
 }
 // Apunta el papel y el carro al cursor: el renglón del cursor queda
