@@ -175,18 +175,18 @@
     font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;color:#f3ead8;caret-color:#ffb59d;
     text-shadow:0 0 .35px rgba(243,234,216,.4),0 1px 0 rgba(0,0,0,.35)}
   .editor .titulo-caja{position:relative;width:100%}
-  .editor .titulo{background:transparent;border:0;width:100%;box-sizing:border-box;white-space:nowrap;overflow-x:auto;scrollbar-width:none;
+  .editor .titulo{background:transparent;border:0;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;
     font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1));min-height:calc(30px * var(--escala-letra,1));padding:0}
   .editor .titulo::-webkit-scrollbar,.editor .item [contenteditable]::-webkit-scrollbar{display:none}
   .editor .campo-placeholder{position:absolute;left:0;top:0;pointer-events:none;opacity:.4;
     font-family:var(--fuente-nota,"Special Elite","Courier New",Courier,monospace);letter-spacing:.02em;
     font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
-  .editor .cuerpo{margin-top:8px;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;background:transparent;border:0;
+  .editor .cuerpo{margin-top:8px;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;
     font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1));min-height:calc(32px * var(--escala-letra,1));padding:0;outline:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
   .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;min-height:max(40px,calc(28px * var(--escala-letra,1) + 8px));box-sizing:border-box}
   .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
-  .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1));padding:0}
+  .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1));padding:0}
   .editor .item [contenteditable].hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;
     color:rgba(243,234,216,.55);border-radius:999px;padding:0}
@@ -216,13 +216,13 @@
     filter:drop-shadow(var(--ink-shadow-x,0px) var(--ink-shadow-y,-1.4px) 1px rgba(0,0,0,.45))
     drop-shadow(calc(var(--ink-shadow-x,0px) * 1.9) calc(var(--ink-shadow-y,-1.4px) * 1.9) 5px rgba(0,0,0,.26))}
   @media(min-width:640px){.editor .tinta{padding-left:15%;padding-right:15%}}
-  .editor .tinta .t-titulo{min-height:calc(30px * var(--escala-letra,1));overflow:hidden;white-space:nowrap;font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
+  .editor .tinta .t-titulo{min-height:calc(30px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(16.5px * var(--escala-letra,1));line-height:calc(30px * var(--escala-letra,1))}
   .editor .tinta .t-titulo span{display:inline-block;will-change:transform}
-  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(32px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:break-word;font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1))}
+  .editor .tinta .t-cuerpo{margin-top:8px;min-height:calc(32px * var(--escala-letra,1));white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(29px * var(--escala-letra,1))}
   .editor .tinta .t-items{margin-top:8px}
   .editor .tinta .t-item{display:flex;align-items:flex-start;gap:10px;padding:4px 0;min-height:max(40px,calc(28px * var(--escala-letra,1) + 8px));box-sizing:border-box}
-  .editor .tinta .t-texto{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1))}
-  .editor .tinta .t-texto span{display:inline-block;will-change:transform}
+  .editor .tinta .t-texto{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px * var(--escala-letra,1));line-height:calc(28px * var(--escala-letra,1))}
+  .editor .tinta .t-texto span{will-change:transform}
   .editor .tinta .t-agregar{margin-top:4px;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:calc(15px * var(--escala-letra,1));line-height:calc(22px * var(--escala-letra,1));min-height:36px;opacity:.6}
   /* Linterna difuminada: nada de rayo fuerte ni columna dura. Ovalo
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
