@@ -1324,6 +1324,8 @@ function iniciarArrastre(el, nota, x, y){
   clon.style.left = r.left + "px";
   clon.style.top = r.top + "px";
   clon.style.width = r.width + "px";
+  clon.style.transformOrigin = (x - r.left) + "px " + (y - r.top) + "px";
+  clon.style.transition = "transform .34s cubic-bezier(.34,1.35,.64,1), opacity .25s ease";
   clon.style.transform = "rotate(-1.5deg) scale(1.02)";
   var hueco = document.createElement("div");
   hueco.className = "hueco";
@@ -1334,8 +1336,9 @@ function iniciarArrastre(el, nota, x, y){
   arrastrando = {
     nota: nota, clon: clon, hueco: hueco,
     grabDX: x - r.left, grabDY: y - r.top,
-    x: x, y: y, sobreCarpeta: null
+    x: x, y: y, sobreCarpeta: null, sobreBasura: false
   };
+  mostrarBasura();
   if (navigator.vibrate) navigator.vibrate(12);
 
   function mover(e){
@@ -1372,15 +1375,26 @@ function iniciarArrastre(el, nota, x, y){
 function ubicarHueco(x, y){
   var d = arrastrando;
   if (!d) return;
+  // La basurita manda: sobre ella no se reordena ni se guarda en
+  // carpeta; la nota se minimiza como entrando a eliminarse.
+  d.sobreBasura = sobreBasura(x, y);
+  pintarBasura(d.sobreBasura);
   var sobre = null;
   document.querySelectorAll("[data-carpeta]").forEach(function(chip){
     var r = chip.getBoundingClientRect();
-    var dentro = x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 8 && y <= r.bottom + 8;
+    var dentro = !d.sobreBasura &&
+      x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 8 && y <= r.bottom + 8;
     chip.classList.toggle("drop", dentro);
     if (dentro) sobre = Number(chip.getAttribute("data-carpeta"));
   });
   d.sobreCarpeta = sobre;
-  if (sobre !== null) return;
+  // Antes de soltar, sobre una carpeta o la basurita la nota se
+  // encoge hacia el dedo como entrando; fuera, vuelve a su tamaño.
+  var entrando = d.sobreBasura || sobre !== null;
+  d.clon.style.transform = entrando
+    ? "rotate(-3deg) scale(.3)" : "rotate(-1.5deg) scale(1.02)";
+  d.clon.style.opacity = entrando ? ".88" : "";
+  if (d.sobreBasura || sobre !== null) return;
   var mejor = null, mejorDist = Infinity, despues = false;
   document.querySelectorAll("#notas .card").forEach(function(card){
     var r = card.getBoundingClientRect();
@@ -1404,14 +1418,34 @@ function terminarArrastre(){
   document.querySelectorAll("[data-carpeta]").forEach(function(chip){
     chip.classList.remove("drop");
   });
+  ocultarBasura();
 
-  if (d.sobreCarpeta !== null && d.sobreCarpeta !== d.nota.folderId) {
-    // Soltada sobre una carpeta: se guarda ahí.
+  if (d.sobreBasura) {
+    // Soltada en la basurita roja: se elimina.
+    guardarOp({
+      id: nuevoId("op"), tipo: "borrar",
+      notaId: typeof d.nota.id === "number" ? d.nota.id : null,
+      clientId: typeof d.nota.id === "string" ? d.nota.id : (d.nota.clientId || null),
+      ts: new Date().toISOString()
+    });
+    if (seleccion === claveNota(d.nota)) seleccion = null;
+    if (navigator.vibrate) navigator.vibrate([10, 40, 14]);
+  } else if (d.sobreCarpeta !== null && d.sobreCarpeta !== d.nota.folderId) {
+    // Soltada sobre una carpeta: se guarda ahí y la carpeta vibra
+    // al recibirla.
+    var destinoCarpeta = d.sobreCarpeta;
     var copia = Object.assign({}, d.nota, {
-      folderId: d.sobreCarpeta, updatedAt: new Date().toISOString()
+      folderId: destinoCarpeta, updatedAt: new Date().toISOString()
     });
     guardarNotaOp(copia);
-    avisar("Movida a «" + (nombreCarpeta(d.sobreCarpeta) || "") + "»");
+    avisar("Movida a «" + (nombreCarpeta(destinoCarpeta) || "") + "»");
+    d.clon.remove();
+    arrastrando = null;
+    seleccion = claveNota(d.nota);
+    render();
+    vibrarCarpeta(destinoCarpeta);
+    if (navigator.vibrate) navigator.vibrate(8);
+    return;
   } else {
     // Nuevo orden visible, aplicado sobre los huecos globales.
     var clavesVisibles = [];
@@ -1425,6 +1459,178 @@ function terminarArrastre(){
   seleccion = claveNota(d.nota);
   render();
   if (navigator.vibrate) navigator.vibrate(8);
+}
+
+// --- Arrastrar carpetas: reorganizar chips y soltar en la basurita ---
+function prepararArrastreCarpeta(el, carpeta){
+  var prensa = null;
+  el.addEventListener("pointerdown", function(e){
+    if (e.button !== 0 || arrastrando || arrastrandoCarpeta) return;
+    prensa = {
+      x: e.clientX, y: e.clientY, tipo: e.pointerType,
+      timer: setTimeout(function(){
+        if (prensa) { var p = prensa; prensa = null; iniciarArrastreCarpeta(el, carpeta, p.x, p.y); }
+      }, 240)
+    };
+  });
+  el.addEventListener("pointermove", function(e){
+    if (!prensa || arrastrandoCarpeta) return;
+    if (Math.hypot(e.clientX - prensa.x, e.clientY - prensa.y) > 8) {
+      var esMouse = prensa.tipo === "mouse";
+      clearTimeout(prensa.timer); prensa = null;
+      if (esMouse) iniciarArrastreCarpeta(el, carpeta, e.clientX, e.clientY);
+    }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(tipo){
+    el.addEventListener(tipo, function(){
+      if (prensa) { clearTimeout(prensa.timer); prensa = null; }
+    });
+  });
+}
+
+function iniciarArrastreCarpeta(el, carpeta, x, y){
+  if (arrastrandoCarpeta || arrastrando) return;
+  var r = el.getBoundingClientRect();
+  var clon = el.cloneNode(true);
+  clon.classList.add("clon-carpeta");
+  clon.classList.remove("sel", "plain", "drop");
+  clon.style.left = r.left + "px";
+  clon.style.top = r.top + "px";
+  clon.style.width = r.width + "px";
+  clon.style.transformOrigin = (x - r.left) + "px " + (y - r.top) + "px";
+  clon.style.transition = "transform .3s cubic-bezier(.34,1.35,.64,1), opacity .2s ease";
+  clon.style.transform = "rotate(-2deg) scale(1.1)";
+  var hueco = document.createElement("span");
+  hueco.className = "hueco-chip";
+  hueco.style.width = r.width + "px";
+  hueco.style.height = r.height + "px";
+  el.parentNode.insertBefore(hueco, el);
+  el.remove();
+  document.body.appendChild(clon);
+  arrastrandoCarpeta = {
+    carpeta: carpeta, clon: clon, hueco: hueco,
+    grabDX: x - r.left, grabDY: y - r.top,
+    x: x, y: y, sobreBasura: false
+  };
+  mostrarBasura();
+  if (navigator.vibrate) navigator.vibrate(12);
+
+  function mover(e){
+    if (!arrastrandoCarpeta) return;
+    arrastrandoCarpeta.x = e.clientX; arrastrandoCarpeta.y = e.clientY;
+    clon.style.left = (e.clientX - arrastrandoCarpeta.grabDX) + "px";
+    clon.style.top = (e.clientY - arrastrandoCarpeta.grabDY) + "px";
+    ubicarHuecoCarpeta(e.clientX, e.clientY);
+  }
+  function bloquearScroll(e){ e.preventDefault(); }
+  function soltar(){
+    window.removeEventListener("pointermove", mover);
+    window.removeEventListener("pointerup", soltar);
+    window.removeEventListener("pointercancel", soltar);
+    window.removeEventListener("touchmove", bloquearScroll);
+    terminarArrastreCarpeta();
+  }
+  window.addEventListener("pointermove", mover);
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  window.addEventListener("touchmove", bloquearScroll, { passive: false });
+}
+
+function ubicarHuecoCarpeta(x, y){
+  var d = arrastrandoCarpeta;
+  if (!d) return;
+  d.sobreBasura = sobreBasura(x, y);
+  pintarBasura(d.sobreBasura);
+  d.clon.style.transform = d.sobreBasura
+    ? "rotate(-3deg) scale(.45)" : "rotate(-2deg) scale(1.1)";
+  d.clon.style.opacity = d.sobreBasura ? ".88" : "";
+  if (d.sobreBasura) return;
+  var mejor = null, mejorDist = Infinity, despues = false;
+  document.querySelectorAll("#carpetas [data-carpeta]").forEach(function(chip){
+    var r = chip.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dist = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+    if (dist < mejorDist) {
+      mejorDist = dist; mejor = chip;
+      despues = Math.abs(y - cy) > r.height ? y > cy : x > cx;
+    }
+  });
+  if (!mejor) return;
+  if (despues) mejor.after(d.hueco); else mejor.before(d.hueco);
+}
+
+function terminarArrastreCarpeta(){
+  var d = arrastrandoCarpeta;
+  if (!d) return;
+  suprimirClickHasta = Date.now() + 350;
+  ocultarBasura();
+  var carpeta = d.carpeta;
+  if (d.sobreBasura) {
+    d.clon.remove();
+    arrastrandoCarpeta = null;
+    var conNotas = todasNotas().filter(function(n){
+      return n.folderId === carpeta.id;
+    }).length;
+    if (conNotas > 0) {
+      // Con notas primero se confirma: quedan sin carpeta.
+      render();
+      confirmarEliminarCarpeta(carpeta, conNotas);
+    } else {
+      eliminarCarpeta(carpeta);
+    }
+    return;
+  }
+  var ids = [];
+  document.querySelectorAll("#carpetas [data-carpeta], #carpetas .hueco-chip")
+    .forEach(function(el){
+      ids.push(el === d.hueco ? carpeta.id
+        : Number(el.getAttribute("data-carpeta")));
+    });
+  d.clon.remove();
+  arrastrandoCarpeta = null;
+  var antes = todasCarpetas().map(function(f){ return f.id; }).join(",");
+  if (ids.join(",") !== antes) {
+    guardarOp({
+      id: nuevoId("op"), tipo: "ordenCarpetas", ids: ids,
+      ts: new Date().toISOString()
+    });
+  }
+  render();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+
+function eliminarCarpeta(carpeta){
+  guardarOp({
+    id: nuevoId("op"), tipo: "borrarCarpeta", folderId: carpeta.id,
+    ts: new Date().toISOString()
+  });
+  if (filtro === carpeta.id) filtro = null;
+  if (navigator.vibrate) navigator.vibrate([10, 40, 14]);
+  render();
+}
+
+function confirmarEliminarCarpeta(carpeta, conNotas){
+  var velo = document.getElementById("velo");
+  velo.innerHTML =
+    "<div class='hoja' style='position:relative' role='alertdialog' " +
+    "aria-label='Eliminar la carpeta " + esc(carpeta.name) + "'>" +
+    "<h2>¿Eliminar la carpeta «" + esc(carpeta.name) + "»?</h2>" +
+    "<p>Tiene " + conNotas + " nota" + (conNotas === 1 ? "" : "s") +
+    ": quedan sin carpeta, no se borran.</p>" +
+    "<div class='acciones'>" +
+    "<button id='cancelar-eliminar-carpeta'>Cancelar</button>" +
+    "<button class='peligro' id='confirmar-eliminar-carpeta'>Eliminar carpeta</button>" +
+    "</div></div>";
+  velo.classList.remove("oculto");
+  function cerrar(){ velo.classList.add("oculto"); velo.innerHTML = ""; }
+  velo.onclick = function(e){ if (e.target === velo) cerrar(); };
+  document.getElementById("cancelar-eliminar-carpeta")
+    .addEventListener("click", cerrar);
+  document.getElementById("confirmar-eliminar-carpeta")
+    .addEventListener("click", function(){
+      cerrar();
+      eliminarCarpeta(carpeta);
+    });
 }
 
 // Las visibles ocupan los mismos huecos globales, en el orden nuevo.
