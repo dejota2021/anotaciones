@@ -162,9 +162,12 @@
      (27 dic 2026, noche): la hoja centrada nace por encima de la
      barra y baja por detras del teclado, continua, sin cortes ni
      divisiones. Riel con carro que sigue la letra sin taparla,
-     honguito que se balancea y lampara que solo suma un brillo
-     calido detras del texto: ninguna capa oscurece ni duplica la
-     letra. La fisica vive en el JS; aqui solo va la materia. */
+     honguito que se balancea y lampara bajita: encendida, todo lo
+     demas queda oscuro y solo alumbra su radio, con las letras
+     grises difuminadas fuera de el (velo unico, sin capa de tinta:
+     la letra se pinta una sola vez y nunca queda en negro total);
+     apagada, la vista normal completa. La fisica vive en el JS;
+     aqui solo va la materia. */
   .editor{position:fixed;left:0;right:0;top:0;zoom:var(--zoom);height:calc(100dvh / var(--zoom));z-index:50;overflow:hidden;background:#171717;display:flex;flex-direction:column;animation:fade .25s ease-out backwards}
   .editor .barra{position:relative;z-index:30;display:flex;align-items:center;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 8px 0;zoom:calc(1 / var(--zoom))}
   .editor .barra .icon-btn{width:40px;height:40px;color:rgba(243,234,216,.8)}
@@ -216,9 +219,26 @@
   .editor .brillo{position:absolute;inset:-24px;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
     background:radial-gradient(ellipse calc(320px * var(--lamp-escala,1)) calc(205px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-    rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
+    rgba(255,216,175,calc(.15 * var(--lamp-brillo,1))) 0%,rgba(255,216,175,calc(.07 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
     radial-gradient(ellipse calc(170px * var(--lamp-escala,1)) calc(115px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-    rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
+    rgba(255,222,190,calc(.17 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
+  /* Oscuridad de la lampara (27 dic 2026, noche): un solo velo
+     oscuro sobre la hoja con el radio de luz abierto donde va el
+     carro. Dentro se lee con luz calida bajita; el borde entra
+     difuminado, sin corte seco, y fuera las letras quedan grises
+     sobre la hoja casi negra, nunca negro total. Al apagarla el
+     velo se va y vuelve la vista normal completa. */
+  .editor .oscuridad{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity 1s ease;
+    background:radial-gradient(ellipse calc(var(--lamp-radio-x,175px) * var(--lamp-escala,1)) calc(var(--lamp-radio-y,140px) * var(--lamp-escala,1)) at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 14px),
+    rgba(6,7,10,0) 0%,rgba(6,7,10,calc(.1 * var(--lamp-fuerza,1))) 42%,rgba(6,7,10,calc(.48 * var(--lamp-fuerza,1))) 68%,
+    rgba(5,6,9,calc(.78 * var(--lamp-fuerza,1))) 88%,rgba(4,5,8,calc(.86 * var(--lamp-fuerza,1))) 100%)}
+  .editor.lampara-on .oscuridad{opacity:1}
+  .editor .barra{transition:filter 1s ease}
+  .editor.lampara-on .barra{filter:brightness(.5)}
+  .editor.lampara-on .puntos{filter:brightness(.6)}
+  .editor .riel{transition:filter 1s ease}
+  .editor.lampara-on .riel{filter:brightness(.65)}
+  .editor.lampara-on .honguito{filter:brightness(.45) saturate(.7) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
   @keyframes lamp-breathe{0%,100%{filter:blur(14px) brightness(1)}48%{filter:blur(14px) brightness(1.06)}52%{filter:blur(14px) brightness(.98)}56%{filter:blur(14px) brightness(1.03)}}
   /* Honguito colgando del riel: pendulo con fisica, se mece al
      teclear y al mover el carro; en penumbra se apaga un poco. */
@@ -358,29 +378,31 @@
     padding-right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 4px)}
   .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 16px)}
   @container(min-width:900px){
+    .editor .papel{--lamp-radio-x:300px;--lamp-radio-y:215px}
     .editor .papel.cuaderno::before{width:72px;
       background:linear-gradient(90deg,transparent 57px,rgba(255,140,120,.3) 57px,rgba(255,140,120,.3) 58.5px,transparent 59.5px),
       radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
       background-size:auto,72px 54px}
     .editor .contenido-papel{max-width:none;padding-left:88px;padding-right:72px}
     .editor .brillo{background:radial-gradient(ellipse calc(540px * var(--lamp-escala,1)) calc(315px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-      rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
+      rgba(255,216,175,calc(.15 * var(--lamp-brillo,1))) 0%,rgba(255,216,175,calc(.07 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
       radial-gradient(ellipse calc(280px * var(--lamp-escala,1)) calc(175px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-      rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
+      rgba(255,222,190,calc(.17 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
     .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px);
       padding-right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px)}
     .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 16px)}
   }
   @container(max-width:430px){
+    .editor .papel{--lamp-radio-x:160px;--lamp-radio-y:130px}
     .editor .papel.cuaderno::before{width:30px;
       background:linear-gradient(90deg,transparent 24px,rgba(255,140,120,.3) 24px,rgba(255,140,120,.3) 25.5px,transparent 26.5px),
       radial-gradient(circle at 11px 22px,rgba(0,0,0,.6) 0 3.5px,rgba(255,255,255,.22) 4px,rgba(255,255,255,.22) 5.5px,transparent 6.5px);
       background-size:auto,30px 44px}
     .editor .contenido-papel{padding-left:38px;padding-right:18px}
     .editor .brillo{background:radial-gradient(ellipse calc(240px * var(--lamp-escala,1)) calc(160px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-      rgba(255,255,255,calc(.2 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,calc(.09 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
+      rgba(255,216,175,calc(.15 * var(--lamp-brillo,1))) 0%,rgba(255,216,175,calc(.07 * var(--lamp-brillo,1))) 45%,rgba(255,255,255,0) 78%),
       radial-gradient(ellipse calc(130px * var(--lamp-escala,1)) calc(90px * var(--lamp-escala,1)) at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) + 18px),
-      rgba(255,255,255,calc(.24 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
+      rgba(255,222,190,calc(.17 * var(--lamp-brillo,1))) 0%,rgba(255,255,255,0) 78%)}
     .editor .carro .capsula{width:60px;height:20px}
     .editor .honguito{width:30px;margin-left:-15px}
   }
@@ -2012,14 +2034,22 @@ function colorPapel(color){ return colorDe(color).bg; }
 // de la nota, en Mac y en movil.
 function fondoEditor(color){
   var c = colorPapel(color);
+  // Con la lampara encendida el fondo tambien se oscurece: solo
+  // alumbra el radio de la lampara sobre la hoja.
+  if (typeof lamparaOn !== "undefined" && lamparaOn) {
+    return "radial-gradient(ellipse 95% 85% at 50% 40%," + c + "1f,rgba(0,0,0,.97) 62%),#050506";
+  }
   return "radial-gradient(ellipse 95% 85% at 50% 40%," + c + "66,rgba(0,0,0,.9) 72%),#0b0b0c";
 }
-// Lampara mantenida puesta: solo se apaga si la apagas en los
-// controles, y esa eleccion se guarda en el equipo.
+// Lampara mantenida puesta: encendida, todo lo demas queda oscuro
+// y solo alumbra su radio bajito, con las letras grises difuminadas
+// fuera del radio; apagada, la vista normal completa. Solo se apaga
+// si la apagas en los controles, y esa eleccion se guarda.
 var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
 // Intensidad de la lampara (0 tenue - 100 fuerte, 50 como siempre),
-// guardada en el equipo: ajusta en vivo el ovalo difuso, su brillo
-// y la penumbra, que sigue terminando en sombra negra.
+// guardada en el equipo: ajusta en vivo el radio de luz bajita, su
+// brillo calido y la fuerza de la oscuridad de fuera, donde las
+// letras quedan grises difuminadas.
 var intensidadLampara = (function(){
   var cruda = localStorage.getItem("anotaciones-lampara-intensidad");
   var v = cruda === null ? NaN : Number(cruda);
@@ -2092,8 +2122,12 @@ function aplicarIntensidadLampara(){
   var papel = document.getElementById("editor-papel");
   if (!papel) return;
   var t = intensidadLampara / 100;
-  papel.style.setProperty("--lamp-brillo", String(.3 + 1.1 * t));
+  papel.style.setProperty("--lamp-brillo", String(.25 + .85 * t));
   papel.style.setProperty("--lamp-escala", String(.8 + .45 * t));
+  // Tenue: radio chico y oscuridad mas cerrada; fuerte: radio mas
+  // amplio y fuera menos cerrado. Nunca negro total sobre las
+  // letras: fuera quedan grises.
+  papel.style.setProperty("--lamp-fuerza", String(1.05 - .35 * t));
 }
 // Disenos del carro de la maquina que escribe: grafito con lucecitas,
 // floral de colores del video y solidos a juego con la paleta. La
@@ -2182,20 +2216,26 @@ function impulsoMaquina(tipo){
   fisica.penduloV = Math.max(-4.2, Math.min(4.2, fisica.penduloV));
 }
 function pintarLampara(){
-  // La lampara solo suma el brillo calido detras del texto: la
-  // letra se pinta una sola vez y ninguna capa la tapa.
+  // Encendida: todo lo demas oscuro y solo alumbra el radio bajito
+  // que sigue al carro, letras grises difuminadas fuera; apagada,
+  // la vista normal completa. La letra se pinta una sola vez.
   var bri = document.getElementById("editor-brillo");
   var carro = document.getElementById("editor-carro");
+  var ed = document.getElementById("editor");
   if (bri) bri.style.opacity = lamparaOn ? "1" : "0";
   if (carro) carro.classList.toggle("lit", lamparaOn);
+  if (ed) {
+    ed.classList.toggle("lampara-on", lamparaOn);
+    if (editando) ed.style.background = fondoEditor(editando.color);
+  }
   aplicarIntensidadLampara();
   var bl = document.getElementById("editor-lampara-btn");
   if (bl) {
     bl.classList.toggle("lampara-on", lamparaOn);
     bl.setAttribute("aria-pressed", String(lamparaOn));
     bl.setAttribute("aria-label", lamparaOn
-      ? "Lámpara encendida: el carro alumbra el renglón sin tapar ninguna letra. Toca para apagarla"
-      : "Lámpara apagada. Toca para alumbrar el renglón");
+      ? "Lámpara encendida: todo lo demás oscuro, solo alumbra su radio bajito y fuera las letras quedan grises. Toca para apagarla"
+      : "Lámpara apagada. Toca para alumbrar solo su radio");
   }
 }
 function entrarLibreMaquina(){
@@ -2981,6 +3021,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     "<div id='editor-contenido'></div>" +
     "</div></div>" +
     "<div class='brillo' id='editor-brillo' aria-hidden='true'></div>" +
+    "<div class='oscuridad' id='editor-oscuridad' aria-hidden='true'></div>" +
     "</div>" +
     "<div class='riel' id='editor-riel' aria-hidden='true'><div class='via'></div>" +
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
