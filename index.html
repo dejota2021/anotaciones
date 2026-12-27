@@ -174,7 +174,7 @@
   .editor .tinta{position:relative;margin:0 auto;width:100%;max-width:620px;padding-left:18%;padding-right:18%;
     box-sizing:border-box;will-change:transform;color:transparent;
     font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;
-    background-image:radial-gradient(ellipse 400px 232px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px + var(--ink-scroll,0px)),
+    background-image:radial-gradient(ellipse 540px 370px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px + var(--ink-scroll,0px)),
     #fffdf6 0%,#fdf6e3 38%,#f8eed6 62%,#f3ead8 83%,#f3ead8 100%);
     -webkit-background-clip:text;background-clip:text;
     /* La sombra de cada letra, contraria a donde apunta la lampara:
@@ -197,14 +197,14 @@
      calido amplio, desenfoque ligero, bordes fundidos, y la penumbra
      termina en sombra negra (negro real), nunca en gris. */
   .editor .lampara{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
-    background:radial-gradient(ellipse 430px 272px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+    background:radial-gradient(ellipse 580px 400px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
     rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
     rgba(0,0,0,.97) 92%,#000 100%)}
   .editor .brillo{position:absolute;inset:-24px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.5s ease;
     filter:blur(14px);animation:lamp-breathe 4.6s ease-in-out infinite;
-    background:radial-gradient(ellipse 420px 252px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
+    background:radial-gradient(ellipse 560px 380px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
     rgba(255,214,150,.44) 0%,rgba(255,205,140,.28) 38%,rgba(255,214,150,.1) 62%,rgba(255,214,150,0) 80%),
-    radial-gradient(ellipse 190px 118px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
+    radial-gradient(ellipse 260px 170px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
     rgba(255,232,190,.36) 0%,rgba(255,226,178,0) 78%)}
   @keyframes lamp-breathe{0%,100%{filter:blur(14px) brightness(1)}48%{filter:blur(14px) brightness(1.06)}52%{filter:blur(14px) brightness(.98)}56%{filter:blur(14px) brightness(1.03)}}
   /* Honguito colgando del riel: pendulo con fisica, se mece al
@@ -277,22 +277,30 @@
   .editor .controles .borrar{display:flex;align-items:center;gap:6px;border-radius:999px;
     background:rgba(255,255,255,.07);padding:8px 12px;font-size:14px;color:#f28b82}
   .editor .controles .borrar.confirmar{background:#f28b82;color:#202124;font-weight:500}
-  /* Cuaderno en el centro (Mac/escritorio, 27 dic 2026): la hoja es
-     un cuaderno grande centrado que abarca casi todo el alto, con
-     bordes, anillas a la izquierda y linea de margen. El texto usa
-     ese ancho; la lampara alumbra la hoja ancha y la barra, el
-     contador y los controles se alinean con el cuaderno. En el
-     iPhone no cambia nada. */
+  /* Cuaderno en el centro (27 dic 2026, Mac y movil): la hoja es un
+     cuaderno centrado que abarca todo el espacio — casi todo el
+     alto y el ancho util — con bordes, anillas a la izquierda y
+     linea de margen. El texto usa ese ancho; la lampara alumbra la
+     hoja y la barra, el contador y los controles se alinean con
+     el cuaderno. */
   .editor .papel.cuaderno{border-radius:20px 20px 0 0;
     box-shadow:inset 30px 0 38px -26px rgba(0,0,0,.55),inset -30px 0 38px -26px rgba(0,0,0,.55),
     inset 0 34px 30px -26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09),
     0 40px 90px rgba(0,0,0,.75),0 8px 28px rgba(0,0,0,.6)}
-  .editor .papel.cuaderno::before{content:"";position:absolute;left:0;top:0;bottom:0;width:72px;
+  .editor .papel.cuaderno::before{content:"";position:absolute;left:0;top:0;bottom:0;width:44px;
     z-index:5;pointer-events:none;border-radius:inherit;
-    background:linear-gradient(90deg,transparent 57px,rgba(255,140,120,.3) 57px,rgba(255,140,120,.3) 58.5px,transparent 59.5px),
-    radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
-    background-size:auto,72px 54px;background-repeat:no-repeat,repeat-y}
+    background:linear-gradient(90deg,transparent 36px,rgba(255,140,120,.3) 36px,rgba(255,140,120,.3) 37.5px,transparent 38.5px),
+    radial-gradient(circle at 15px 24px,rgba(0,0,0,.6) 0 4px,rgba(255,255,255,.22) 4.5px,rgba(255,255,255,.22) 6px,transparent 7px);
+    background-size:auto,44px 48px;background-repeat:no-repeat,repeat-y}
+  .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:52px;padding-right:30px}
+  .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 20px)) / 2 + 4px);
+    padding-right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 4px)}
+  .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 20px)) / 2 + 16px)}
   @media(min-width:900px){
+    .editor .papel.cuaderno::before{width:72px;
+      background:linear-gradient(90deg,transparent 57px,rgba(255,140,120,.3) 57px,rgba(255,140,120,.3) 58.5px,transparent 59.5px),
+      radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
+      background-size:auto,72px 54px}
     .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:88px;padding-right:72px}
     .editor .lampara{background:radial-gradient(ellipse 1450px 680px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
       rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
@@ -1070,13 +1078,11 @@ function sonarMaquina(tipo){
 // apaga el cuarto y el carro alumbra la línea con su lámpara.
 // El papel es del color exacto de la nota, como su tarjeta.
 function colorPapel(color){ return colorDe(color).bg; }
-// En Mac el cuaderno va sobre un escritorio oscuro con halo del
-// color de la nota; en el iPhone, ese color oscurecido pleno.
+// El cuaderno va sobre un escritorio oscuro con halo del color
+// de la nota, en Mac y en movil.
 function fondoEditor(color){
   var c = colorPapel(color);
-  return window.innerWidth >= 900
-    ? "radial-gradient(ellipse 95% 85% at 50% 40%," + c + "66,rgba(0,0,0,.9) 72%),#0b0b0c"
-    : "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + c;
+  return "radial-gradient(ellipse 95% 85% at 50% 40%," + c + "66,rgba(0,0,0,.9) 72%),#0b0b0c";
 }
 // Lampara mantenida puesta: solo se apaga si la apagas en los
 // controles, y esa eleccion se guarda en el equipo.
@@ -1221,13 +1227,13 @@ function medirEscenarioMaquina(){
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
   alturaPlenaMaquina = Math.max(alturaPlenaMaquina, h);
-  // En pantallas anchas (Mac) la hoja es un cuaderno grande en el
-  // centro: casi todo el alto y ancho generoso. En el iPhone, de
-  // borde a borde como siempre.
+  // La hoja es un cuaderno en el centro que abarca todo el
+  // espacio: en Mac hasta 1180px con aire a los lados, y en el
+  // movil casi todo el ancho del telefono, casi todo el alto.
   var esAncho = w >= 900;
-  var papelW = esAncho ? Math.min(1180, w - 56) : w;
-  var papelLeft = esAncho ? Math.round((w - papelW) / 2) : 0;
-  var papelTop = esAncho ? 16 : 0;
+  var papelW = Math.min(1180, w - (esAncho ? 56 : 20));
+  var papelLeft = Math.round((w - papelW) / 2);
+  var papelTop = esAncho ? 16 : 10;
   var rielBase = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
   var rielY = rielParqueadoY !== null
     ? Math.min(Math.max(rielParqueadoY, 48), Math.max(h - 28, 48))
@@ -1237,7 +1243,7 @@ function medirEscenarioMaquina(){
   papel.style.left = papelLeft + "px";
   papel.style.width = papelW + "px";
   papel.style.top = papelTop + "px";
-  papel.classList.toggle("cuaderno", esAncho);
+  papel.classList.add("cuaderno");
   var rielEl = document.getElementById("editor-riel");
   if (rielEl) { rielEl.style.left = papelLeft + "px"; rielEl.style.width = papelW + "px"; rielEl.style.right = "auto"; }
   var honguitoEl = document.getElementById("editor-honguito");
