@@ -52,7 +52,7 @@
   .grid.cuadricula{max-width:1152px;columns:2;column-gap:12px}
   @media(min-width:768px){.grid.cuadricula{columns:3}}
   @media(min-width:1024px){.grid.cuadricula{columns:4}}
-  .card{position:relative;border:1px solid;border-radius:16px;background-image:radial-gradient(circle at 22% 30%,rgba(255,255,255,.045) 0 1px,transparent 1.6px),radial-gradient(circle at 74% 66%,rgba(255,255,255,.035) 0 1px,transparent 1.6px),repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px);background-size:149px 163px,181px 191px,auto;padding:16px;margin-bottom:12px;break-inside:avoid;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);animation:card-in .45s cubic-bezier(.2,.8,.2,1) backwards;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .card{position:relative;color:#f3ead8;border:1px solid;border-radius:16px;background-image:radial-gradient(circle at 22% 30%,rgba(255,255,255,.045) 0 1px,transparent 1.6px),radial-gradient(circle at 74% 66%,rgba(255,255,255,.035) 0 1px,transparent 1.6px),repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px);background-size:149px 163px,181px 191px,auto;padding:16px;margin-bottom:12px;break-inside:avoid;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);animation:card-in .45s cubic-bezier(.2,.8,.2,1) backwards;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.45)}
   .card.sel{box-shadow:0 0 0 2px #fff,0 14px 30px rgba(0,0,0,.45)}
   @keyframes card-in{from{opacity:0;transform:perspective(900px) translateY(16px) rotateX(7deg) scale(.98)}to{opacity:1;transform:none}}
@@ -118,8 +118,8 @@
   .editor .barra{display:flex;align-items:center;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 8px 0}
   .editor .barra .icon-btn{width:44px;height:44px;color:rgba(255,255,255,.85)}
   .editor .conteo{font-family:"Special Elite","Courier New",Courier,monospace;font-size:15px;color:rgba(255,255,255,.55);padding-right:12px}
-  .editor .escenario{position:relative;flex:1;overflow:hidden}
-  .editor .papel{position:absolute;bottom:-90px;color:#f5efe3;border-radius:46% 46% 0 0/58px 58px 0 0;
+  .editor .escenario{position:relative;flex:1;overflow:hidden;perspective:1400px;perspective-origin:50% 56%}
+  .editor .papel{position:absolute;bottom:-90px;color:#f3ead8;border-radius:46% 46% 0 0/58px 58px 0 0;transform-origin:50% var(--rail-y,56%);transition:transform 1s cubic-bezier(.22,1.15,.32,1),box-shadow 1s ease;will-change:transform;
     background:radial-gradient(ellipse 130% 46% at 50% -6%,rgba(255,255,255,.16),transparent 62%),
     radial-gradient(ellipse 90% 30% at 50% 0%,rgba(0,0,0,.22),transparent 70%),
     radial-gradient(circle at 18% 32%,rgba(255,255,255,.05) 0 1px,transparent 1.6px),
@@ -131,6 +131,11 @@
     background-size:auto,auto,137px 149px,173px 181px,211px 197px,auto,auto,auto;
     box-shadow:inset 26px 0 34px -24px rgba(0,0,0,.5),inset -26px 0 34px -24px rgba(0,0,0,.5),
     inset 0 34px 30px -26px rgba(0,0,0,.55),0 30px 60px rgba(0,0,0,.6)}
+  /* Al comenzar a escribir la hoja se recuesta hacia atras, girando
+     sobre la linea del riel, como en la captura de Platen. */
+  .editor .papel.inclinada{transform:rotateX(15deg) scale(.985);
+    box-shadow:inset 34px 0 44px -26px rgba(0,0,0,.62),inset -34px 0 44px -26px rgba(0,0,0,.62),
+    inset 0 44px 38px -28px rgba(0,0,0,.66),0 44px 72px rgba(0,0,0,.68)}
   .editor .scroll-papel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%);
     mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 34px,black 96px,black 100%)}
@@ -138,20 +143,20 @@
   .editor .contenido-papel{position:relative;padding-left:15%;padding-right:15%;will-change:transform}
   @media(min-width:640px){.editor .contenido-papel{padding-left:16%;padding-right:16%}}
   .editor input.titulo,.editor textarea,.editor .item input,.editor .agregar{
-    font-family:"Special Elite","Courier New",Courier,monospace;color:#f5efe3;caret-color:#ffb59d;
-    text-shadow:0 0 .4px rgba(245,239,227,.45)}
-  .editor input.titulo{background:transparent;border:0;width:100%;font-size:20px;line-height:36px;padding:0}
+    font-family:"Special Elite","Courier New",Courier,monospace;letter-spacing:.02em;color:#f3ead8;caret-color:#ffb59d;
+    text-shadow:0 0 .35px rgba(243,234,216,.4),0 1px 0 rgba(0,0,0,.35)}
+  .editor input.titulo{background:transparent;border:0;width:100%;font-size:18px;line-height:32px;padding:0}
   .editor textarea{margin-top:8px;width:100%;resize:none;overflow:hidden;background:transparent;border:0;
-    font-size:17px;line-height:32px;padding:0;outline:none}
-  .editor input.titulo::placeholder,.editor textarea::placeholder{color:rgba(245,239,227,.42);text-shadow:none}
+    font-size:16px;line-height:31px;padding:0;outline:none}
+  .editor input.titulo::placeholder,.editor textarea::placeholder{color:rgba(243,234,216,.42);text-shadow:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
   .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0}
-  .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(245,239,227,.6);color:#f5efe3}
+  .editor .item .box{margin-top:6px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
   .editor .item input{flex:1;min-width:0;background:transparent;border:0;font-size:16px;line-height:30px;padding:0}
   .editor .item input.hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;
-    color:rgba(245,239,227,.55);border-radius:999px;padding:0}
-  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(245,239,227,.6);font-size:16px;padding:6px 0;text-align:left}
+    color:rgba(243,234,216,.55);border-radius:999px;padding:0}
+  .editor .agregar{display:flex;align-items:center;gap:10px;color:rgba(243,234,216,.6);font-size:16px;padding:6px 0;text-align:left}
   .editor .rollo{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
     background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,.22) 38px,transparent 84px),
     radial-gradient(ellipse 120% 90px at 50% -30px,rgba(255,255,255,.22),transparent 70%)}
@@ -218,7 +223,7 @@
   .editor .controles .borrar{display:flex;align-items:center;gap:6px;border-radius:999px;
     background:rgba(255,255,255,.07);padding:8px 12px;font-size:14px;color:#f28b82}
   .editor .controles .borrar.confirmar{background:#f28b82;color:#202124;font-weight:500}
-  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.editor .papel.inclinada{transform:none}}
 </style>
 </head>
 <body>
@@ -1041,6 +1046,7 @@ function medirEscenarioMaquina(){
   var papelTop = 14;
   var rielY = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
   medidasMaquina = { papelW: papelW, papelLeft: papelLeft, rielY: rielY, rielEnPapel: rielY - papelTop };
+  papel.style.setProperty("--rail-y", (rielY - papelTop) + "px");
   papel.style.left = papelLeft + "px";
   papel.style.width = papelW + "px";
   papel.style.top = papelTop + "px";
@@ -1247,11 +1253,21 @@ function alRedimensionarMaquina(){
 }
 window.addEventListener("resize", alRedimensionarMaquina);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", alRedimensionarMaquina);
-document.addEventListener("focusin", function(){
+document.addEventListener("focusin", function(e){
+  // Comenzar a escribir: la hoja se recuesta hacia atras.
+  var papel = document.getElementById("editor-papel");
+  if (papel && papel.contains(e.target) &&
+      e.target.closest && e.target.closest("input, textarea")) {
+    papel.classList.add("inclinada");
+  }
   requestAnimationFrame(actualizarColumnaMaquina);
   setTimeout(alRedimensionarMaquina, 60);
 });
-document.addEventListener("focusout", function(){
+document.addEventListener("focusout", function(e){
+  var papel = document.getElementById("editor-papel");
+  if (papel && !(e.relatedTarget && papel.contains(e.relatedTarget))) {
+    papel.classList.remove("inclinada");
+  }
   setTimeout(alRedimensionarMaquina, 60);
 });
 if (window.visualViewport) window.visualViewport.addEventListener("scroll", alRedimensionarMaquina);
