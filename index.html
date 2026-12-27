@@ -1551,7 +1551,7 @@ function medirEscenarioMaquina(){
   // El editor nunca se acorta (el papel no se corta): solo se
   // descuenta lo que tapa el teclado mientras un campo esta enfocado.
   var activo = document.activeElement;
-  var escribiendo = activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA");
+  var escribiendo = !!(activo && activo.closest && activo.closest("[data-campo]"));
   var tapado = 0;
   if (window.visualViewport && escribiendo) {
     tapado = window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop;
@@ -1596,44 +1596,45 @@ function medirEscenarioMaquina(){
   }
 }
 function ajustarCuerpoMaquina(){
-  var cuerpo = document.getElementById("editor-cuerpo");
-  if (!cuerpo) return;
-  cuerpo.style.height = "auto";
-  cuerpo.style.height = Math.max(cuerpo.scrollHeight, 32 * escalaLetra()) + "px";
+  // El cuerpo editable crece solo con el texto; nada que ajustar.
 }
-var lienzoMaquina = null;
 function geometriaMaquina(el, caret){
-  var hasta = el.value.slice(0, caret == null ? (el.selectionStart || 0) : caret);
-  var cs = getComputedStyle(el);
-  if (el.tagName === "TEXTAREA") {
-    // Espejo invisible con la misma letra y ancho: dice en qué línea
-    // visual (con saltos automáticos) y columna quedó el cursor.
-    var espejo = document.createElement("div");
-    espejo.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;" +
-      "width:" + el.clientWidth + "px;font:" + cs.font + ";line-height:" + cs.lineHeight +
-      ";letter-spacing:" + cs.letterSpacing + ";white-space:pre-wrap;overflow-wrap:break-word;";
-    espejo.textContent = hasta;
-    var marca = document.createElement("span");
-    marca.textContent = "\u200b";
-    espejo.appendChild(marca);
-    document.body.appendChild(espejo);
-    var top = marca.offsetTop, left = marca.offsetLeft;
-    espejo.remove();
-    var altoLinea = parseFloat(cs.lineHeight) || 32;
-    var contenido = document.getElementById("editor-contenido-papel");
-    var baseX = contenido ? contenido.offsetLeft : 0;
-    return { bottom: el.offsetTop + top + altoLinea, x: baseX + el.offsetLeft + left };
+  var rango = null;
+  if (caret != null) {
+    var punto = puntoEnCampo(el, caret);
+    rango = document.createRange();
+    try {
+      rango.setStart(punto.nodo, punto.offset);
+      rango.setEnd(punto.nodo, punto.offset);
+    } catch(e) { rango = null; }
+  } else {
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      var r = sel.getRangeAt(0);
+      if (el.contains(r.startContainer)) {
+        rango = document.createRange();
+        try {
+          rango.setStart(sel.focusNode, sel.focusOffset);
+          rango.setEnd(sel.focusNode, sel.focusOffset);
+        } catch(e) { rango = r; }
+      }
+    }
   }
-  if (!lienzoMaquina) lienzoMaquina = document.createElement("canvas");
-  var ctx2d = lienzoMaquina.getContext("2d");
-  var ancho = 0;
-  if (ctx2d) { ctx2d.font = cs.font; ancho = ctx2d.measureText(hasta).width; }
-  var contenido2 = document.getElementById("editor-contenido-papel");
-  var baseX2 = contenido2 ? contenido2.offsetLeft : 0;
-  return {
-    bottom: el.offsetTop + el.offsetHeight,
-    x: baseX2 + el.offsetLeft + Math.min(Math.max(ancho - el.scrollLeft, 0), el.clientWidth)
-  };
+  var rectCampo = el.getBoundingClientRect();
+  var rect = rango ? rango.getBoundingClientRect() : rectCampo;
+  if (!rect || (rect.width === 0 && rect.height === 0)) {
+    var rects = rango ? rango.getClientRects() : null;
+    rect = rects && rects.length ? rects[0] : rectCampo;
+  }
+  var contenido = document.getElementById("editor-contenido-papel");
+  var papel = document.getElementById("editor-papel");
+  var rectContenido = contenido ? contenido.getBoundingClientRect() : null;
+  var rectPapel = papel ? papel.getBoundingClientRect() : null;
+  var altoLinea = parseFloat(getComputedStyle(el).lineHeight) || 30;
+  var bottom = rectContenido ? rect.bottom - rectContenido.top
+    : el.offsetTop + altoLinea;
+  var x = rectPapel ? rect.left - rectPapel.left : el.offsetLeft;
+  return { bottom: Math.max(bottom, altoLinea), x: x };
 }
 // Apunta el papel y el carro al cursor: el renglón del cursor queda
 // justo encima del riel y la guía del carro bajo la letra.
@@ -1641,7 +1642,11 @@ function apuntarMaquina(el, caret, snap){
   if (!el) return;
   var m = medidasMaquina;
   var g = geometriaMaquina(el, caret);
-  ultimoCursorMaquina = { el: el, caret: caret == null ? (el.selectionStart || 0) : caret };
+  var selActual = window.getSelection();
+  ultimoCursorMaquina = { el: el, caret: caret != null ? caret
+    : (selActual && selActual.focusNode && el.contains(selActual.focusNode)
+        ? offsetEnCampo(el, selActual.focusNode, selActual.focusOffset)
+        : leerTextoCampo(el).length) };
   objetivoMaquina.scroll = Math.max(0, g.bottom + 16 - m.rielEnPapel);
   objetivoMaquina.carro = m.papelLeft + Math.min(Math.max(g.x, 34), Math.max(m.papelW - 34, 34));
   if (snap || sinMovimientoMaquina()) {
@@ -1662,8 +1667,9 @@ function actualizarColumnaMaquina(){
   if (libreMaquina) return;
   var ed = document.getElementById("editor");
   if (!ed || ed.classList.contains("oculto")) return;
-  var el = document.activeElement;
-  if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+  var activo = document.activeElement;
+  var el = activo && activo.closest ? activo.closest("[data-campo]") : null;
+  if (!el) return;
   var papel = document.getElementById("editor-papel");
   if (!papel || !papel.contains(el)) return;
   seguirPapel = true;
@@ -1745,7 +1751,7 @@ function arrancarFisicaMaquina(){
     var tituloCampo = document.getElementById("editor-titulo");
     if (tintaTitulo && tituloCampo)
       tintaTitulo.style.transform = "translateX(" + (-tituloCampo.scrollLeft) + "px)";
-    var camposItem = document.querySelectorAll("#editor-contenido [data-item]");
+    var camposItem = document.querySelectorAll("#editor-contenido [data-campo='item']");
     if (camposItem.length && tinta) {
       var tintasItem = tinta.querySelectorAll("[data-tinta-item]");
       camposItem.forEach(function(campo, i){
@@ -1787,7 +1793,7 @@ document.addEventListener("keydown", function(e){
   if (!ed || ed.classList.contains("oculto")) return;
   var destino = e.target;
   if (!destino.closest || !destino.closest("#editor")) return;
-  if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
+  if (!destino.closest || !destino.closest("[data-campo]")) return;
   if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace" ||
       e.key === "Delete" || e.key.indexOf("Arrow") === 0 ||
       e.key === "Home" || e.key === "End") {
@@ -1816,7 +1822,7 @@ document.addEventListener("beforeinput", function(e){
   if (!ed || ed.classList.contains("oculto")) return;
   var destino = e.target;
   if (!destino.closest || !destino.closest("#editor")) return;
-  if (destino.tagName !== "INPUT" && destino.tagName !== "TEXTAREA") return;
+  if (!destino.closest || !destino.closest("[data-campo]")) return;
   if (e.inputType && (e.inputType.indexOf("insert") === 0 ||
       e.inputType.indexOf("delete") === 0)) {
     retomarEscrituraMaquina();
@@ -1841,9 +1847,9 @@ document.addEventListener("beforeinput", function(e){
 // Doble toque la devuelve a su altura de siempre.
 function campoDeLaBarra(){
   var activo = document.activeElement;
+  var campo = activo && activo.closest ? activo.closest("[data-campo]") : null;
   var papel = document.getElementById("editor-papel");
-  if (activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA") &&
-      papel && papel.contains(activo)) return activo;
+  if (campo && papel && papel.contains(campo)) return campo;
   if (ultimoCursorMaquina && ultimoCursorMaquina.el.isConnected) return ultimoCursorMaquina.el;
   return document.getElementById("editor-cuerpo") ||
          document.getElementById("editor-titulo");
@@ -1873,9 +1879,10 @@ document.addEventListener("pointermove", function(e){
     a.movio = true;
     entrarLibreMaquina();
     var activo = document.activeElement;
+    var campoActivo = activo && activo.closest
+      ? activo.closest("[data-campo]") : null;
     var papel = document.getElementById("editor-papel");
-    if (activo && (activo.tagName === "INPUT" || activo.tagName === "TEXTAREA") &&
-        papel && papel.contains(activo)) activo.blur();
+    if (campoActivo && papel && papel.contains(campoActivo)) campoActivo.blur();
   }
   var ahora = performance.now();
   var dtDedo = Math.max(ahora - a.lt, 1) / 1000;
@@ -1921,8 +1928,12 @@ document.addEventListener("keydown", function(e){
     if (!el) return;
     if (document.activeElement !== el) el.focus({ preventScroll: true });
     var paso = (e.shiftKey ? 5 : 1) * (e.key === "ArrowRight" ? 1 : -1);
-    var destino = Math.min(Math.max((el.selectionStart || 0) + paso, 0), el.value.length);
-    try { el.setSelectionRange(destino, destino); } catch (err) {}
+    var selBarra = window.getSelection();
+    var actual = selBarra && selBarra.focusNode && el.contains(selBarra.focusNode)
+      ? offsetEnCampo(el, selBarra.focusNode, selBarra.focusOffset)
+      : (ultimoCursorMaquina ? ultimoCursorMaquina.caret : 0);
+    var destino = Math.min(Math.max(actual + paso, 0), leerTextoCampo(el).length);
+    ponerSeleccionCampo(el, destino, destino);
     retomarEscrituraMaquina(el);
   } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
     e.preventDefault();
@@ -1954,7 +1965,7 @@ document.addEventListener("focusin", function(e){
   // Comenzar a escribir: la hoja se recuesta hacia atras.
   var papel = document.getElementById("editor-papel");
   if (!libreMaquina && papel && papel.contains(e.target) &&
-      e.target.closest && e.target.closest("input, textarea")) {
+      e.target.closest && e.target.closest("[data-campo]")) {
     papel.classList.add("inclinada");
   }
   requestAnimationFrame(actualizarColumnaMaquina);
@@ -2463,7 +2474,8 @@ function cerrarEditor(){
 document.addEventListener("keydown", function(e){
   var enEditor = !!editando;
   var hojaAbierta = !document.getElementById("velo").classList.contains("oculto");
-  var escribiendo = !!(e.target.closest && e.target.closest("input, textarea, select"));
+  var escribiendo = !!(e.target.closest &&
+    e.target.closest("input, textarea, select, [data-campo]"));
   if (e.key === "Escape") {
     if (hojaAbierta) {
       var velo = document.getElementById("velo");
