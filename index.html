@@ -174,10 +174,6 @@
   .editor .hongo svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transition:filter 1.5s ease;display:block}
   .editor .hongo.dim svg{filter:brightness(.52) saturate(.8) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
   .editor .carro{position:absolute;left:0;z-index:20;pointer-events:none;will-change:transform}
-  .editor .carro .guia{position:absolute;top:-33px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;
-    align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
-  .editor .carro .guia .barra-guia{width:16px;height:4px;border-radius:999px;background:#f4ecd9}
-  .editor .carro .guia .tallo{width:3px;height:13px;background:#f4ecd9}
   .editor .carro .flores{width:98px;height:37px;border-radius:999px;display:flex;align-items:center;gap:5px;padding-left:13px;
     background-color:#2e6b63;
     background-image:radial-gradient(circle at 22% 42%,#ffd166 0 3px,#e94f64 3.5px 8px,transparent 9px),
@@ -1338,7 +1334,6 @@ function abrirEditor(nota, esNueva){
     "<span class='tope' style='left:4px'></span><span class='tope' style='right:4px'></span></div>" +
     "<div class='hongo' id='editor-hongo' aria-hidden='true'>" + honguitoSvg() + "</div>" +
     "<div class='carro' id='editor-carro' aria-hidden='true'>" +
-    "<div class='guia'><span class='barra-guia'></span><span class='tallo'></span></div>" +
     "<div class='flores'><span class='lamp-dot'></span><span class='lamp-dot'></span></div></div>" +
     "<div class='controles oculto' id='editor-controles'>" +
     "<div class='paleta-caja' id='editor-paleta-caja' role='group' aria-label='Color de la nota'></div>" +
