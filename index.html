@@ -277,6 +277,36 @@
   .editor .controles .borrar{display:flex;align-items:center;gap:6px;border-radius:999px;
     background:rgba(255,255,255,.07);padding:8px 12px;font-size:14px;color:#f28b82}
   .editor .controles .borrar.confirmar{background:#f28b82;color:#202124;font-weight:500}
+  /* Cuaderno en el centro (Mac/escritorio, 27 dic 2026): la hoja es
+     un cuaderno grande centrado que abarca casi todo el alto, con
+     bordes, anillas a la izquierda y linea de margen. El texto usa
+     ese ancho; la lampara alumbra la hoja ancha y la barra, el
+     contador y los controles se alinean con el cuaderno. En el
+     iPhone no cambia nada. */
+  .editor .papel.cuaderno{border-radius:20px 20px 0 0;
+    box-shadow:inset 30px 0 38px -26px rgba(0,0,0,.55),inset -30px 0 38px -26px rgba(0,0,0,.55),
+    inset 0 34px 30px -26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09),
+    0 40px 90px rgba(0,0,0,.75),0 8px 28px rgba(0,0,0,.6)}
+  .editor .papel.cuaderno::before{content:"";position:absolute;left:0;top:0;bottom:0;width:72px;
+    z-index:5;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(90deg,transparent 57px,rgba(255,140,120,.3) 57px,rgba(255,140,120,.3) 58.5px,transparent 59.5px),
+    radial-gradient(circle at 24px 27px,rgba(0,0,0,.6) 0 5px,rgba(255,255,255,.22) 5.5px,rgba(255,255,255,.22) 7px,transparent 8px);
+    background-size:auto,72px 54px;background-repeat:no-repeat,repeat-y}
+  @media(min-width:900px){
+    .editor .contenido-papel,.editor .tinta{max-width:none;padding-left:88px;padding-right:72px}
+    .editor .lampara{background:radial-gradient(ellipse 1050px 560px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px),
+      rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.44) 60%,rgba(0,0,0,.84) 79%,
+      rgba(0,0,0,.97) 92%,#000 100%)}
+    .editor .brillo{background:radial-gradient(ellipse 1020px 520px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 62px),
+      rgba(255,214,150,.44) 0%,rgba(255,205,140,.28) 38%,rgba(255,214,150,.1) 62%,rgba(255,214,150,0) 80%),
+      radial-gradient(ellipse 460px 260px at calc(var(--lamp-x,50%) + 24px) calc(var(--lamp-y,55%) - 38px),
+      rgba(255,232,190,.36) 0%,rgba(255,226,178,0) 78%)}
+    .editor .tinta{background-image:radial-gradient(ellipse 980px 500px at var(--lamp-x,50%) calc(var(--lamp-y,55%) - 86px + var(--ink-scroll,0px)),
+      #fffdf6 0%,#fdf6e3 38%,#f8eed6 62%,#f3ead8 83%,#f3ead8 100%)}
+    .editor .barra{padding-left:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px);
+      padding-right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 4px)}
+    .editor .puntos,.editor .controles{right:calc((100vw - min(1180px,100vw - 56px)) / 2 + 16px)}
+  }
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.editor .papel.inclinada{transform:none}}
 </style>
 </head>
@@ -1040,6 +1070,14 @@ function sonarMaquina(tipo){
 // apaga el cuarto y el carro alumbra la línea con su lámpara.
 // El papel es del color exacto de la nota, como su tarjeta.
 function colorPapel(color){ return colorDe(color).bg; }
+// En Mac el cuaderno va sobre un escritorio oscuro con halo del
+// color de la nota; en el iPhone, ese color oscurecido pleno.
+function fondoEditor(color){
+  var c = colorPapel(color);
+  return window.innerWidth >= 900
+    ? "radial-gradient(ellipse 95% 85% at 50% 40%," + c + "66,rgba(0,0,0,.9) 72%),#0b0b0c"
+    : "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + c;
+}
 // Lampara mantenida puesta: solo se apaga si la apagas en los
 // controles, y esa eleccion se guarda en el equipo.
 var lamparaOn = localStorage.getItem("anotaciones-lampara") !== "0";
@@ -1183,9 +1221,13 @@ function medirEscenarioMaquina(){
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
   alturaPlenaMaquina = Math.max(alturaPlenaMaquina, h);
-  var papelW = w;
-  var papelLeft = 0;
-  var papelTop = 0;
+  // En pantallas anchas (Mac) la hoja es un cuaderno grande en el
+  // centro: casi todo el alto y ancho generoso. En el iPhone, de
+  // borde a borde como siempre.
+  var esAncho = w >= 900;
+  var papelW = esAncho ? Math.min(1180, w - 56) : w;
+  var papelLeft = esAncho ? Math.round((w - papelW) / 2) : 0;
+  var papelTop = esAncho ? 16 : 0;
   var rielBase = Math.min(Math.max(h * .56, 210), Math.max(h - 96, 210));
   var rielY = rielParqueadoY !== null
     ? Math.min(Math.max(rielParqueadoY, 48), Math.max(h - 28, 48))
@@ -1195,6 +1237,11 @@ function medirEscenarioMaquina(){
   papel.style.left = papelLeft + "px";
   papel.style.width = papelW + "px";
   papel.style.top = papelTop + "px";
+  papel.classList.toggle("cuaderno", esAncho);
+  var rielEl = document.getElementById("editor-riel");
+  if (rielEl) { rielEl.style.left = papelLeft + "px"; rielEl.style.width = papelW + "px"; rielEl.style.right = "auto"; }
+  var honguitoEl = document.getElementById("editor-honguito");
+  if (honguitoEl) honguitoEl.style.left = (papelLeft + 26) + "px";
   var contenido = document.getElementById("editor-contenido-papel");
   if (contenido) {
     // Recorrido completo, independiente de la barrita: el titulo
@@ -1498,8 +1545,8 @@ document.addEventListener("pointermove", function(e){
   var m = medidasMaquina;
   rielParqueadoY = Math.min(Math.max(a.rielY0 + dy, 48),
     Math.max(m.escenarioH - 28, 48));
-  objetivoMaquina.carro = Math.min(Math.max(a.carro0 + dx, 30),
-    Math.max(m.escenarioW - 30, 30));
+  objetivoMaquina.carro = Math.min(Math.max(a.carro0 + dx, m.papelLeft + 30),
+    Math.max(m.papelLeft + m.papelW - 30, m.papelLeft + 30));
   medirEscenarioMaquina();
 });
 function soltarBarra(e){
@@ -1626,7 +1673,7 @@ function abrirEditor(nota, esNueva){
   if (!COLORES[editando.color]) editando.color = "default";
   var n = editando;
   var ed = document.getElementById("editor");
-  ed.style.background = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + colorPapel(n.color);
+  ed.style.background = fondoEditor(n.color);
   ed.style.setProperty("--papel", colorPapel(n.color));
   var opciones = "<option value=''>Ninguna</option>" + (estado ? estado.folders : []).map(function(f){
     return "<option value='" + f.id + "'" + (n.folderId === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>";
@@ -1921,7 +1968,7 @@ function abrirEditor(nota, esNueva){
       b.addEventListener("click", function(){
         n.color = b.getAttribute("data-color");
         ed.style.setProperty("--papel", colorPapel(n.color));
-        ed.style.background = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))," + colorPapel(n.color);
+        ed.style.background = fondoEditor(n.color);
         guardar(); pintarPaleta();
       });
     });
