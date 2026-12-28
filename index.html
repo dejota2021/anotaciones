@@ -50,6 +50,12 @@
   .zoom-controles button:disabled{opacity:.35}
   .zoom-controles .paso{width:40px;height:40px;font-size:20px;line-height:1}
   .zoom-controles .valor{min-width:52px;padding:8px 4px;font-size:13px;font-weight:500;text-align:center}
+  /* Deshacer/rehacer acciones junto al zoom, como en el espacio:
+     con una nota abierta viven arriba en el editor y la pastilla
+     queda solo con el zoom. */
+  .zoom-controles .separador{width:1px;height:24px;margin:0 2px;background:rgba(255,255,255,.15)}
+  body:has(#editor:not(.oculto)) .zoom-controles .solo-lista{display:none}
+  .icon-btn:disabled{opacity:.3}
   body:has(#app.oculto) .fab{display:none}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
   input{font:inherit;color:inherit;outline:none}
@@ -457,11 +463,18 @@
 </button>
 <div id="velo" class="velo oculto" data-sin-paneo></div>
 <div id="editor" class="editor oculto" data-editor></div>
-<div class="zoom-controles" data-sin-paneo role="group" aria-label="Zoom de la página"
-  title="Zoom: solo con − y + · toca el % para volver al 100 · arrastra el fondo para navegar">
+<div class="zoom-controles" data-sin-paneo role="group" aria-label="Zoom, deshacer y rehacer"
+  title="Zoom: solo con − y + · toca el % para volver al 100 · ↩ deshace la última acción y ↪ la rehace · arrastra el fondo para navegar">
   <button type="button" class="paso" id="zoom-menos" aria-label="Alejar el zoom">−</button>
   <button type="button" class="valor" id="zoom-valor" aria-label="Zoom al 100 por ciento. Toca para volver al 100 por ciento">100%</button>
   <button type="button" class="paso" id="zoom-mas" aria-label="Acercar el zoom">+</button>
+  <span class="separador solo-lista" aria-hidden="true"></span>
+  <button type="button" class="paso solo-lista" id="accion-deshacer" aria-label="Deshacer la última acción" title="Deshacer la última acción (⌘Z)" disabled>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+  </button>
+  <button type="button" class="paso solo-lista" id="accion-rehacer" aria-label="Rehacer la acción deshecha" title="Rehacer la acción deshecha (⌘⇧Z)" disabled>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg>
+  </button>
 </div>
 
 <script>
@@ -1107,6 +1120,10 @@ function todasCarpetas(){
   pendientes.forEach(function(op){
     if (op.tipo === "borrarCarpeta") {
       carpetas = carpetas.filter(function(f){ return f.id !== op.folderId; });
+    } else if (op.tipo === "carpeta" && op.carpeta) {
+      // Carpeta revivida al deshacer su eliminación, con su mismo id.
+      var i = carpetas.findIndex(function(f){ return f.id === op.carpeta.id; });
+      if (i === -1) carpetas.push(op.carpeta); else carpetas[i] = op.carpeta;
     } else if (op.tipo === "ordenCarpetas" && Array.isArray(op.ids)) {
       var rango = {};
       op.ids.forEach(function(id, i){ rango[id] = i; });
@@ -1238,7 +1255,13 @@ function guardarOp(op){
     });
   } else if (op.tipo === "borrarCarpeta") {
     pendientes = pendientes.filter(function(o){
-      return !(o.tipo === "borrarCarpeta" && o.folderId === op.folderId);
+      return !(o.tipo === "borrarCarpeta" && o.folderId === op.folderId) &&
+             !(o.tipo === "carpeta" && o.carpeta && o.carpeta.id === op.folderId);
+    });
+  } else if (op.tipo === "carpeta") {
+    pendientes = pendientes.filter(function(o){
+      return !(o.tipo === "carpeta" && o.carpeta && o.carpeta.id === op.carpeta.id) &&
+             !(o.tipo === "borrarCarpeta" && o.folderId === op.carpeta.id);
     });
   }
   pendientes.push(op);
