@@ -325,20 +325,27 @@ function aplicarEdiciones(db, ops) {
 
       if (!existente) {
         // Nota nueva desde la página: entra arriba, como en el espacio.
+        // Si trae id numérico y ya no existe, es una nota revivida al
+        // deshacer su eliminación: entra con su mismo id.
         const tope = db.prepare(
           "SELECT MIN(position) AS p FROM notes").get();
+        const revivida = typeof n.id === "number" ? n.id : null;
         const info = conFormatos
           ? db.prepare(
-              `INSERT INTO notes (folder_id, title, body, kind, color, formatos,
+              `INSERT INTO notes (${revivida === null ? "" : "id, "}folder_id,
+                 title, body, kind, color, formatos,
                  pinned, position, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+               VALUES (${revivida === null ? "" : "?, "}?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+              ...(revivida === null ? [] : [revivida]),
               valores.folderId, valores.title, valores.body, valores.kind,
               valores.color, valores.formatos, valores.pinned,
               (tope?.p ?? 0) - 1, updatedAt, updatedAt)
           : db.prepare(
-              `INSERT INTO notes (folder_id, title, body, kind, color, pinned,
+              `INSERT INTO notes (${revivida === null ? "" : "id, "}folder_id,
+                 title, body, kind, color, pinned,
                  position, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+               VALUES (${revivida === null ? "" : "?, "}?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+              ...(revivida === null ? [] : [revivida]),
               valores.folderId, valores.title, valores.body, valores.kind,
               valores.color, valores.pinned,
               (tope?.p ?? 0) - 1, updatedAt, updatedAt);
