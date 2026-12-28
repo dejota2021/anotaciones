@@ -279,26 +279,40 @@
   .editor .carro.lit .dot-verde{background:#8be08a;box-shadow:0 0 7px 1.5px rgba(120,220,120,.8)}
   .editor .carro.lit .dot-naranja{background:#ffb347;box-shadow:0 0 7px 1.5px rgba(255,160,60,.85)}
   .editor .carro.lit .dot-oscura{background:#5a2e22;box-shadow:inset 0 0 2px rgba(0,0,0,.8)}
+  /* Barra compacta de lo seleccionado (28 dic 2026, como en el
+     espacio): una sola fila pegada al fondo, justo encima de la
+     barra del teclado cuando esta abierto (.con-teclado; el
+     escenario ya termina donde empieza el teclado), para ver la
+     frase mientras se agranda o se achica. Sin teclado sube por
+     encima de la pastilla de zoom. Las fuentes solo se
+     despliegan al pedirlas y se cierran al elegir. */
   .editor .seleccion-tamano{position:absolute;left:50%;transform:translateX(-50%);
     zoom:calc(1 / var(--zoom));
-    bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;gap:6px;
-    width:min(340px,calc(100vw - 24px));
-    border-radius:26px;background:rgba(36,36,38,.97);padding:12px 14px;
-    box-shadow:0 16px 36px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(6px)}
-  .editor .seleccion-tamano .cabecera-tamano{display:flex;align-items:center;gap:8px;font-size:14px;color:#f3ead8}
-  .editor .seleccion-tamano .fragmento-sel{font-size:12px;color:rgba(255,255,255,.45);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .editor .seleccion-tamano input.barra-sel{width:100%;height:36px;margin:0;accent-color:#ffb59d;
+    bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;gap:4px;
+    width:min(520px,calc(100vw - 16px));
+    border-radius:24px;background:rgba(36,36,38,.97);padding:6px 12px;
+    box-shadow:0 10px 28px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(6px);
+    animation:barra-sel-in .22s cubic-bezier(.2,.8,.2,1) backwards}
+  .editor .seleccion-tamano.con-teclado{bottom:6px}
+  @keyframes barra-sel-in{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.92)}
+    to{opacity:1;transform:translateX(-50%)}}
+  .editor .seleccion-tamano .fila-sel{display:flex;align-items:center;gap:8px}
+  .editor .seleccion-tamano .aa{flex:none;line-height:1;color:#f3ead8}
+  .editor .seleccion-tamano input.barra-sel{flex:1;min-width:0;height:32px;margin:0;accent-color:#ffb59d;
     cursor:pointer;touch-action:none}
-  .editor .seleccion-tamano .extremos-sel{display:flex;align-items:center;justify-content:space-between;
-    font-size:11px;color:rgba(255,255,255,.45)}
-  .editor .seleccion-tamano .fila-fuentes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+  .editor .seleccion-tamano button{display:flex;align-items:center;justify-content:center;border-radius:999px;
+    background:rgba(255,255,255,.08);color:#f3ead8;padding:0;transition:transform .15s}
+  .editor .seleccion-tamano button:active{transform:scale(.95)}
+  .editor .seleccion-tamano .valor{flex:none;width:48px;padding:6px 4px;font-size:12.5px;
+    font-variant-numeric:tabular-nums}
+  .editor .seleccion-tamano .fuente-actual{flex:none;max-width:92px;gap:2px;padding:6px 10px;font-size:12.5px}
+  .editor .seleccion-tamano .fuente-actual .nombre-fuente{min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .editor .seleccion-tamano .fuente-actual svg{flex:none;transition:transform .2s}
+  .editor .seleccion-tamano .fuente-actual[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .editor .seleccion-tamano .fila-fuentes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding-bottom:4px}
   .editor .seleccion-tamano .fuente-sel{padding:6px 10px;font-size:13px;line-height:1.25}
   .editor .seleccion-tamano .fuente-sel.elegida{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px #f3ead8}
-  .editor .seleccion-tamano button{display:flex;align-items:center;justify-content:center;border-radius:999px;
-    background:rgba(255,255,255,.08);color:#f3ead8;padding:0}
-  .editor .seleccion-tamano .normal{padding:6px 12px;font-size:12.5px}
-  .editor .seleccion-tamano .valor{margin-left:auto;font-size:12px;color:rgba(255,255,255,.45)}
   .editor .controles .tamano input:disabled{opacity:.35}
   .editor .controles .tamano .fragmento{margin-top:4px;font-size:12px;color:rgba(255,255,255,.45);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2913,6 +2927,10 @@ var selFormato = null;
 var selFormatoActiva = false;
 var escalaSelFormato = 100;
 var fuenteSelFormato = null;
+// La fila de fuentes de la barra compacta solo se abre al
+// pedirla: al seleccionar, la barra es una sola fila pegada al
+// teclado y no tapa la frase que se esta agrandando.
+var fuentesSelAbiertas = false;
 // Mientras se arrastra la barra de tamaño de la pastilla, tocarla
 // colapsa la selección de la hoja: la pastilla se queda puesta
 // hasta soltar, y al soltar la selección vuelve a la hoja.
@@ -2924,20 +2942,41 @@ function textoDeCampoNota(n, campo, item){
     : ((n.items[item || 0] || {}).text || "");
 }
 function pintarSeleccionUI(){
+  if (!selFormatoActiva) fuentesSelAbiertas = false;
   var pastilla = document.getElementById("editor-seleccion-tamano");
   if (pastilla) {
     var mostrar = !!(editando && selFormato && selFormatoActiva &&
       !controlesAbiertos);
     pastilla.classList.toggle("oculto", !mostrar);
+    // Con teclado va pegada a su barra; sin teclado sube por
+    // encima de la pastilla de zoom del fondo.
+    pastilla.classList.toggle("con-teclado", ultimoTapadoMaquina > 0);
+    // Con la barra compacta en el fondo, el boton de puntos se
+    // esconde para no quedar medio tapado.
+    var puntos = document.getElementById("editor-puntos");
+    if (puntos) puntos.classList.toggle("oculto", mostrar);
     var valor = document.getElementById("editor-seleccion-valor");
-    if (valor) valor.textContent = escalaSelFormato + "%";
+    if (valor) {
+      valor.textContent = escalaSelFormato + "%";
+      valor.setAttribute("aria-label", "Tamaño de lo seleccionado " +
+        escalaSelFormato + "%. Volver al tamaño normal");
+    }
     var barra = document.getElementById("editor-seleccion-barra");
     if (barra) barra.value = escalaSelFormato;
-    var fragSel = document.getElementById("editor-seleccion-fragmento");
-    if (fragSel) fragSel.textContent = selFormato && editando
-      ? "«" + textoDeCampoNota(editando, selFormato.campo, selFormato.item)
-          .slice(selFormato.inicio, selFormato.fin) + "»"
-      : "";
+    var fuenteActual = fuentePorId(fuenteSelFormato);
+    var botonFuente = document.getElementById("editor-sel-fuente-actual");
+    if (botonFuente) {
+      botonFuente.setAttribute("aria-expanded", String(fuentesSelAbiertas));
+      botonFuente.setAttribute("aria-label", "Fuente de lo seleccionado: " +
+        (fuenteActual ? fuenteActual.label : "base") + ". Cambiar");
+      botonFuente.style.fontFamily = fuenteActual ? fuenteActual.familia : "";
+      var nombreFuente = document.getElementById("editor-sel-fuente-nombre");
+      if (nombreFuente)
+        nombreFuente.textContent = fuenteActual ? fuenteActual.label : "Base";
+    }
+    var filaFuentes = document.getElementById("editor-sel-fila-fuentes");
+    if (filaFuentes)
+      filaFuentes.classList.toggle("oculto", !fuentesSelAbiertas);
   }
   document.querySelectorAll("[data-fuente-sel]").forEach(function(b){
     var valor = b.getAttribute("data-fuente-sel") || null;
