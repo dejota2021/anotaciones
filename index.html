@@ -1053,6 +1053,16 @@ function ponerSeleccionCampo(el, inicio, fin){
 }
 function normalizarClave(c){ return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
 function claveNota(n){ return n.clientId || String(n.id); }
+// Una nota puede conocerse por su id real o por el id de cliente con
+// el que nació en esta página: ambas claves son la misma nota.
+// Emparejar solo por claveNota duplicaba la tarjeta (la pendiente
+// «Sincronizando» junto a la ya confirmada, sin confirmarse nunca)
+// cuando la edición de una nota nacida aquí viajaba con su id
+// numérico.
+function mismaNota(n, clave){
+  return String(n.id) === String(clave) ||
+    (!!n.clientId && n.clientId === clave);
+}
 function nuevoId(prefijo){
   return prefijo + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
 }
@@ -1101,9 +1111,18 @@ function todasNotas(){
   pendientes.forEach(function(op){
     if (op.tipo === "nota") {
       var k = String(op.nota.id);
-      var i = notas.findIndex(function(n){ return claveNota(n) === k; });
+      var i = notas.findIndex(function(n){
+        return mismaNota(n, k) ||
+          (!!op.nota.clientId && n.clientId === op.nota.clientId) ||
+          (op.nota.realId != null && n.id === op.nota.realId);
+      });
       var nota = Object.assign({}, op.nota, { pendiente: true });
-      if (i === -1) notas.unshift(nota); else notas[i] = Object.assign({}, notas[i], nota);
+      delete nota.realId;
+      if (i === -1) notas.unshift(nota);
+      else notas[i] = Object.assign({}, notas[i], nota, {
+        id: notas[i].id,
+        clientId: notas[i].clientId || nota.clientId
+      });
     } else if (op.tipo === "borrar") {
       notas = notas.filter(function(n){
         return String(n.id) !== String(op.notaId) && n.clientId !== op.clientId;
@@ -1154,7 +1173,11 @@ function todasCarpetas(){
 }
 function pendienteDe(n){
   return pendientes.some(function(op){
-    return op.tipo === "nota" && String(op.nota.id) === claveNota(n);
+    return op.tipo === "nota" &&
+      (String(op.nota.id) === String(n.id) ||
+       (!!n.clientId && String(op.nota.id) === n.clientId) ||
+       (!!op.nota.clientId && op.nota.clientId === n.clientId) ||
+       (op.nota.realId != null && op.nota.realId === n.id));
   });
 }
 
@@ -1251,10 +1274,23 @@ function gripSvg(){
 // --- Operaciones y envío al repo ------------------------------------------
 function guardarOp(op){
   if (op.tipo === "nota") {
+    // La misma nota puede venir nombrada por su id real o por el de
+    // cliente: la operación nueva reemplaza a cualquier anterior de
+    // esa nota, venga con la clave que venga.
+    var idsDe = function(nota){
+      return [String(nota.id), nota.clientId || null,
+        nota.realId != null ? String(nota.realId) : null];
+    };
+    var idsNueva = idsDe(op.nota);
     pendientes = pendientes.filter(function(o){
-      return !(o.tipo === "nota" && String(o.nota.id) === String(op.nota.id)) &&
-             !(o.tipo === "borrar" &&
-               (String(o.notaId) === String(op.nota.id) || o.clientId === String(op.nota.id)));
+      if (o.tipo === "nota") {
+        return !idsDe(o.nota).some(function(x){
+          return x && idsNueva.indexOf(x) !== -1;
+        });
+      }
+      return !(o.tipo === "borrar" &&
+        (idsNueva.indexOf(String(o.notaId)) !== -1 ||
+         (o.clientId && idsNueva.indexOf(o.clientId) !== -1)));
     });
   } else if (op.tipo === "borrar") {
     pendientes = pendientes.filter(function(o){
@@ -1284,8 +1320,15 @@ function guardarOp(op){
   renderEstado();
 }
 function guardarNotaOp(nota){
+  // La nota nacida en esta página conserva su id de cliente como
+  // identidad de la operación (el vigilante lo traduce al id real) y
+  // el id real viaja aparte para emparejar sin duplicar la tarjeta.
   guardarOp({ id: nuevoId("op"), tipo: "nota", nota: {
-    id: nota.id, folderId: nota.folderId, title: nota.title, body: nota.body,
+    id: nota.clientId || nota.id,
+    clientId: nota.clientId ||
+      (typeof nota.id === "string" ? nota.id : null),
+    realId: typeof nota.id === "number" ? nota.id : null,
+    folderId: nota.folderId, title: nota.title, body: nota.body,
     kind: nota.kind, color: nota.color, pinned: !!nota.pinned,
     formatos: formatosParaGuardar(nota.formatos || [], nota.items || []),
     items: (nota.items || []).filter(function(i){ return i.text.trim(); })
@@ -1474,7 +1517,11 @@ function confirmarPendientes(){
   pendientes = pendientes.filter(function(op){
     if (op.tipo === "nota") {
       var k = String(op.nota.id);
-      var enEspacio = estado.notes.find(function(n){ return claveNota(n) === k; });
+      var enEspacio = estado.notes.find(function(n){
+        return mismaNota(n, k) ||
+          (!!op.nota.clientId && n.clientId === op.nota.clientId) ||
+          (op.nota.realId != null && n.id === op.nota.realId);
+      });
       return !(enEspacio && enEspacio.updatedAt >= op.nota.updatedAt);
     }
     if (op.tipo === "borrar") {
