@@ -1744,8 +1744,11 @@ function prepararArrastre(el, nota){
   var prensa = null;
   el.addEventListener("pointerdown", function(e){
     if (e.button !== 0 || busqueda.trim()) return;
-    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    // Fijar y casillas reciben su toque: capturar el puntero antes
+    // de revisar eso retargetaba el clic a la tarjeta y abría el
+    // editor en vez de fijar o marcar.
     if (e.target.closest("[data-pin]") || e.target.closest("[data-item]")) return;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
     if (e.target.closest("[data-grip]")) {
       e.preventDefault();
       iniciarArrastre(el, nota, e.clientX, e.clientY);
