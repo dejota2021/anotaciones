@@ -1280,6 +1280,131 @@ function guardarNotaOp(nota){
   }});
 }
 
+// --- Deshacer / rehacer acciones (iconos junto al zoom y ⌘Z) -----
+// Igual que en el espacio: antes de cada acción que cambia carpetas
+// o notas se guarda una foto de lo que se ve; deshacer restaura la
+// foto anterior y rehacer vuelve a la que había. Restaurar viaja
+// como operaciones normales (nota, borrar, carpeta, borrarCarpeta,
+// orden, ordenCarpetas): el vigilante revive notas y carpetas
+// borradas con su mismo id y la página confirma sola. Dentro de
+// una nota abierta mandan los iconos del editor, con su historial
+// fino de escritura; la sesión completa cuenta como una acción.
+var historialAcciones = { pasado: [], futuro: [] };
+function fotoAccion(){
+  return JSON.parse(JSON.stringify({
+    folders: todasCarpetas(),
+    notes: todasNotas().map(function(n){
+      var copia = Object.assign({}, n);
+      delete copia.pendiente;
+      return copia;
+    })
+  }));
+}
+function pintarHistorialAcciones(){
+  var deshacer = document.getElementById("accion-deshacer");
+  var rehacer = document.getElementById("accion-rehacer");
+  if (deshacer) deshacer.disabled = !historialAcciones.pasado.length;
+  if (rehacer) rehacer.disabled = !historialAcciones.futuro.length;
+}
+function registrarAccion(){
+  if (!estado) return null;
+  var foto = fotoAccion();
+  var ultimo = historialAcciones.pasado[historialAcciones.pasado.length - 1];
+  if (!ultimo || JSON.stringify(ultimo) !== JSON.stringify(foto)) {
+    historialAcciones.pasado.push(foto);
+    if (historialAcciones.pasado.length > 50) historialAcciones.pasado.shift();
+  } else {
+    foto = ultimo;
+  }
+  historialAcciones.futuro = [];
+  pintarHistorialAcciones();
+  return foto;
+}
+function contenidoComparable(n){
+  return JSON.stringify({
+    folderId: n.folderId == null ? null : n.folderId,
+    title: n.title || "", body: n.body || "", kind: n.kind || "texto",
+    color: n.color || "default", pinned: !!n.pinned,
+    items: (n.items || []).filter(function(i){ return i.text.trim(); })
+      .map(function(i){ return { text: i.text, done: !!i.done }; }),
+    formatos: formatosParaGuardar(n.formatos || [], n.items || [])
+  });
+}
+function restaurarFoto(destino){
+  var ahora = new Date().toISOString();
+  var carpetasAhora = todasCarpetas();
+  var notasAhora = todasNotas();
+  // Carpetas: revivir las que faltan, eliminar las que sobran.
+  destino.folders.forEach(function(f){
+    var actual = carpetasAhora.find(function(x){ return x.id === f.id; });
+    if (!actual || actual.name !== f.name || actual.color !== f.color) {
+      guardarOp({ id: nuevoId("op"), tipo: "carpeta",
+        carpeta: { id: f.id, name: f.name, color: f.color }, ts: ahora });
+    }
+  });
+  carpetasAhora.forEach(function(f){
+    if (!destino.folders.some(function(x){ return x.id === f.id; })) {
+      guardarOp({ id: nuevoId("op"), tipo: "borrarCarpeta",
+        folderId: f.id, ts: ahora });
+    }
+  });
+  // Notas: revivir o reponer las cambiadas, eliminar las que sobran.
+  destino.notes.forEach(function(n){
+    var actual = notasAhora.find(function(x){
+      return claveNota(x) === claveNota(n);
+    });
+    if (!actual || contenidoComparable(actual) !== contenidoComparable(n)) {
+      var copia = Object.assign({}, n, { updatedAt: ahora });
+      delete copia.pendiente;
+      delete copia.clientId;
+      guardarNotaOp(copia);
+    }
+  });
+  notasAhora.forEach(function(n){
+    if (!destino.notes.some(function(x){
+      return claveNota(x) === claveNota(n);
+    })) {
+      guardarOp({ id: nuevoId("op"), tipo: "borrar",
+        notaId: typeof n.id === "number" ? n.id : null,
+        clientId: typeof n.id === "string" ? n.id : (n.clientId || null),
+        ts: ahora });
+    }
+  });
+  // Orden de notas y de carpetas, como en la foto.
+  guardarOp({ id: nuevoId("op"), tipo: "orden",
+    ids: destino.notes.map(function(n){
+      return typeof n.id === "number" && !n.clientId ? n.id : claveNota(n);
+    }), ts: ahora });
+  guardarOp({ id: nuevoId("op"), tipo: "ordenCarpetas",
+    ids: destino.folders.map(function(f){ return f.id; }), ts: ahora });
+  if (filtro !== null &&
+      !destino.folders.some(function(f){ return f.id === filtro; })) {
+    filtro = null;
+  }
+  if (seleccion !== null &&
+      !destino.notes.some(function(n){ return claveNota(n) === seleccion; })) {
+    seleccion = null;
+  }
+  render();
+}
+function aplicarHistorialAcciones(direccion){
+  if (!estado || editando) return;
+  var destino = (direccion === -1
+    ? historialAcciones.pasado : historialAcciones.futuro).pop();
+  if (!destino) { pintarHistorialAcciones(); return; }
+  (direccion === -1 ? historialAcciones.futuro : historialAcciones.pasado)
+    .push(fotoAccion());
+  pintarHistorialAcciones();
+  restaurarFoto(destino);
+}
+document.getElementById("accion-deshacer").addEventListener("click", function(){
+  aplicarHistorialAcciones(-1);
+});
+document.getElementById("accion-rehacer").addEventListener("click", function(){
+  aplicarHistorialAcciones(1);
+});
+pintarHistorialAcciones();
+
 var envioTimer = null, enviando = false;
 function programarEnvio(){
   if (envioTimer) clearTimeout(envioTimer);
@@ -1352,6 +1477,13 @@ function confirmarPendientes(){
     }
     if (op.tipo === "borrarCarpeta") {
       return estado.folders.some(function(f){ return f.id === op.folderId; });
+    }
+    if (op.tipo === "carpeta") {
+      var enEspacio = estado.folders.find(function(f){
+        return f.id === op.carpeta.id;
+      });
+      return !(enEspacio && enEspacio.name === op.carpeta.name &&
+        enEspacio.color === op.carpeta.color);
     }
     if (op.tipo === "ordenCarpetas") {
       var ordenCarpEspacio = estado.folders.map(function(f){ return f.id; })
@@ -1581,6 +1713,7 @@ function render(){
       var pin = el.querySelector("[data-pin]");
       pin.addEventListener("click", function(e){
         e.stopPropagation();
+        registrarAccion();
         var copia = Object.assign({}, nota, {
           pinned: !nota.pinned, updatedAt: new Date().toISOString()
         });
@@ -1589,6 +1722,7 @@ function render(){
       el.querySelectorAll("[data-item]").forEach(function(boton){
         boton.addEventListener("click", function(e){
           e.stopPropagation();
+          registrarAccion();
           var i = Number(boton.getAttribute("data-item"));
           var copia = Object.assign({}, nota, {
             items: nota.items.map(function(it, j){
@@ -1748,6 +1882,7 @@ function terminarArrastre(){
 
   if (d.sobreBasura) {
     // Soltada en la basurita roja: se elimina.
+    registrarAccion();
     guardarOp({
       id: nuevoId("op"), tipo: "borrar",
       notaId: typeof d.nota.id === "number" ? d.nota.id : null,
@@ -1760,6 +1895,7 @@ function terminarArrastre(){
     // Soltada sobre una carpeta: se guarda ahí y la carpeta vibra
     // al recibirla.
     var destinoCarpeta = d.sobreCarpeta;
+    registrarAccion();
     var copia = Object.assign({}, d.nota, {
       folderId: destinoCarpeta, updatedAt: new Date().toISOString()
     });
@@ -1919,6 +2055,7 @@ function terminarArrastreCarpeta(){
   arrastrandoCarpeta = null;
   var antes = todasCarpetas().map(function(f){ return f.id; }).join(",");
   if (ids.join(",") !== antes) {
+    registrarAccion();
     guardarOp({
       id: nuevoId("op"), tipo: "ordenCarpetas", ids: ids,
       ts: new Date().toISOString()
@@ -1929,6 +2066,7 @@ function terminarArrastreCarpeta(){
 }
 
 function eliminarCarpeta(carpeta){
+  registrarAccion();
   guardarOp({
     id: nuevoId("op"), tipo: "borrarCarpeta", folderId: carpeta.id,
     ts: new Date().toISOString()
