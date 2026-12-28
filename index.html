@@ -3486,6 +3486,10 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     conteo.setAttribute("aria-label", total + " caracteres");
   }
   function guardar(){
+    if (!sesionRegistrada) {
+      sesionRegistrada = true;
+      registrarAccion();
+    }
     n.updatedAt = new Date().toISOString();
     guardarNotaOp(n);
     pintarAvisoEditor();
@@ -3750,6 +3754,19 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   pintarDisenos();
 
   document.getElementById("editor-volver").addEventListener("click", cerrarEditor);
+  // Deshacer y rehacer la escritura sin perder el cursor ni la
+  // selección de la hoja: el toque no roba el foco.
+  [["editor-deshacer", -1], ["editor-rehacer", 1]].forEach(function(par){
+    var boton = document.getElementById(par[0]);
+    boton.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      if (!confirmarBorrar) aplicarHistorial(par[1]);
+    });
+    boton.addEventListener("click", function(e){
+      if (e.detail === 0 && !confirmarBorrar) aplicarHistorial(par[1]);
+    });
+  });
+  pintarHistorialEditor();
   document.getElementById("editor-borrar").addEventListener("click", function(){
     if (!confirmarBorrar) {
       confirmarBorrar = true;
@@ -3757,6 +3774,8 @@ function abrirEditor(nota, esNueva, conservarHistorial){
       this.textContent = "¿Eliminar?";
       return;
     }
+    registrarAccion();
+    fotoAntesDeCrear = null;
     guardarOp({
       id: nuevoId("op"), tipo: "borrar",
       notaId: typeof n.id === "number" ? n.id : null,
@@ -3822,6 +3841,13 @@ function cerrarEditor(){
   var vacia = !n.title.trim() && !n.body.trim() &&
     !n.items.some(function(i){ return i.text.trim(); });
   if (vacia) {
+    // Nota nueva que quedó vacía: no deja paso que deshacer.
+    if (fotoAntesDeCrear &&
+        historialAcciones.pasado[historialAcciones.pasado.length - 1] ===
+          fotoAntesDeCrear) {
+      historialAcciones.pasado.pop();
+      pintarHistorialAcciones();
+    }
     guardarOp({
       id: nuevoId("op"), tipo: "borrar",
       notaId: typeof n.id === "number" ? n.id : null,
@@ -3829,6 +3855,7 @@ function cerrarEditor(){
       ts: new Date().toISOString()
     });
   }
+  fotoAntesDeCrear = null;
   seleccion = claveNota(n);
   editando = null; controlesAbiertos = false;
   selFormato = null; selFormatoActiva = false; editorApi = null;
@@ -3856,6 +3883,16 @@ document.addEventListener("keydown", function(e){
     if (!confirmarBorrar) {
       aplicarHistorial(tecla === "y" || e.shiftKey ? 1 : -1);
     }
+    return;
+  }
+  // En la lista, ⌘Z deshace la última acción completa y ⌘⇧Z la
+  // rehace, como los iconos junto al zoom. Escribiendo en el
+  // buscador manda el deshacer propio del campo.
+  if (!enEditor && !hojaAbierta && !escribiendo && mod && !e.altKey &&
+      (tecla === "z" || tecla === "y") &&
+      !document.getElementById("app").classList.contains("oculto")) {
+    e.preventDefault();
+    aplicarHistorialAcciones(tecla === "y" || e.shiftKey ? 1 : -1);
     return;
   }
   if (e.key === "Escape") {

@@ -230,6 +230,30 @@ function aplicarEdiciones(db, ops) {
         continue;
       }
 
+      if (op.tipo === "carpeta" && op.carpeta) {
+        // Carpeta revivida al deshacer su eliminación en la página:
+        // entra con su mismo id, nombre y color; el orden lo pone
+        // la operación ordenCarpetas que la acompaña.
+        const id = typeof op.carpeta.id === "number" ? op.carpeta.id : null;
+        const nombre = texto(op.carpeta.name, 80).trim();
+        if (id === null || !nombre) continue;
+        const color = COLORES.has(op.carpeta.color) ? op.carpeta.color : "default";
+        if (carpetas.has(id)) {
+          db.prepare("UPDATE folders SET name = ?, color = ? WHERE id = ?")
+            .run(nombre, color, id);
+        } else {
+          const tope = db.prepare(
+            "SELECT MAX(position) AS p FROM folders").get();
+          db.prepare(
+            `INSERT INTO folders (id, name, color, position, created_at)
+             VALUES (?, ?, ?, ?, ?)`).run(
+            id, nombre, color, (tope?.p ?? -1) + 1, Date.now());
+          carpetas.add(id);
+        }
+        entraron++;
+        continue;
+      }
+
       if (op.tipo === "borrarCarpeta") {
         // Eliminar una carpeta desde la página (basurita al
         // arrastrar): sus notas quedan sin carpeta, no se borran.
