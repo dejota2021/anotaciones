@@ -1295,7 +1295,10 @@ function guardarOp(op){
   } else if (op.tipo === "borrar") {
     pendientes = pendientes.filter(function(o){
       return !(o.tipo === "nota" &&
-        (String(o.nota.id) === String(op.notaId) || String(o.nota.id) === op.clientId));
+        (String(o.nota.id) === String(op.notaId) ||
+         String(o.nota.id) === op.clientId ||
+         (!!o.nota.clientId && o.nota.clientId === op.clientId) ||
+         (o.nota.realId != null && o.nota.realId === op.notaId)));
     });
   } else if (op.tipo === "orden") {
     pendientes = pendientes.filter(function(o){ return o.tipo !== "orden"; });
