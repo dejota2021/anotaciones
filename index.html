@@ -2111,6 +2111,7 @@ function guardarOrden(clavesVisibles){
   });
   var antes = todas.map(claveNota).join(",");
   if (ids.join(",") === antes) return;
+  registrarAccion();
   guardarOp({
     id: nuevoId("op"), tipo: "orden",
     ids: ids.map(function(k){
@@ -3056,6 +3057,20 @@ var historialNota = { pasado: [], futuro: [], grupo: null, tiempo: 0 };
 function reiniciarHistorial(){
   historialNota = { pasado: [], futuro: [], grupo: null, tiempo: 0 };
 }
+// Iconos de deshacer/rehacer la escritura, arriba en el editor
+// junto a volver, como en el espacio: apagados cuando no hay nada.
+function pintarHistorialEditor(){
+  var deshacer = document.getElementById("editor-deshacer");
+  var rehacer = document.getElementById("editor-rehacer");
+  if (deshacer) deshacer.disabled = !historialNota.pasado.length;
+  if (rehacer) rehacer.disabled = !historialNota.futuro.length;
+}
+function deshacerSvg(){
+  return "<svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 14 4 9l5-5'/><path d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11'/></svg>";
+}
+function rehacerSvg(){
+  return "<svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m15 14 5-5-5-5'/><path d='M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13'/></svg>";
+}
 function contenidoDeNota(n){
   return JSON.parse(JSON.stringify({
     title: n.title, body: n.body, kind: n.kind,
@@ -3075,6 +3090,7 @@ function registrarAntesDeEditar(grupo){
   historialNota.futuro = [];
   historialNota.grupo = grupo;
   historialNota.tiempo = ahora;
+  pintarHistorialEditor();
 }
 function seleccionEnHoja(){
   var sel = window.getSelection();
@@ -3135,9 +3151,17 @@ function aplicarHistorial(direccion){
   }
   editorApi.aplicarContenido(restaurada);
   pintarSeleccionUI();
+  pintarHistorialEditor();
 }
 var confirmarBorrar = false;
+// Foto de la sesión de edición: se registra una sola vez, al primer
+// cambio dentro de la nota, para deshacer la sesión completa desde
+// la lista. La nota nueva ya registró su foto al crearse; si queda
+// vacía al salir, ese paso se retira y no deja nada que deshacer.
+var sesionRegistrada = false;
+var fotoAntesDeCrear = null;
 function crearNota(){
+  fotoAntesDeCrear = registrarAccion();
   var n = {
     id: nuevoId("local"), folderId: filtro, title: "", body: "",
     kind: "texto", color: "default", pinned: false, items: [], formatos: [],
@@ -3158,6 +3182,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   escalaSelFormato = 100;
   fuenteSelFormato = null;
   if (!conservarHistorial) reiniciarHistorial();
+  if (!conservarHistorial) sesionRegistrada = !!esNueva;
   controlesAbiertos = false;
   confirmarBorrar = false;
   seguirPapel = true;
@@ -3175,6 +3200,10 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   ed.innerHTML =
     "<div class='barra'><button class='icon-btn' id='editor-volver' aria-label='Volver' title='Volver (⌘ Enter)'>" +
     "<svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M12 19l-7-7 7-7'/></svg></button>" +
+    "<button class='icon-btn' id='editor-deshacer' aria-label='Deshacer' title='Deshacer (⌘Z)' disabled>" +
+    deshacerSvg() + "</button>" +
+    "<button class='icon-btn' id='editor-rehacer' aria-label='Rehacer' title='Rehacer (⌘⇧Z)' disabled>" +
+    rehacerSvg() + "</button>" +
     "<span style='flex:1'></span>" +
     "<span class='conteo' id='editor-conteo' aria-label='Caracteres'></span>" +
     "<button class='icon-btn' id='editor-compartir' aria-label='Compartir esta nota' title='Compartir esta nota'>" +
@@ -3925,6 +3954,7 @@ function pasarSeleccionDeCarpeta(dir){
   var destinos = [null].concat(estado.folders.map(function(f){ return f.id; }));
   var i = destinos.indexOf(nota.folderId);
   var destino = destinos[(i + dir + destinos.length) % destinos.length];
+  registrarAccion();
   var copia = Object.assign({}, nota, {
     folderId: destino, updatedAt: new Date().toISOString()
   });
