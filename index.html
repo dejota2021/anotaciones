@@ -275,20 +275,24 @@
   .editor .carro.lit .dot-oscura{background:#5a2e22;box-shadow:inset 0 0 2px rgba(0,0,0,.8)}
   .editor .seleccion-tamano{position:absolute;left:50%;transform:translateX(-50%);
     zoom:calc(1 / var(--zoom));
-    bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;
-    width:max-content;max-width:calc(100vw - 24px);
-    border-radius:26px;background:rgba(36,36,38,.97);padding:10px 12px;
+    bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;gap:6px;
+    width:min(340px,calc(100vw - 24px));
+    border-radius:26px;background:rgba(36,36,38,.97);padding:12px 14px;
     box-shadow:0 16px 36px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(6px)}
-  .editor .seleccion-tamano .fila-tamano{display:flex;align-items:center;gap:4px}
+  .editor .seleccion-tamano .cabecera-tamano{display:flex;align-items:center;gap:8px;font-size:14px;color:#f3ead8}
+  .editor .seleccion-tamano .fragmento-sel{font-size:12px;color:rgba(255,255,255,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .editor .seleccion-tamano input.barra-sel{width:100%;height:36px;margin:0;accent-color:#ffb59d;
+    cursor:pointer;touch-action:none}
+  .editor .seleccion-tamano .extremos-sel{display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;color:rgba(255,255,255,.45)}
   .editor .seleccion-tamano .fila-fuentes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
   .editor .seleccion-tamano .fuente-sel{padding:6px 10px;font-size:13px;line-height:1.25}
   .editor .seleccion-tamano .fuente-sel.elegida{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px #f3ead8}
-  .editor .seleccion-tamano .etiqueta{padding:0 2px 0 6px;font-size:12px;color:rgba(255,255,255,.55)}
   .editor .seleccion-tamano button{display:flex;align-items:center;justify-content:center;border-radius:999px;
     background:rgba(255,255,255,.08);color:#f3ead8;padding:0}
-  .editor .seleccion-tamano .paso{width:36px;height:36px}
-  .editor .seleccion-tamano .normal{padding:8px 12px;font-size:13px}
-  .editor .seleccion-tamano .valor{min-width:44px;text-align:center;font-size:13px;color:#f3ead8}
+  .editor .seleccion-tamano .normal{padding:6px 12px;font-size:12.5px}
+  .editor .seleccion-tamano .valor{margin-left:auto;font-size:12px;color:rgba(255,255,255,.45)}
   .editor .controles .tamano input:disabled{opacity:.35}
   .editor .controles .tamano .fragmento{margin-top:4px;font-size:12px;color:rgba(255,255,255,.45);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2744,6 +2748,10 @@ var selFormato = null;
 var selFormatoActiva = false;
 var escalaSelFormato = 100;
 var fuenteSelFormato = null;
+// Mientras se arrastra la barra de tamaño de la pastilla, tocarla
+// colapsa la selección de la hoja: la pastilla se queda puesta
+// hasta soltar, y al soltar la selección vuelve a la hoja.
+var ajustandoBarraSel = false;
 var editorApi = null;
 function textoDeCampoNota(n, campo, item){
   return campo === "titulo" ? n.title
@@ -2758,6 +2766,13 @@ function pintarSeleccionUI(){
     pastilla.classList.toggle("oculto", !mostrar);
     var valor = document.getElementById("editor-seleccion-valor");
     if (valor) valor.textContent = escalaSelFormato + "%";
+    var barra = document.getElementById("editor-seleccion-barra");
+    if (barra) barra.value = escalaSelFormato;
+    var fragSel = document.getElementById("editor-seleccion-fragmento");
+    if (fragSel) fragSel.textContent = selFormato && editando
+      ? "«" + textoDeCampoNota(editando, selFormato.campo, selFormato.item)
+          .slice(selFormato.inicio, selFormato.fin) + "»"
+      : "";
   }
   document.querySelectorAll("[data-fuente-sel]").forEach(function(b){
     var valor = b.getAttribute("data-fuente-sel") || null;
@@ -2790,6 +2805,9 @@ function pintarSeleccionUI(){
   }
 }
 function registrarSeleccionFormato(){
+  // Arrastrando la barra de la pastilla la selección de la hoja
+  // se colapsa, pero la guardada sigue mandando hasta soltar.
+  if (ajustandoBarraSel) return;
   var sel = window.getSelection();
   if (!editando || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
     selFormatoActiva = false;
@@ -3029,13 +3047,15 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     "<span class='lamp-dot dot-verde'></span><span class='lamp-dot dot-naranja'></span>" +
     "<span class='lamp-dot dot-oscura'></span></div></div>" +
     "<div class='seleccion-tamano oculto' id='editor-seleccion-tamano'>" +
-    "<div class='fila-tamano'>" +
-    "<span class='etiqueta'>Lo seleccionado</span>" +
-    "<button type='button' class='paso' id='editor-sel-menos' aria-label='Achicar solo lo seleccionado' style='font-size:13px'>A−</button>" +
-    "<span class='valor' id='editor-seleccion-valor'>100%</span>" +
-    "<button type='button' class='paso' id='editor-sel-mas' aria-label='Agrandar solo lo seleccionado' style='font-size:16px'>A+</button>" +
+    "<label class='cabecera-tamano' for='editor-seleccion-barra'>" +
+    "<span aria-hidden='true'><span style='font-size:11px'>A</span><span style='font-size:17px'>A</span></span>" +
+    "Tamaño de lo seleccionado<span class='valor' id='editor-seleccion-valor'>100%</span></label>" +
+    "<p class='fragmento-sel' id='editor-seleccion-fragmento'></p>" +
+    "<input class='barra-sel' id='editor-seleccion-barra' type='range' min='40' max='300' step='5' value='100' " +
+    "aria-label='Tamaño solo de lo seleccionado, de pequeño a grande'>" +
+    "<div class='extremos-sel'><span>Pequeño</span>" +
     "<button type='button' class='normal' id='editor-sel-normal' aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
-    "</div>" +
+    "<span>Grande</span></div>" +
     "<div class='fila-fuentes' role='group' aria-label='Fuente solo de lo seleccionado'>" +
     "<button type='button' class='fuente-sel' data-fuente-sel='' " +
     "aria-label='Volver lo seleccionado a la fuente base' aria-pressed='true'>Base</button>" +
@@ -3123,14 +3143,28 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     aplicarLetra();
   });
   // Tamaño selectivo: pastilla sobre la hoja y slider del panel,
-  // solo cambia el fragmento seleccionado.
+  // solo cambia el fragmento seleccionado. En la pastilla también
+  // va barra para ajustar, sin botones de más y menos (27 dic 2026).
   var pastillaSel = document.getElementById("editor-seleccion-tamano");
   pastillaSel.addEventListener("pointerdown", function(e){ e.preventDefault(); });
-  document.getElementById("editor-sel-menos").addEventListener("click", function(){
-    aplicarEscalaSeleccion(escalaSelFormato - 10, false);
+  var barraSel = document.getElementById("editor-seleccion-barra");
+  barraSel.addEventListener("pointerdown", function(e){
+    // La barra sí recibe el dedo (la pastilla frena el resto para
+    // no perder la selección).
+    e.stopPropagation();
+    ajustandoBarraSel = true;
   });
-  document.getElementById("editor-sel-mas").addEventListener("click", function(){
-    aplicarEscalaSeleccion(escalaSelFormato + 10, false);
+  function soltarBarraSel(){
+    ajustandoBarraSel = false;
+    // Al soltar, la selección vuelve a verse en la hoja.
+    if (editorApi && selFormato) editorApi.repintarCampo(selFormato, false);
+  }
+  barraSel.addEventListener("pointerup", soltarBarraSel);
+  barraSel.addEventListener("pointercancel", soltarBarraSel);
+  barraSel.addEventListener("focus", function(){ ajustandoBarraSel = true; });
+  barraSel.addEventListener("blur", function(){ ajustandoBarraSel = false; });
+  barraSel.addEventListener("input", function(e){
+    aplicarEscalaSeleccion(Number(e.target.value), true);
   });
   document.getElementById("editor-sel-normal").addEventListener("click", function(){
     aplicarEscalaSeleccion(100, false);
