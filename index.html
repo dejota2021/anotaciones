@@ -2449,6 +2449,11 @@ function medirEscenarioMaquina(){
   }
   ultimoTapadoMaquina = tapado;
   ed.style.paddingBottom = tapado ? Math.round(tapado / zoomPagina) + "px" : "";
+  // La barra compacta de lo seleccionado se pega a la barra del
+  // teclado en cuanto este abre, y sube sobre el zoom al cerrar.
+  var pastillaSelEl = document.getElementById("editor-seleccion-tamano");
+  if (pastillaSelEl)
+    pastillaSelEl.classList.toggle("con-teclado", tapado > 0);
   var w = escenario.clientWidth, h = escenario.clientHeight;
   if (!w || !h) return;
   alturaPlenaMaquina = escribiendo
@@ -3223,6 +3228,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   selFormatoActiva = false;
   escalaSelFormato = 100;
   fuenteSelFormato = null;
+  fuentesSelAbiertas = false;
   if (!conservarHistorial) reiniciarHistorial();
   if (!conservarHistorial) sesionRegistrada = !!esNueva;
   controlesAbiertos = false;
@@ -3279,16 +3285,18 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     "<span class='lamp-dot dot-verde'></span><span class='lamp-dot dot-naranja'></span>" +
     "<span class='lamp-dot dot-oscura'></span></div></div>" +
     "<div class='seleccion-tamano oculto' id='editor-seleccion-tamano'>" +
-    "<label class='cabecera-tamano' for='editor-seleccion-barra'>" +
-    "<span aria-hidden='true'><span style='font-size:11px'>A</span><span style='font-size:17px'>A</span></span>" +
-    "Tamaño de lo seleccionado<span class='valor' id='editor-seleccion-valor'>100%</span></label>" +
-    "<p class='fragmento-sel' id='editor-seleccion-fragmento'></p>" +
+    "<div class='fila-sel'>" +
+    "<span class='aa' aria-hidden='true'><span style='font-size:10px'>A</span><span style='font-size:15px'>A</span></span>" +
     "<input class='barra-sel' id='editor-seleccion-barra' type='range' min='40' max='300' step='5' value='100' " +
     "aria-label='Tamaño solo de lo seleccionado, de pequeño a grande'>" +
-    "<div class='extremos-sel'><span>Pequeño</span>" +
-    "<button type='button' class='normal' id='editor-sel-normal' aria-label='Volver lo seleccionado al tamaño normal'>Normal</button>" +
-    "<span>Grande</span></div>" +
-    "<div class='fila-fuentes' role='group' aria-label='Fuente solo de lo seleccionado'>" +
+    "<button type='button' class='valor' id='editor-seleccion-valor' title='Volver al tamaño normal' " +
+    "aria-label='Tamaño de lo seleccionado 100%. Volver al tamaño normal'>100%</button>" +
+    "<button type='button' class='fuente-actual' id='editor-sel-fuente-actual' aria-expanded='false' " +
+    "aria-label='Fuente de lo seleccionado: base. Cambiar'>" +
+    "<span class='nombre-fuente' id='editor-sel-fuente-nombre'>Base</span>" +
+    "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg></button>" +
+    "</div>" +
+    "<div class='fila-fuentes oculto' id='editor-sel-fila-fuentes' role='group' aria-label='Fuente solo de lo seleccionado'>" +
     "<button type='button' class='fuente-sel' data-fuente-sel='' " +
     "aria-label='Volver lo seleccionado a la fuente base' aria-pressed='true'>Base</button>" +
     FUENTES.map(function(f){
@@ -3374,9 +3382,11 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     document.getElementById("editor-tamano-valor").textContent = tamanoLetra + "%";
     aplicarLetra();
   });
-  // Tamaño selectivo: pastilla sobre la hoja y slider del panel,
-  // solo cambia el fragmento seleccionado. En la pastilla también
-  // va barra para ajustar, sin botones de más y menos (27 dic 2026).
+  // Tamaño selectivo: barra compacta pegada al teclado y slider
+  // del panel, solo cambia el fragmento seleccionado. En la barra
+  // va el ajuste sin botones de más y menos (27 dic 2026), el %
+  // vuelve a 100 y las fuentes solo se despliegan al pedirlas,
+  // cerrándose al elegir (28 dic 2026, como en el espacio).
   var pastillaSel = document.getElementById("editor-seleccion-tamano");
   pastillaSel.addEventListener("pointerdown", function(e){ e.preventDefault(); });
   var barraSel = document.getElementById("editor-seleccion-barra");
@@ -3398,8 +3408,12 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   barraSel.addEventListener("input", function(e){
     aplicarEscalaSeleccion(Number(e.target.value), true);
   });
-  document.getElementById("editor-sel-normal").addEventListener("click", function(){
+  document.getElementById("editor-seleccion-valor").addEventListener("click", function(){
     aplicarEscalaSeleccion(100, false);
+  });
+  document.getElementById("editor-sel-fuente-actual").addEventListener("click", function(){
+    fuentesSelAbiertas = !fuentesSelAbiertas;
+    pintarSeleccionUI();
   });
   document.getElementById("editor-tamano-seleccionado")
     .addEventListener("input", function(e){
@@ -3412,7 +3426,10 @@ function abrirEditor(nota, esNueva, conservarHistorial){
   document.querySelectorAll("[data-fuente-sel]").forEach(function(b){
     b.addEventListener("click", function(){
       var desdePanel = !!(b.closest && b.closest("#editor-fuente-seleccionada"));
+      // En la barra compacta, elegir fuente cierra la fila sola.
+      if (!desdePanel) fuentesSelAbiertas = false;
       aplicarFuenteSeleccion(b.getAttribute("data-fuente-sel") || null, desdePanel);
+      if (!desdePanel) pintarSeleccionUI();
     });
   });
   document.getElementById("editor-sonido").addEventListener("click", function(){
