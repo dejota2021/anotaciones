@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-window.__BUILD="2026-12-29T21:20:34.605Z";
+window.__BUILD="2026-12-29T21:24:38.018Z";
 (function(){try{
   if(location.protocol!=="http:"&&location.protocol!=="https:")return;
   fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})
@@ -89,6 +89,10 @@ window.__BUILD="2026-12-29T21:20:34.605Z";
   .chip{display:inline-flex;align-items:center;gap:6px;touch-action:pan-x pan-y;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;background:var(--surface2);transition:transform .15s,box-shadow .15s}
   .chip:active{transform:scale(.95)}
   .chip.sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+  .chip.nueva{background:transparent;border:1.5px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.85)}
+  .nueva-carpeta{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 6px 4px 14px;background:var(--surface2)}
+  .nueva-carpeta input{background:transparent;border:0;outline:0;color:inherit;font:inherit;font-size:14px;width:150px}
+  .nueva-carpeta button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;background:#e8eaed;color:#202124;cursor:pointer}
   .chip.sel.plain{background:#e8eaed;color:#202124;box-shadow:none}
   .chip.drop{transform:scale(1.14);box-shadow:0 0 0 2px #fff,0 8px 22px rgba(0,0,0,.55)}
   .estado{max-width:calc(720px / var(--zoom));margin:8px auto 0;padding:0 4px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -1729,6 +1733,35 @@ function vibrarCarpeta(id){
   setTimeout(function(){ dentro.classList.remove("vibra"); }, 650);
 }
 
+// Crear carpeta (29 dic 2026): chip con campo en línea; entra como
+// operación "carpeta" con id siguiente al mayor, la misma que ya
+// sincroniza al espacio, y queda seleccionada.
+function abrirNuevaCarpeta(btn){
+  var form = document.createElement("span");
+  form.className = "nueva-carpeta";
+  form.innerHTML = "<input aria-label='Nombre de la carpeta' placeholder='Nueva carpeta' maxlength='80'>" +
+    "<button type='button'>Crear</button>";
+  btn.replaceWith(form);
+  var input = form.querySelector("input");
+  input.focus();
+  var crear = function(){
+    var nombre = input.value.trim();
+    if (!nombre) { render(); return; }
+    var mayor = todasCarpetas().reduce(function(m, f){ return Math.max(m, f.id); }, 0);
+    var carpeta = { id: mayor + 1, name: nombre.slice(0, 80), color: "default" };
+    registrarAccion();
+    guardarOp({ id: nuevoId("op"), tipo: "carpeta", carpeta: carpeta });
+    filtro = carpeta.id;
+    seleccion = null;
+    render();
+  };
+  form.querySelector("button").addEventListener("click", crear);
+  input.addEventListener("keydown", function(e){
+    if (e.key === "Enter") crear();
+    else if (e.key === "Escape") render();
+  });
+}
+
 function render(){
   if (!estado || arrastrando || arrastrandoCarpeta) return;
   var chips = document.getElementById("carpetas");
@@ -1740,7 +1773,11 @@ function render(){
       " aria-label='Carpeta " + esc(f.name) + ". Mantenla presionada para moverla o eliminarla.'>" +
       "<span class='chip-dentro' style='display:inline-flex;align-items:center;gap:6px'>" +
       carpetaSvg() + esc(f.name) + "</span></button>";
-  }).join("");
+  }).join("") +
+    "<button class='chip nueva' id='nueva-carpeta' aria-label='Crear nueva carpeta'>" +
+    "<span class='chip-dentro' style='display:inline-flex;align-items:center;gap:6px'>+ Nueva carpeta</span></button>";
+  var btnNueva = chips.querySelector("#nueva-carpeta");
+  if (btnNueva) btnNueva.addEventListener("click", function(){ abrirNuevaCarpeta(btnNueva); });
   chips.querySelectorAll("[data-carpeta]").forEach(function(b){
     var carpeta = todasCarpetas().find(function(f){
       return f.id === Number(b.getAttribute("data-carpeta"));
