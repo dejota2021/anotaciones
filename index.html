@@ -2,6 +2,28 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* Anti-caché (29 dic 2026): GitHub Pages y el navegador guardan el
+   index viejo unos minutos y la página parecía no actualizarse aunque
+   el espejo ya había publicado. Al abrir, se compara el sello de esta
+   copia con el del servidor (sin caché); si el servidor trae una
+   versión nueva, se recarga una sola vez con ?v=sello. El sello lo
+   pone solo el espejo al publicar un index distinto. */
+window.__BUILD="2026-12-29T21:12:39.630Z";
+(function(){try{
+  if(location.protocol!=="http:"&&location.protocol!=="https:")return;
+  fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){return r.text();})
+    .then(function(t){
+      var m=t.match(/__BUILD="([^"]+)"/);
+      if(m&&m[1]!==window.__BUILD&&
+         sessionStorage.getItem("build-recargado")!==m[1]){
+        sessionStorage.setItem("build-recargado",m[1]);
+        location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));
+      }
+    }).catch(function(){});
+}catch(e){}})();
+</script>
 <!-- Sin zoom al deslizar ni pellizcar: acercar y alejar va solo con el mas y el menos de la pagina. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Anotaciones</title>

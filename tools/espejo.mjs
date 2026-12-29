@@ -544,6 +544,21 @@ try {
     }
   }
 
+  // Sello anti-caché (29 dic 2026): si index.html cambió de verdad
+  // (sin contar el sello), se le pone sello nuevo para que la página
+  // abierta en un equipo con caché se recargue sola a la versión nueva.
+  try {
+    const rutaIndex = path.join(BASE, "index.html");
+    const actual = fs.readFileSync(rutaIndex, "utf8");
+    const sinSello = (t) => t.replace(/__BUILD="[^"]*"/, '__BUILD=""');
+    const enHead = git(["show", "HEAD:index.html"], false);
+    if (enHead === null || sinSello(actual) !== sinSello(enHead)) {
+      const sellado = actual.replace(/__BUILD="[^"]*"/,
+        `__BUILD="${actualizado}"`);
+      if (sellado !== actual) fs.writeFileSync(rutaIndex, sellado);
+    }
+  } catch { /* sin sello la página sigue funcionando igual */ }
+
   const presentes = PATHS.filter((p) =>
     fs.existsSync(path.join(BASE, p)) ||
     (git(["ls-files", "--", p], false) || "").length > 0);
