@@ -214,8 +214,12 @@
   .editor .cuerpo{margin-top:8px;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;
     font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.9333);min-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 2.1333);padding:0;outline:none}
   .editor .items{margin-top:8px;display:grid;gap:2px}
-  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 36px;min-height:max(72px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 40px));box-sizing:border-box}
-  .editor .item .box{margin-top:4px;width:20px;height:20px;border-color:rgba(243,234,216,.6);color:#f3ead8}
+  .editor .item{display:flex;align-items:flex-start;gap:10px;padding:4px 0 36px;min-height:max(72px,calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667 + 40px));box-sizing:border-box;border-radius:8px}
+  .editor .item.arrastrando{background:rgba(255,255,255,.07)}
+  .editor .item .box{margin:-5px -9px -14px -9px;width:38px;height:38px;min-height:38px;border:0;background:transparent;color:#f3ead8;touch-action:none;cursor:grab}
+  .editor .item .box:active{cursor:grabbing}
+  .editor .item .cuadrito{width:20px;height:20px;border:1px solid rgba(243,234,216,.6);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;transition:transform .12s}
+  .editor .item.arrastrando .cuadrito{transform:scale(1.25);border-color:#f3ead8;background:rgba(255,255,255,.15)}
   .editor .item [contenteditable]{flex:1;min-width:0;background:transparent;border:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:max(16px,calc(15px * var(--escala-letra,1)));line-height:calc(max(16px,calc(15px * var(--escala-letra,1))) * 1.8667);padding:0}
   .editor .item [contenteditable].hecho{opacity:.45;text-decoration:line-through}
   .editor .quitar{width:32px;height:32px;min-height:0;flex:none;display:flex;align-items:center;justify-content:center;
@@ -3715,6 +3719,7 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     }
   });
 
+  var casillaMovidaEn = 0;
   function pintarContenido(enfocarIndice){
     var caja = document.getElementById("editor-contenido");
     if (n.kind === "texto") {
@@ -3727,8 +3732,11 @@ function abrirEditor(nota, esNueva, conservarHistorial){
         return;
     }
     caja.innerHTML = "<div class='items'>" + n.items.map(function(it, i){
-      return "<div class='item'><button class='box' data-check='" + i + "' aria-label='" +
-        (it.done ? "Desmarcar" : "Marcar") + "'>" + (it.done ? "✓" : "") + "</button>" +
+      return "<div class='item' data-fila-item='" + i + "' style='margin-left:" +
+        ((it.level || 0) * 24) + "px'><button class='box' data-check='" + i +
+        "' title='Toca para marcar · arrastra para mover' aria-label='" +
+        (it.done ? "Desmarcar" : "Marcar") + "'><span class='cuadrito'>" +
+        (it.done ? "✓" : "") + "</span></button>" +
         "<div data-campo='item' data-item='" + i + "' role='textbox' aria-label='Elemento de lista' contenteditable='true'" +
         (it.done ? " class='hecho'" : "") + ">" +
         htmlConFormato(it.text, n.formatos, "item", i) + "</div>" +
@@ -3740,10 +3748,110 @@ function abrirEditor(nota, esNueva, conservarHistorial){
     "Elemento de lista</button></div>";
     caja.querySelectorAll("[data-check]").forEach(function(b){
       b.addEventListener("click", function(){
+        // Venir de arrastrar no marca ni desmarca.
+        if (Date.now() - casillaMovidaEn < 350) return;
         var i = Number(b.getAttribute("data-check"));
         registrarAntesDeEditar(null);
         n.items[i].done = !n.items[i].done;
         guardar(); pintarContenido();
+      });
+      b.addEventListener("pointerdown", function(e){
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.stopPropagation();
+        var arrastre = {
+          id: e.pointerId,
+          indice: Number(b.getAttribute("data-check")),
+          y0: e.clientY, movio: false, registrado: false
+        };
+        function finBloque(i){
+          var nivel = n.items[i].level || 0, fin = i + 1;
+          while (fin < n.items.length && (n.items[fin].level || 0) > nivel) fin++;
+          return fin;
+        }
+        function mover(direccion){
+          var i = arrastre.indice, actual = n.items[i];
+          if (!actual) return false;
+          var fin = finBloque(i), otroInicio, otroFin;
+          if (direccion === -1) {
+            var j = i - 1;
+            while (j >= 0 && (n.items[j].level || 0) > (actual.level || 0)) j--;
+            if (j < 0 || (n.items[j].level || 0) !== (actual.level || 0)) return false;
+            otroInicio = j; otroFin = i;
+          } else {
+            if (fin >= n.items.length ||
+                (n.items[fin].level || 0) !== (actual.level || 0)) return false;
+            otroInicio = fin; otroFin = finBloque(fin);
+          }
+          var bloque = n.items.slice(i, fin), otro = n.items.slice(otroInicio, otroFin);
+          var ordenViejo = direccion === -1
+            ? n.items.slice(0, otroInicio).map(function(_, k){ return k; })
+                .concat(bloque.map(function(_, k){ return i + k; }))
+                .concat(otro.map(function(_, k){ return otroInicio + k; }))
+                .concat(n.items.slice(fin).map(function(_, k){ return fin + k; }))
+            : n.items.slice(0, i).map(function(_, k){ return k; })
+                .concat(otro.map(function(_, k){ return otroInicio + k; }))
+                .concat(bloque.map(function(_, k){ return i + k; }))
+                .concat(n.items.slice(otroFin).map(function(_, k){ return otroFin + k; }));
+          var destino = {};
+          ordenViejo.forEach(function(viejo, nuevo){ destino[viejo] = nuevo; });
+          n.items = direccion === -1
+            ? n.items.slice(0, otroInicio).concat(bloque, otro, n.items.slice(fin))
+            : n.items.slice(0, i).concat(otro, bloque, n.items.slice(otroFin));
+          n.formatos = (n.formatos || []).map(function(f){
+            return f.campo === "item"
+              ? Object.assign({}, f, { item: destino[f.item || 0] != null ? destino[f.item || 0] : f.item })
+              : f;
+          });
+          arrastre.indice = direccion === -1 ? otroInicio : i + otro.length;
+          return true;
+        }
+        function alMover(ev){
+          if (ev.pointerId !== arrastre.id) return;
+          if (!arrastre.movio && Math.abs(ev.clientY - arrastre.y0) < 7) return;
+          var filas = caja.querySelectorAll("[data-fila-item]");
+          var actual = n.items[arrastre.indice];
+          if (!actual || !filas.length) return;
+          var fin = finBloque(arrastre.indice), direccion = 0;
+          var filaSiguiente = filas[fin];
+          if (filaSiguiente && n.items[fin] &&
+              (n.items[fin].level || 0) === (actual.level || 0)) {
+            var r = filaSiguiente.getBoundingClientRect();
+            if (ev.clientY > r.top + r.height / 2) direccion = 1;
+          }
+          if (!direccion) {
+            var j = arrastre.indice - 1;
+            while (j >= 0 && (n.items[j].level || 0) > (actual.level || 0)) j--;
+            var filaAnterior = j >= 0 ? filas[j] : null;
+            if (filaAnterior && (n.items[j].level || 0) === (actual.level || 0)) {
+              var ra = filaAnterior.getBoundingClientRect();
+              if (ev.clientY < ra.top + ra.height / 2) direccion = -1;
+            }
+          }
+          if (!direccion) return;
+          if (!arrastre.registrado) {
+            registrarAntesDeEditar(null);
+            arrastre.registrado = true;
+          }
+          if (!mover(direccion)) return;
+          arrastre.movio = true;
+          pintarContenido();
+          var fila = caja.querySelector(
+            "[data-fila-item='" + arrastre.indice + "']");
+          if (fila) fila.classList.add("arrastrando");
+        }
+        function alSoltar(ev){
+          if (ev.pointerId !== arrastre.id) return;
+          window.removeEventListener("pointermove", alMover);
+          window.removeEventListener("pointerup", alSoltar);
+          window.removeEventListener("pointercancel", alSoltar);
+          if (arrastre.movio) {
+            casillaMovidaEn = Date.now();
+            guardar(); pintarContenido();
+          }
+        }
+        window.addEventListener("pointermove", alMover);
+        window.addEventListener("pointerup", alSoltar);
+        window.addEventListener("pointercancel", alSoltar);
       });
     });
     caja.querySelectorAll("[data-campo='item']").forEach(function(campo){
